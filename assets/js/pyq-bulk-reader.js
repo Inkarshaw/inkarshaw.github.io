@@ -316,7 +316,7 @@ async function loadSiteDrafts(){
     file:id+'.json',textPages,totalPdfPages:136,status:specimenStatus,ungraded:true});
   }
   const valid=index.entries.concat(supplemental).filter(e=>e&&typeof e.id==='string'&&/^[a-z0-9-]{6,120}$/.test(e.id)&&
-    typeof e.file==='string'&&e.file===e.id+'.json'&&Number.isInteger(e.textPages)&&(e.textPages>0||e.id==='tnpsc-group-ii-iia-2025-gs-secondary-index-study')).slice(0,30);
+    typeof e.file==='string'&&e.file===e.id+'.json'&&Number.isInteger(e.textPages)&&(e.textPages>0||e.id==='tnpsc-group-ii-iia-2025-gs-secondary-index-study')).slice(0,80);
   const files=await Promise.allSettled(valid.map(async entry=>{
    const folder=supplementalFolders.get(entry)||'';
    const r=await fetch('data/quizzes/pyq-reader-drafts/'+folder+entry.file,{cache:'no-store'});
