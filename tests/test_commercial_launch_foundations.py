@@ -47,7 +47,15 @@ class CommercialLaunchFoundationsTests(unittest.TestCase):
 
     def test_pyq_drafts_are_not_misrepresented_as_official_certified(self):
         catalog = json.loads(read("data/quizzes/typed-pyq-catalog.json"))
-        self.assertEqual(len(catalog["entries"]), 20)
+        entries = catalog["entries"]
+        self.assertGreaterEqual(len(entries), 20)
+        self.assertEqual(len({e["id"] for e in entries}), len(entries))
+        for entry in entries:
+            with self.subTest(paper=entry["id"]):
+                self.assertTrue(0 <= entry["scorable"] <= entry["typed"] <= entry["total"])
+                self.assertTrue(entry["sourceStatus"].strip())
+                if entry["keyStatus"] in ("not-graded", "tentative-only"):
+                    self.assertEqual(entry["scorable"], 0)
         group2 = [e for e in catalog["entries"] if e["id"].startswith("tnpsc-group-ii-iia-2025-")]
         self.assertEqual(len(group2), 3)
         self.assertTrue(all(e["typed"] == 100 and e["scorable"] == 0 for e in group2))
