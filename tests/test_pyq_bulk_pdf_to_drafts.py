@@ -40,3 +40,10 @@ for year in range(2017, 2026):
     candidates = [p for p in sources if p['year'] == year and p['exam'] == 'Civil Services Prelims' and p['url'] in module.APPROVED_SECONDARY_PDFS]
     assert len(candidates) == 2, (year, candidates)
     assert len({p['id'] for p in candidates}) == 2
+
+# CDS English and Mathematics retain separate sources for both annual sessions.
+for year in range(2022, 2027):
+    cds = [p for p in sources if p['year'] == year and p['exam'] == 'Combined Defence Services' and p['url'].startswith('https://cdn.ndaxdefence.com/downloads/cds/')]
+    assert len(cds) == 4, (year, cds)
+    assert len({p['id'] for p in cds}) == 4
+    assert {p['filename'] for p in cds} == {f'cds-{session}-{year}-{subject}.pdf' for session in ('i', 'ii') for subject in ('english', 'elementary-mathematics')}
