@@ -5,14 +5,14 @@ const $=id=>document.getElementById(id);
 const MAX_FILE=45*1024*1024;
 const letters=['A','B','C','D','E'];
 const specimenStatus='official-specimen-study-text';
-const fourChoicePaper=id=>/group-iv-(?:2012|2013|2014|2016|2018|2019)|^tnpsc-group-ii-iia-(?:2015|2016|2017|2018)-/.test(id);
+const fourChoicePaper=id=>id==='tnusrb-si-2022-open-series-c-reviewed'||/group-iv-(?:2012|2013|2014|2016|2018|2019)|^tnpsc-group-ii-iia-(?:2015|2016|2017|2018)-/.test(id);
 const bank=new Map();
 const published=new Map();
 let selectedPublished='';
 let active=null,current=0,shown=[],responses={};
 const asText=x=>typeof x==='string'?x:'';
 const clean=x=>asText(x).trim();
-const validURL=x=>{try{const u=new URL(x);if(["https://athiyamanteam.com/wp-content/uploads/2022/05/General-Studies-CCS2E-2022-Answer-Key_opt.pdf","https://shankariasacademy.in-maa-1.linodeobjects.com/tnpsc%2Ftnpsc_TNPSC-GR-II-GENERAL-TAMIL-2025-%28marked%29.pdf","https://cdn-images.prepp.in/public/image/TNPSC_Group_2_Prelims_2025_General_Studies_Question_Paper_0277717e5f90c6a4d50b648b77249f02.pdf","https://athiyamanteam.com/wp-content/uploads/2019/06/TNPSC-Group-4-Tamil-2013-question-paper-athiyamanteam-coaching.pdf","https://cbsetamil.com/wp-content/uploads/2025/04/TNPSC-Group-4-General-Studies-Paper-2013.pdf","https://maruthusaroeducationacademy.weebly.com/uploads/1/2/4/9/124995440/21_12_2014_general_tamil_tnpscguru.in.pdf","https://maruthusaroeducationacademy.weebly.com/uploads/1/2/4/9/124995440/21_12_2014_general_studies_www.tnpscguru.in.pdf"].includes(u.href))return u.href;return u.protocol==='https:'&&/^(?:www\.)?(?:tnpsc\.gov\.in|tnusrb\.tn\.gov\.in|upsc\.gov\.in|tamilnaducareerservices\.tn\.gov\.in)$/i.test(u.hostname)?u.href:null}catch{return null}};
+const validURL=x=>{try{const u=new URL(x);if(["https://www.winmeen.com/wp-content/uploads/2023/02/TNUSRB-SI-Exam-Answer-Key-2022.pdf","https://athiyamanteam.com/wp-content/uploads/2022/05/General-Studies-CCS2E-2022-Answer-Key_opt.pdf","https://shankariasacademy.in-maa-1.linodeobjects.com/tnpsc%2Ftnpsc_TNPSC-GR-II-GENERAL-TAMIL-2025-%28marked%29.pdf","https://cdn-images.prepp.in/public/image/TNPSC_Group_2_Prelims_2025_General_Studies_Question_Paper_0277717e5f90c6a4d50b648b77249f02.pdf","https://athiyamanteam.com/wp-content/uploads/2019/06/TNPSC-Group-4-Tamil-2013-question-paper-athiyamanteam-coaching.pdf","https://cbsetamil.com/wp-content/uploads/2025/04/TNPSC-Group-4-General-Studies-Paper-2013.pdf","https://maruthusaroeducationacademy.weebly.com/uploads/1/2/4/9/124995440/21_12_2014_general_tamil_tnpscguru.in.pdf","https://maruthusaroeducationacademy.weebly.com/uploads/1/2/4/9/124995440/21_12_2014_general_studies_www.tnpscguru.in.pdf"].includes(u.href))return u.href;return u.protocol==='https:'&&/^(?:www\.)?(?:tnpsc\.gov\.in|tnusrb\.tn\.gov\.in|upsc\.gov\.in|tamilnaducareerservices\.tn\.gov\.in)$/i.test(u.hostname)?u.href:null}catch{return null}};
 function say(message,error=false){$('status').textContent=message;$('status').style.color=error?'#a23b38':'#425e75'}
 function key(id){return 'ce-pyq-bulk-answers-v1:'+id}
 function normalize(raw){
@@ -66,7 +66,7 @@ function setPaper(id){
  if(!active)return;
  $('paperHeading').textContent=active.name;
  $('originalPdfLink').href=active.source||'pyq-hub.html';
- $('originalPdfLink').textContent=active.source?(active.fileStatus==='secondary-scan-bilingual-study-text'?'Open secondary scan of TNPSC booklet':active.fileStatus===specimenStatus?'Open official TNPSC specimen booklet':'Open original official paper PDF'):'See source-paper archive';
+ $('originalPdfLink').textContent=active.source?(active.fileStatus==='secondary-scan-bilingual-study-text'?'Open secondary scan of original booklet':active.fileStatus===specimenStatus?'Open official TNPSC specimen booklet':'Open original official paper PDF'):'See source-paper archive';
  const counts=active.questions.reduce((o,q)=>(o.complete+=q.complete?1:0,o.recovered+=q.textRecovered?1:0,o),{complete:0,recovered:0});
  $('paperStats').textContent=active.fileStatus===specimenStatus?
   active.questions.length+' numbered study questions · '+(fourChoicePaper(active.id)?'four':'five')+' choices per question · ungraded':active.pageOnly?
@@ -288,6 +288,7 @@ async function loadSiteDrafts(){
    if(response.ok){const d=await response.json();if(d.schemaVersion===1&&d.draftOnly===true&&d.gradingEnabled===false&&Array.isArray(d.entries))for(const e of d.entries){if(e&&e.year===year&&['tamil','studies'].some(s=>e.id==='tnpsc-group-iv-'+year+'-general-'+s+'-reviewed')){supplemental.push(e);supplementalFolders.set(e,year+'/');}}}
   }catch{ /* Optional year sections do not block existing papers */ }
   }
+  supplemental.push({"id":"tnusrb-si-2022-open-series-c-reviewed","exam":"TNUSRB SI · Open Candidates · Series C","year":2022,"category":"TNUSRB","paperName":"Series C · Q1–22 (partial; secondary scan)","file":"tnusrb-si-2022-open-series-c-reviewed.json","textPages":4,"totalPdfPages":30,"status":"secondary-scan-bilingual-study-text","ungraded":true});
   supplemental.push({"id":"tnpsc-group-ii-iia-2015-general-english-g2e-reviewed","exam":"TNPSC Group II (Interview Posts) · General English","year":2015,"category":"TNPSC","paperName":"G2E/15 · General English Q1–100 (numbered study coverage)","file":"tnpsc-group-ii-iia-2015-general-english-g2e-reviewed.json","textPages":24,"totalPdfPages":25,"status":"official-specimen-study-text","ungraded":true});
   supplemental.push({"id":"tnpsc-group-ii-iia-2015-general-tamil-g2t-reviewed","exam":"TNPSC Group II (Interview Posts) · General Tamil","year":2015,"category":"TNPSC","paperName":"G2T/15 · General Tamil Q1–100","file":"tnpsc-group-ii-iia-2015-general-tamil-g2t-reviewed.json","textPages":24,"totalPdfPages":26,"status":"official-specimen-study-text","ungraded":true});
   supplemental.push({"id":"tnpsc-group-ii-iia-2015-general-studies-g2t-reviewed","exam":"TNPSC Group II (Interview Posts) · General Studies","year":2015,"category":"TNPSC","paperName":"G2T/15 · General Studies Q101–200","file":"tnpsc-group-ii-iia-2015-general-studies-g2t-reviewed.json","textPages":51,"totalPdfPages":51,"status":"official-specimen-study-text","ungraded":true});
