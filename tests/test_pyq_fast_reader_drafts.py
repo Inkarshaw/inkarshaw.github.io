@@ -29,6 +29,14 @@ with TemporaryDirectory() as temp:
  assert len(content["pages"])==2 and content["pages"][0]["pdfPage"]==1
  assert content["sourcePdf"]==paper["sourcePdf"]
  assert not (dst/"source-missing.json").exists()
+ # Regression: failed source run must not erase a previous reader or any curated quiz/overlay.
+ (dst/"curated.json").write_text(json.dumps({"questionCandidates":[{"number":1}]}))
+ (dst/"review-overlay.json").write_text("{}")
+ (src/"index.json").write_text(json.dumps({**manifest,"papers":[manifest["papers"][1]]}))
+ preserved=module.build(src,dst,min_pages=2)
+ assert preserved["availablePapers"]==1
+ assert (dst/"curated.json").exists() and (dst/"review-overlay.json").exists()
+ assert (dst/"example-2022.json").exists()
  (src/"index.json").write_text(json.dumps({**manifest,"gradingEnabled":True}))
  try:
   module.build(src,dst,min_pages=2)

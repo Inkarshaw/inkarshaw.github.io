@@ -1,11 +1,6 @@
 name: Publish extracted PYQ text drafts
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - scripts/build_pyq_fast_reader_drafts.py
-      - .github/workflows/pyq-publish-text.yml
   workflow_dispatch:
 
 permissions:

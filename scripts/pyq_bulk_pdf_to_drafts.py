@@ -19,6 +19,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 HOSTS = {"tnpsc.gov.in", "www.tnpsc.gov.in", "tnusrb.tn.gov.in", "www.tnusrb.tn.gov.in", "upsc.gov.in", "www.upsc.gov.in", "tamilnaducareerservices.tn.gov.in"}
+APPROVED_SECONDARY_PDFS = {"https://cdn-images.prepp.in/public/image/TNUSRB_SI_question_paper_21_dec_2025_93985d923b30792d159fe31edbb53284.pdf"}
 TAMIL_DIGITS = str.maketrans("௦௧௨௩௪௫௬௭௮௯", "0123456789")
 TAMIL_OPTIONS = {"அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D", "உ": "E"}
 QSTART = re.compile(r"^\s*(?:Q(?:uestion)?\.?\s*(?:No\.?)?\s*[:.]?\s*)?([0-9]{1,3})\s*[).:]\s*(.*)$", re.I)
@@ -35,11 +36,11 @@ def source_papers(catalog: Path) -> list[dict]:
                 continue
             url = document.get("url", "")
             parts = urlparse(url)
-            if parts.scheme != "https" or parts.hostname not in HOSTS or not parts.path.lower().endswith(".pdf"):
+            if parts.scheme != "https" or (parts.hostname not in HOSTS and url not in APPROVED_SECONDARY_PDFS) or not parts.path.lower().endswith(".pdf"):
                 continue
             name = unquote(Path(parts.path).name)
             # The user requested Open/General-Candidates papers, not departmental-only papers.
-            if re.search(r"dept|departmental", name, re.I):
+            if re.search(r"dept|departmental", name + " " + document.get("label", ""), re.I):
                 continue
             if url.lower() in seen:
                 continue
@@ -77,7 +78,7 @@ def ocr_page(page) -> str:
     pixels = page.get_pixmap(dpi=145, alpha=False)
     png = pixels.tobytes("png")
     proc = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", "tam+eng", "--psm", "3"],
+        ["tesseract", "stdin", "stdout", "-l", "tam+eng+hin", "--psm", "3"],
         input=png, capture_output=True, timeout=80, check=False,
     )
     if proc.returncode:
@@ -95,7 +96,8 @@ def pdf_pages(pdf: Path, allow_ocr: bool) -> list[dict]:
             raw = page.get_text("text", sort=True).strip()
             method = "pdf-text-layer" if len(raw) >= 45 else "unreadable-text-layer"
             error = None
-            if len(raw) < 45 and allow_ocr:
+            # Sparse or broken font text can hide a scanned question page.
+            if allow_ocr and (len(raw) < 45 or raw.count("\ufffd") > max(2, len(raw) // 20)):
                 try:
                     recognized = ocr_page(page)
                     if len(recognized) > len(raw):
@@ -162,7 +164,7 @@ def work(paper: dict, output: Path, allow_ocr: bool, timeout: int, local_pdf_dir
             "exam": paper["category"] + " " + paper["exam"], "year": paper["year"],
             "sourcePdf": paper["url"], "sourceFilename": paper["filename"],
             "sourceTextKind": "machine-extracted-draft-not-certified-original-text",
-            "grading": "disabled", "officialFinalKeyMapped": False,
+            "draftOnly": True, "grading": "disabled", "officialFinalKeyMapped": False,
             "notes": "Entire PDF traversed. Scanned-page OCR and two-column bilingual layout may be inaccurate; no missing questions or choices are invented. Any rights clearance and visual verification remain separate.",
             "pages": pages, "questionCandidates": questions,
             "stats": {

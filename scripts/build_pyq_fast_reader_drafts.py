@@ -18,6 +18,10 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
     if manifest.get("gradingEnabled") is not False or not manifest.get("draftOnly"):
         raise ValueError("Only ungraded source-labelled PDF drafts are accepted")
     dest.mkdir(parents=True, exist_ok=True)
+    # Preserve previously published drafts on a failed or partial source run.
+    existing_index = dest / "index.json"
+    old = json.loads(existing_index.read_text(encoding="utf-8")) if existing_index.is_file() else {}
+    entries_by_id = {e["id"]: e for e in old.get("entries", []) if isinstance(e.get("id"), str) and e.get("file") == e["id"] + ".json" and (dest / e["file"]).is_file()}
     entries = []
     for paper in manifest.get("papers", []):
         if paper.get("status") != "extracted-unverified":
@@ -50,10 +54,18 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             "questionCandidates": [],
             "pages": good_pages,
             "stats": {"pages": len(draft.get("pages", [])), "textPages": len(good_pages)},
-            "notes": "Unverified PDF text layer; displayed by original PDF page, NOT a complete numbered MCQ quiz. Equations, Tamil, choices, tables, figures and column order may be corrupted. No guesses, grading or source certification.",
+            "notes": "Unverified PDF text layer or OCR; displayed by original PDF page, NOT a complete numbered MCQ quiz. Equations, Tamil, choices, tables, figures and column order may be corrupted. No guesses, grading or source certification.",
         }
         out_name = draft["id"] + ".json"
-        (dest / out_name).write_text(json.dumps(clean, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        target = dest / out_name
+        if target.is_file():
+            prior = json.loads(target.read_text(encoding="utf-8"))
+            # Never replace curated questions or higher-quality existing page recovery.
+            if prior.get("questionCandidates") or len(prior.get("pages", [])) > len(good_pages):
+                continue
+        clean["sourceTextKind"] = "unverified-original-pdf-page-text-draft"
+        clean["notes"] = "Unverified PDF text or machine OCR; read the original source for exact wording, choices and figures. Not a certified numbered MCQ quiz. No grading."
+        target.write_text(json.dumps(clean, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         entries.append({
             "id": draft["id"], "exam": draft["exam"], "year": draft["year"],
             "category": paper.get("category"), "paperName": draft.get("sourceFilename"),
@@ -63,6 +75,8 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             "status": "machine-extracted-page-text-unverified",
             "ungraded": True,
         })
+    entries_by_id.update({e['id']: e for e in entries})
+    entries = list(entries_by_id.values())
     entries.sort(key=lambda e: (e["category"] or "", e["exam"], -e["year"], e["id"]))
     output = {
         "schemaVersion": 1, "draftOnly": True, "gradingEnabled": False,
@@ -72,10 +86,8 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
         "entries": entries,
     }
     (dest / "index.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    keep = {"index.json", *(e["file"] for e in entries)}
-    for existing in dest.glob("*.json"):
-        if existing.name not in keep:
-            existing.unlink()
+    # Curated questions, recovery overlays and separately registered readers are not generated files.
+    # Do not delete any existing JSON here.
     return output
 
 def main() -> None:
