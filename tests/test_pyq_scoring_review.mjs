@@ -30,16 +30,22 @@ assert.ok([...previouslyAudited].every(id=>cat.entries.some(e=>e.id===id)), 'Ret
 const newTyped=cat.entries.filter(e=>!previouslyAudited.has(e.id));
 const group2Readers = ['general-tamil-ccse2-2at', 'general-english-ccse2-2ae', 'gs-ccse2-2at']
  .map(section => 'tnpsc-group-ii-iia-2025-' + section + '-reviewed');
-assert.deepEqual(newTyped.map(e=>e.id).sort(),[...group2Readers,...[2015,2017,2019,2021,2022,2024,2025].map(y=>'tnpsc-g1-'+y),'upsc-cse-2026-csat','upsc-cse-2026-gs1'].sort());
+const requiredNew = [...group2Readers,...[2015,2017,2019,2021,2022,2024,2025].map(y=>'tnpsc-g1-'+y),'upsc-cse-2026-csat','upsc-cse-2026-gs1'];
+assert.ok(requiredNew.every(id=>newTyped.some(e=>e.id===id)), 'Retain every previously indexed paper');
+assert.equal(new Set(cat.entries.map(e=>e.id)).size,cat.entries.length,'No duplicate catalog IDs');
 const group1Years=json('data/quizzes/tnpsc-group1-all-years.json');
 for(const entry of newTyped){
- if(group2Readers.includes(entry.id)){
-  const paper=json('data/quizzes/pyq-reader-drafts/'+entry.id+'.json');
+ if(entry.id.endsWith('-reviewed') && entry.link.startsWith('pyq-bulk-reader.html?')){
+  const paths=['data/quizzes/pyq-reader-drafts/'+entry.id+'.json','data/quizzes/pyq-reader-drafts/'+entry.year+'/'+entry.id+'.json'];
+  const located=paths.filter(p=>existsSync(new URL('../'+p,import.meta.url)));
+  assert.equal(located.length,1,entry.id+' must have exactly one draft');
+  const paper=json(located[0]);
   assert.equal(entry.scorable,0,'TNPSC tentative marks must not award points');
   assert.equal(paper.officialFinalKeyMapped,false);
   assert.equal(paper.grading,'disabled');
   assert.equal(paper.questionCandidates.length,entry.typed);
-  assert.ok(paper.questionCandidates.every(q=>q.correctAnswer===null&&q.scoreEligible===false));
+  assert.ok(paper.questionCandidates.every(q=>q.correctAnswer==null&&q.scoreEligible===false&&(!q.acceptedAnswers||q.acceptedAnswers.length===0)),entry.id+' has no mapped scoring answer');
+  assert.equal(new Set(paper.questionCandidates.map(q=>q.number)).size,entry.typed,entry.id+' unique question numbers');
   continue;
  }
  if(entry.exam==='UPSC'){
@@ -49,6 +55,7 @@ for(const entry of newTyped){
   assert.ok(p.questions.every(q=>q.correctAnswer===null&&q.scoreEligible===false));
   continue;
  }
+ assert.match(entry.id,/^tnpsc-g1-\d{4}$/, 'Unknown typed paper must gain explicit scoring checks');
  const matching=group1Years.entries.find(x=>x.year===entry.year);
  assert.ok(matching&&matching.typedQuestionCount===entry.typed);
  assert.equal(matching.provisionallyScorable,entry.scorable,'Newly listed typed year gets its separately maintained key status');
