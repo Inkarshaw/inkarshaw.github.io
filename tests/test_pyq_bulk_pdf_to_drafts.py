@@ -34,3 +34,9 @@ print("Bulk official PDF importer: source list, Tamil options, no answers invent
 mirrors=[p for p in sources if p['year']==2019 and p['exam']=='Group IV' and p['url'].startswith('https://tamilnaducareerservices.tn.gov.in/')]
 assert {p['filename'] for p in mirrors}=={'General_Tamil.pdf','General_Studies.pdf'}
 assert len({p['id'] for p in mirrors})==2
+
+# Every added Civil Services Prelims year has two independently enumerated scan sources.
+for year in range(2017, 2026):
+    candidates = [p for p in sources if p['year'] == year and p['exam'] == 'Civil Services Prelims' and p['url'] in module.APPROVED_SECONDARY_PDFS]
+    assert len(candidates) == 2, (year, candidates)
+    assert len({p['id'] for p in candidates}) == 2
