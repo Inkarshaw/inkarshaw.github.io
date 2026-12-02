@@ -15,9 +15,9 @@ import subprocess
 import tempfile
 import time
 import sys
+from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pyq_pdf_columns import native_regions
-from pathlib import Path
 from urllib.parse import urlparse, unquote
 from urllib.request import Request, urlopen
 
@@ -81,16 +81,47 @@ def download(url: str, output: Path, timeout: int):
                 f.write(chunk)
 
 
-def ocr_page(page) -> str:
-    pixels = page.get_pixmap(dpi=145, alpha=False)
+def ocr_page(page, clip=None, psm=3) -> str:
+    pixels = page.get_pixmap(dpi=145, alpha=False, clip=clip)
     png = pixels.tobytes("png")
     proc = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", "tam+eng+hin", "--psm", "3"],
+        ["tesseract", "stdin", "stdout", "-l", "tam+eng+hin", "--psm", str(psm)],
         input=png, capture_output=True, timeout=25, check=False,
     )
     if proc.returncode:
         raise RuntimeError(proc.stderr.decode("utf-8", "replace")[-450:])
     return proc.stdout.decode("utf-8", "replace").strip()
+
+
+def ocr_column_regions(page, recognize=ocr_page):
+    """Read each half separately only when there is evidence of a two-column scan.
+
+    OCR is never treated as verified source wording. The original full-page
+    extraction remains stored, including any tables or shared instructions.
+    """
+    import fitz
+    r = page.rect
+    if r.width < 240 or r.height < 300:
+        return []
+    cut = r.x0 + r.width * .5
+    margin = r.width * .02
+    clips = [fitz.Rect(r.x0, r.y0, cut + margin, r.y1),
+             fitz.Rect(cut - margin, r.y0, r.x1, r.y1)]
+    texts = []
+    for clip in clips:
+        try:
+            texts.append(recognize(page, clip=clip, psm=6))
+        except (OSError, subprocess.TimeoutExpired, RuntimeError):
+            return []
+    # A column split is useful only when each half has independent numbered
+    # questions and option groups. Otherwise retain the whole-page OCR.
+    question = re.compile(r"(?m)^\\s*[1-9]\\d{0,2}[.)]\\s+\\S")
+    option = re.compile(r"(?mi)^\\s*(?:\\([a-d]\\)|[a-d][.)])\\s+\\S")
+    if not all(len(text) > 120 and len(question.findall(text)) >= 2
+               and len(option.findall(text)) >= 4 for text in texts):
+        return []
+    return [{"region": side, "method": "ocr-cropped-column-unverified", "text": text}
+            for side, text in zip(("left", "right"), texts)]
 
 
 def pdf_pages(pdf: Path, allow_ocr: bool, detect_columns: bool = False) -> list[dict]:
@@ -116,6 +147,8 @@ def pdf_pages(pdf: Path, allow_ocr: bool, detect_columns: bool = False) -> list[
                 except (OSError, subprocess.TimeoutExpired, RuntimeError) as exc:
                     error = str(exc)[:500]
             regions = native_regions(page) if detect_columns and method == "pdf-text-layer" else []
+            if detect_columns and allow_ocr and method == "machine-ocr-unverified" and time.monotonic() < deadline - 60:
+                regions = ocr_column_regions(page)
             result.append({"pdfPage": i + 1, "text": raw, "method": method, "ocrError": error,
                            "sourceRegions": regions})
     return result

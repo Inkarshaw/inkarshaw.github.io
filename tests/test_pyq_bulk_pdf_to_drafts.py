@@ -80,3 +80,20 @@ with fitz.open() as doc:
             page.insert_text((50,y+22+k*20),f"({letter}) A single column alternative",fontsize=10)
     assert native_regions(page)==[]
 print("PASS PDF geometry separates two columns and rejects single-column layout")
+
+# Cropped OCR must be source-labelled and must reject single-column or
+# unreadable scans. No OCR text is considered a verified question.
+class Rect:
+    def __init__(self,x0,y0,x1,y1):
+        self.x0,self.y0,self.x1,self.y1=x0,y0,x1,y1
+        self.width=x1-x0;self.height=y1-y0
+class FakePage:
+    rect=Rect(0,0,600,800)
+def synthetic_ocr(page, clip=None, psm=3):
+    start=1 if clip.x0==0 else 4
+    return "\n".join(f"{start+i}. Which description is correct?\n(a) Alpha\n(b) Beta\n(c) Gamma\n(d) Delta" for i in range(3))
+cropped=module.ocr_column_regions(FakePage(),recognize=synthetic_ocr)
+assert [r["region"] for r in cropped]==["left","right"]
+assert all(r["method"]=="ocr-cropped-column-unverified" for r in cropped)
+assert module.ocr_column_regions(FakePage(),recognize=lambda *a,**kw:"unreadable")==[]
+print("PASS cropped OCR source regions and conservative fallback")
