@@ -83,3 +83,9 @@ assert [(q["number"], q["sourceRegion"]) for q in separated] == [(11, "left"), (
 assert separated[0]["options"]["D"] == "Delta" and separated[1]["options"]["D"] == "White"
 assert all(q["sourcePdfPage"] == 8 and not q["scoreEligible"] for q in separated)
 print("PASS independent column question boundaries")
+
+ocr_columns={**columns, "sourceRegions":[{**r,"method":"ocr-cropped-column-unverified"} for r in columns["sourceRegions"]]}
+ocr_questions=parse_pages("upsc-civil-services-prelims-2023-gs-paper-1",[ocr_columns])
+assert [(q["number"],q["sourceRegion"]) for q in ocr_questions]==[(11,"left"),(14,"right")]
+assert all(not q["scoreEligible"] and q["correctAnswer"] is None for q in ocr_questions)
+print("PASS source-labelled cropped OCR candidates are ungraded")
