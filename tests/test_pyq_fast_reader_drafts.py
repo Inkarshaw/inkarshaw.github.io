@@ -70,3 +70,16 @@ with TemporaryDirectory() as td:
     assert len(parsed["questionCandidates"]) == 1 and parsed["pages"][0]["text"] == page["text"]
     assert parsed["grading"] == "disabled" and parsed["officialFinalKeyMapped"] is False
 print("PASS strict candidate extraction, source preservation and disabled scoring")
+
+# A column-separated page must not be parsed as one mixed horizontal stream.
+columns = {"pdfPage": 8, "text": "Unreliable mixed row order",
+           "sourceRegions": [
+               {"region": "left", "method": "native-word-coordinate-column-unverified",
+                "text": "11. First left-column question?\n(a) Alpha\n(b) Beta\n(c) Gamma\n(d) Delta\n12. Next left-column question?"},
+               {"region": "right", "method": "native-word-coordinate-column-unverified",
+                "text": "14. First right-column question?\n(a) Red\n(b) Green\n(c) Blue\n(d) White\n15. Next right-column question?"}]}
+separated = parse_pages("upsc-civil-services-prelims-2023-gs-paper-1", [columns])
+assert [(q["number"], q["sourceRegion"]) for q in separated] == [(11, "left"), (14, "right")]
+assert separated[0]["options"]["D"] == "Delta" and separated[1]["options"]["D"] == "White"
+assert all(q["sourcePdfPage"] == 8 and not q["scoreEligible"] for q in separated)
+print("PASS independent column question boundaries")

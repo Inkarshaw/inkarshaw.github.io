@@ -40,7 +40,8 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             raise ValueError("Original PDF and fast-extraction identity mismatch")
         good_pages = [
             {"pdfPage": page["pdfPage"], "text": page["text"],
-             "method": page.get("method", "pdf-text-layer")}
+             "method": page.get("method", "pdf-text-layer"),
+             "sourceRegions": page.get("sourceRegions", [])}
             for page in draft.get("pages", [])
             if isinstance(page.get("pdfPage"), int)
             and isinstance(page.get("text"), str) and len(page["text"].strip()) >= 30
@@ -59,6 +60,7 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             "pages": good_pages,
             "stats": {"pages": len(draft.get("pages", [])), "textPages": len(good_pages),
                       "machineCandidateCount": len(candidates), "expectedQuestionCount": expected_count(draft["id"]),
+                      "coordinateColumnPages": sum(len(p.get("sourceRegions", [])) == 2 for p in good_pages),
                       "unreadablePages": [p["pdfPage"] for p in draft.get("pages", []) if not any(g["pdfPage"] == p["pdfPage"] for g in good_pages)]},
             "notes": "Unverified PDF text layer or OCR; displayed by original PDF page, NOT a complete numbered MCQ quiz. Equations, Tamil, choices, tables, figures and column order may be corrupted. No guesses, grading or source certification.",
         }
@@ -68,8 +70,31 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             prior = json.loads(target.read_text(encoding="utf-8"))
             # Never replace curated questions or higher-quality existing page recovery.
             prior_generated = prior.get("sourceTextKind") == "unverified-original-pdf-page-text-draft"
-            if (prior.get("questionCandidates") and not prior_generated) or len(prior.get("pages", [])) > len(good_pages) or (prior_generated and len(prior.get("questionCandidates", [])) > len(candidates)):
+            if (prior.get("questionCandidates") and not prior_generated) or len(prior.get("pages", [])) > len(good_pages):
                 continue
+            if prior_generated:
+                # Preserve manually recovered/fixed source blocks and the exclusion
+                # ledger. New coordinate candidates can fill previously absent
+                # numbers, never silently overwrite earlier reviewed text.
+                prior_stats = prior.get("stats", {})
+                excluded = {x["number"] for x in prior_stats.get("excludedSourceCandidates", [])}
+                merged = {q["number"]: q for q in candidates if q["number"] not in excluded}
+                merged.update({q["number"]: q for q in prior.get("questionCandidates", []) if q["number"] not in excluded})
+                candidates = sorted(merged.values(), key=lambda q: q["number"])
+                clean["questionCandidates"] = candidates
+                clean["stats"]["machineCandidateCount"] = len(candidates)
+                for field in ("excludedSourceCandidates", "storedTextBoundaryReview"):
+                    if field in prior_stats:
+                        clean["stats"][field] = prior_stats[field]
+                # Preserve any previously published source pages that were not
+                # recovered by this run. Prefer new coordinates on shared pages.
+                merged_pages = {p["pdfPage"]: p for p in prior.get("pages", [])}
+                merged_pages.update({p["pdfPage"]: p for p in good_pages})
+                good_pages = sorted(merged_pages.values(), key=lambda p: p["pdfPage"])
+                clean["pages"] = good_pages
+                clean["stats"]["textPages"] = len(good_pages)
+                clean["stats"]["coordinateColumnPages"] = sum(len(p.get("sourceRegions", [])) == 2 for p in good_pages)
+                clean["stats"]["unreadablePages"] = [p["pdfPage"] for p in draft.get("pages", []) if not any(g["pdfPage"] == p["pdfPage"] for g in good_pages)]
         clean["sourceTextKind"] = "unverified-original-pdf-page-text-draft"
         clean["notes"] = "Unverified PDF text or machine OCR. Detected MCQ candidates are partial, not verified original text; compare the source for wording, options, passages and diagrams. No answer key or grading."
         target.write_text(json.dumps(clean, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -80,6 +105,7 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             "textPages": len(good_pages),
             "totalPdfPages": len(draft.get("pages", [])),
             "machineCandidateCount": len(candidates),
+            "coordinateColumnPages": clean["stats"]["coordinateColumnPages"],
             "expectedQuestionCount": expected_count(draft["id"]),
             "status": "machine-extracted-page-text-unverified",
             "ungraded": True,

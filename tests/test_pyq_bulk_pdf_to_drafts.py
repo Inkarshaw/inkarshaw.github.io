@@ -53,3 +53,30 @@ for year in range(2017, 2027):
     nda = [p for p in sources if p['year'] == year and p['exam'] == 'NDA / NA' and p['url'].startswith('https://cdn.ndaxdefence.com/downloads/nda/')]
     assert len(nda) == (2 if year == 2020 else 4), (year, nda)
     assert len({p['id'] for p in nda}) == len(nda)
+
+# Real PDF geometry regression, with synthetic content only. The word
+# coordinates must split two independent question columns without interleave.
+import fitz
+from pyq_pdf_columns import native_regions
+with fitz.open() as doc:
+    page = doc.new_page(width=600, height=800)
+    for col, start in [(45, 1), (320, 4)]:
+        for i in range(3):
+            y = 100+i*170
+            page.insert_text((col,y),f"{start+i}. Which sample description matches?",fontsize=9)
+            for k, letter in enumerate("abcd"):
+                page.insert_text((col+10,y+24+k*21),f"({letter}) Column {col} sample alternative {letter}",fontsize=9)
+    regions = native_regions(page)
+    assert len(regions)==2
+    assert "1. Which" in regions[0]["text"] and "4. Which" not in regions[0]["text"]
+    assert "4. Which" in regions[1]["text"] and "1. Which" not in regions[1]["text"]
+    assert "Column 320" not in regions[0]["text"] and "Column 45" not in regions[1]["text"]
+with fitz.open() as doc:
+    page=doc.new_page(width=600,height=800)
+    for i in range(4):
+        y=80+i*170
+        page.insert_text((40,y),f"{i+1}. A normal single column source question?",fontsize=10)
+        for k, letter in enumerate("abcd"):
+            page.insert_text((50,y+22+k*20),f"({letter}) A single column alternative",fontsize=10)
+    assert native_regions(page)==[]
+print("PASS PDF geometry separates two columns and rejects single-column layout")

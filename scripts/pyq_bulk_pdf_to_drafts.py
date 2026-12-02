@@ -14,6 +14,9 @@ import re
 import subprocess
 import tempfile
 import time
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pyq_pdf_columns import native_regions
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 from urllib.request import Request, urlopen
@@ -90,7 +93,7 @@ def ocr_page(page) -> str:
     return proc.stdout.decode("utf-8", "replace").strip()
 
 
-def pdf_pages(pdf: Path, allow_ocr: bool) -> list[dict]:
+def pdf_pages(pdf: Path, allow_ocr: bool, detect_columns: bool = False) -> list[dict]:
     import fitz  # PyMuPDF; install via requirements / GitHub Actions
     result = []
     deadline = time.monotonic() + 300
@@ -112,7 +115,9 @@ def pdf_pages(pdf: Path, allow_ocr: bool) -> list[dict]:
                         raw, method = recognized, "machine-ocr-unverified"
                 except (OSError, subprocess.TimeoutExpired, RuntimeError) as exc:
                     error = str(exc)[:500]
-            result.append({"pdfPage": i + 1, "text": raw, "method": method, "ocrError": error})
+            regions = native_regions(page) if detect_columns and method == "pdf-text-layer" else []
+            result.append({"pdfPage": i + 1, "text": raw, "method": method, "ocrError": error,
+                           "sourceRegions": regions})
     return result
 
 
@@ -165,7 +170,7 @@ def work(paper: dict, output: Path, allow_ocr: bool, timeout: int, local_pdf_dir
                 pdf.write_bytes(local.read_bytes())
             else:
                 download(paper["url"], pdf, timeout)
-            pages = pdf_pages(pdf, allow_ocr)
+            pages = pdf_pages(pdf, allow_ocr, detect_columns=paper["category"] == "UPSC")
         questions = question_candidates(pages)
         payload = {
             "schemaVersion": 1, "id": paper["id"],
@@ -178,6 +183,7 @@ def work(paper: dict, output: Path, allow_ocr: bool, timeout: int, local_pdf_dir
             "stats": {
                 "pages": len(pages), "textPages": sum(bool(p["text"].strip()) for p in pages),
                 "ocrPages": sum(p["method"] == "machine-ocr-unverified" for p in pages),
+                "coordinateColumnPages": sum(len(p.get("sourceRegions", [])) == 2 for p in pages),
                 "numberedCandidates": len(questions),
                 "fourOptionCandidates": sum(q["fourOptionsDetected"] for q in questions),
                 "unreadablePages": [p["pdfPage"] for p in pages if not p["text"].strip()],
