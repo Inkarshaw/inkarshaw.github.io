@@ -45,3 +45,28 @@ with TemporaryDirectory() as temp:
  else:
   raise AssertionError("Graded paper must be rejected")
 print("PASS fast PDF text draft shelf is source-linked, page-preserving and ungraded")
+
+# Conservative generic UPSC parser: accept only a fully bounded explicit A–D set.
+from pyq_conservative_mcq import parse_pages
+page = {"pdfPage": 3, "text": "1. Which description matches the source example?\n(a) Alpha\n(b) Beta\n(c) Gamma\n(d) Delta\n2. Another source question follows?\n(A) One\n(B) Two\n(D) Four\n3. Last unbounded example question?\n(A) A\n(B) B\n(C) C\n(D) D"}
+good = parse_pages("upsc-civil-services-prelims-2023-upsc-prelims-2023-gs-paper-1-30815be5", [page])
+assert [q["number"] for q in good] == [1]
+assert good[0]["options"] == dict(A="Alpha", B="Beta", C="Gamma", D="Delta")
+assert good[0]["sourcePdfPage"] == 3
+assert good[0]["scoreEligible"] is False and good[0]["correctAnswer"] is None and good[0]["acceptedAnswers"] == []
+assert parse_pages("upsc-civil-services-mains-2025", [page]) == []
+assert parse_pages("upsc-civil-services-prelims-2023-upsc-prelims-2023-gs-paper-1-30815be5", [page, {**page, "pdfPage": 4}]) == []
+with TemporaryDirectory() as td:
+    source = Path(td) / "input"; source.mkdir()
+    dest = Path(td) / "output"
+    pid = "upsc-civil-services-prelims-2023-upsc-prelims-2023-gs-paper-1-30815be5"
+    url = "https://upsc.gov.in/sample.pdf"
+    data = dict(id=pid, exam="UPSC Civil Services Prelims", year=2023, sourcePdf=url, sourceFilename="sample.pdf", pages=[page])
+    (source / (pid + ".json")).write_text(json.dumps(data))
+    (source / "index.json").write_text(json.dumps(dict(draftOnly=True, gradingEnabled=False, papers=[dict(id=pid, url=url, file=pid+".json", status="extracted-unverified", category="UPSC")])))
+    result = module.build(source, dest, min_pages=1)
+    assert result["entries"][0]["machineCandidateCount"] == 1
+    parsed = json.loads((dest / (pid + ".json")).read_text())
+    assert len(parsed["questionCandidates"]) == 1 and parsed["pages"][0]["text"] == page["text"]
+    assert parsed["grading"] == "disabled" and parsed["officialFinalKeyMapped"] is False
+print("PASS strict candidate extraction, source preservation and disabled scoring")

@@ -89,7 +89,10 @@ for(const e of draftIndex.entries){
  const d=json('data/quizzes/pyq-reader-drafts/'+e.file);
  assert.equal(d.officialFinalKeyMapped,false);
  assert.equal(d.grading,'disabled');
- assert.equal(d.questionCandidates.length,0,'OCR page drafts must not falsely assert verified MCQs');
+ assert.equal(d.questionCandidates.length,e.machineCandidateCount||0,'Candidate count matches source reader index');
+ assert.ok(d.questionCandidates.every(q=>q.scoreEligible===false&&q.correctAnswer===null&&q.acceptedAnswers.length===0&&q.textStatus==='machine-split-complete-unverified'&&q.fourOptionsDetected===true),'Machine candidates cannot award points or claim verification');
+ assert.equal(new Set(d.questionCandidates.map(q=>q.number)).size,d.questionCandidates.length);
+ assert.ok(d.questionCandidates.every(q=>d.pages.some(p=>p.pdfPage===q.sourcePdfPage)),'Candidate source page is retained');
 }
 
 for(const field of ['yearFilter','showMore','dataNotice'])assert.ok(html.includes('id="'+field+'"'),'Missing archive UI control '+field);

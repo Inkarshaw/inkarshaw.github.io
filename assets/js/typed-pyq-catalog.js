@@ -122,9 +122,9 @@ for(const e of selectedDrafts){
 const card=element('article','card');
 card.append(element('div','cat',e.category+' · '+e.year+' · Incomplete source-text draft'));
 card.append(element('h2','',e.exam+' · '+e.paperName));
-card.append(element('div','status',e.textPages+' extracted PDF text pages · ungraded'));
+card.append(element('div','status',e.textPages+' extracted PDF text pages'+(Number.isInteger(e.machineCandidateCount)&&e.machineCandidateCount>0?' · '+e.machineCandidateCount+' machine-detected MCQ candidates':'')+' · ungraded'));
 card.append(element('p','',e.paperName+' · '+e.textPages+' pages with extracted text. Question stems, choices, figures and original wording may be missing or OCR-damaged. This is not a certified full original paper.'));
-const a=element('a','play','Open ungraded text reader');
+const a=element('a','play',e.machineCandidateCount>0?'Practise detected MCQs (ungraded)':'Open ungraded text reader');
 a.href='pyq-bulk-reader.html?paper='+encodeURIComponent(e.id);
 card.append(a);cards.append(card);
 }

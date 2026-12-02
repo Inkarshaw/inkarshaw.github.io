@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const MAX_FILE=45*1024*1024;
 const letters=['A','B','C','D','E'];
 const specimenStatus='official-specimen-study-text';
-const fourChoicePaper=id=>id==='tnusrb-si-2023-open-series-b-reviewed'||id==='tnusrb-si-2022-open-series-c-reviewed'||/group-iv-(?:2012|2013|2014|2016|2018|2019)|^tnpsc-group-ii-iia-(?:2015|2016|2017|2018)-/.test(id);
+const fourChoicePaper=id=>/^upsc-(?:civil-services-prelims|combined-defence-services|nda-na)-/.test(id)||id==='tnusrb-si-2023-open-series-b-reviewed'||id==='tnusrb-si-2022-open-series-c-reviewed'||/group-iv-(?:2012|2013|2014|2016|2018|2019)|^tnpsc-group-ii-iia-(?:2015|2016|2017|2018)-/.test(id);
 const bank=new Map();
 const published=new Map();
 let selectedPublished='';
@@ -66,17 +66,18 @@ function setPaper(id){
  if(!active)return;
  $('paperHeading').textContent=active.name;
  $('originalPdfLink').href=active.source||'pyq-hub.html';
- $('originalPdfLink').textContent=active.source?(active.fileStatus==='secondary-scan-bilingual-study-text'?'Open secondary scan of original booklet':active.fileStatus===specimenStatus?'Open official TNPSC specimen booklet':'Open original official paper PDF'):'See source-paper archive';
+ $('originalPdfLink').textContent=active.source?(active.fileStatus==='secondary-scan-bilingual-study-text'?'Open secondary scan of original booklet':active.fileStatus===specimenStatus?'Open official TNPSC specimen booklet':'Open linked source PDF'):'See source-paper archive';
  const counts=active.questions.reduce((o,q)=>(o.complete+=q.complete?1:0,o.recovered+=q.textRecovered?1:0,o),{complete:0,recovered:0});
  $('paperStats').textContent=active.fileStatus===specimenStatus?
   active.questions.length+' numbered study questions · '+(fourChoicePaper(active.id)?'four':'five')+' choices per question · ungraded':active.pageOnly?
   active.pages.length+' extracted source pages (question numbers could not be parsed) · no answer scoring':
-  active.questions.length+(active.id==='tnpsc-group-ii-iia-2025-gs-secondary-index-study'?' secondary-transcript-indexed practice positions (NOT official booklet numbering) · ':' original-numbered question positions · ')+counts.recovered+
+  active.questions.length+(active.fileStatus==='unverified-original-pdf-page-text-draft'?' machine-detected question candidates · ':active.id==='tnpsc-group-ii-iia-2025-gs-secondary-index-study'?' secondary-transcript-indexed practice positions (NOT official booklet numbering) · ':' original-numbered question positions · ')+counts.recovered+
    ' stems available for study · '+counts.complete+' provisional A–D text sets · '+
    (active.questions.length-counts.complete)+' need source corrections · all ungraded'+
    (active.visualStudyRecoveries?' · '+active.visualStudyRecoveries+' official-PDF-page editorial study retypes (not verbatim)':'')+
    (active.textStudyRecoveries?' · '+active.textStudyRecoveries+' stored-text-only study retypes (scan review pending)':'')+
    (active.ocrRecovery?' · '+active.ocrRecovery.added+' OCR page additions, '+active.ocrRecovery.alternative+' alternate OCR pages (unverified)':'');
+ const pagePicker=$('sourcePageSelect');if(pagePicker){pagePicker.replaceChildren();for(const p of active.pages){const o=document.createElement('option');o.value=String(p.pdfPage);o.textContent='PDF page '+p.pdfPage;pagePicker.append(o);}}
  loadLocal();current=0;$('search').value='';$('filter').value='all';filterQuestions();
  say('Opened '+active.name+(active.fileStatus===specimenStatus?'.':'. Text is unverified.')+' Responses are saved only in this browser.');
 }
@@ -131,7 +132,7 @@ function render(){
   // Allow exam-style selection even if one printed alternative was lost in
   // extraction. The button says so: it never invents its missing wording.
   const b=textNode('button','option'+(readable?'':' missing-option'),'');
-  b.type='button';if(/^tnpsc-group-iv-(?:2012|2013|2014|2016|2018|2019)-/.test(active.id)&&!readable&&!pageLinked)b.disabled=true;b.setAttribute('aria-pressed',String(responses[q.number]===l));
+  b.type='button';if(active.pageOnly)b.disabled=true;if(/^tnpsc-group-iv-(?:2012|2013|2014|2016|2018|2019)-/.test(active.id)&&!readable&&!pageLinked)b.disabled=true;b.setAttribute('aria-pressed',String(responses[q.number]===l));
   b.append(textNode('b','',l),textNode('span','',
    readable?val:pageLinked?'Choose printed option '+l+' (see original PDF)':'[Printed option text not recovered — check official PDF]'));
   b.addEventListener('click',()=>choice(q,l));
@@ -164,6 +165,7 @@ function render(){
   'Machine-separated question and A–D alternatives. Text is unverified and ungraded. '+details:
   'Partial question from scanned PDF. Missing labelled options: '+(missing.length?missing.join(', '):'uncertain split')+'. Source inspection is needed; no answers are inferred. '+details;
  const page=active.pages.find(p=>p.pdfPage===q.sourcePdfPage);
+ const pagePicker=$('sourcePageSelect');if(pagePicker){pagePicker.value=String(q.sourcePdfPage||'');}
  $('sourcePage').textContent=(page?.text||q.rawBlock||'No source text extracted for this question')+
    (page?.ocrAlternateText?'\n\n--- UNVERIFIED ALTERNATE OCR OF SAME SOURCE PAGE ---\n'+page.ocrAlternateText:'');
  const total=active.questions.length;
@@ -234,9 +236,10 @@ function buildPublishedCards(entries){
   const complete=source?.questions?.filter(q=>q.complete).length||0;
   row.append(textNode('span','muted',
     source?.fileStatus===specimenStatus?source.questions.length+' numbered study questions · '+(fourChoicePaper(source.id)?'four':'five')+' choices each · ungraded':
-    recovered+' / '+(source?.questions?.length||100)+' question stems recovered · '+
+    source?.pageOnly?entry.textPages+' extracted PDF pages · no reliable MCQ split · ungraded':
+    recovered+' / '+(source?.questions?.length||0)+' detected stems recovered · '+
     complete+' provisional A–D text sets · '+(source?.visualStudyRecoveries||0)+' visually reviewed editorial retypes · '+(source?.textStudyRecoveries||0)+' stored-text-only retypes (scan review pending) · '+entry.textPages+' PDF text pages · ungraded'));
-  const a=textNode('a','published-link','Read typewritten page text');
+  const a=textNode('a','published-link',entry.machineCandidateCount>0?'Practise detected MCQs (ungraded)':'Read typewritten source text');
   a.href='pyq-bulk-reader.html?paper='+encodeURIComponent(entry.id);
   a.addEventListener('click',event=>{
    if(!bank.has(entry.id))return;
@@ -383,6 +386,7 @@ $('skip').addEventListener('click',()=>{
  if(i>=0){$('filter').value='all';$('search').value='';current=i;filterQuestions()}
  else say('No later source-incomplete detected question. You can inspect the unparsed PDF pages.',false);
 });
+$('sourcePageSelect')?.addEventListener('change',e=>{const page=active?.pages.find(p=>p.pdfPage===Number(e.target.value));$('sourcePage').textContent=page?.text||'No readable source text for this page';});
 $('exportQuestions').addEventListener('click',exportQuestionDraft);
 $('save').addEventListener('click',exportSession);
 $('clear').addEventListener('click',()=>{

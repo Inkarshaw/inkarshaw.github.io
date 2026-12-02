@@ -3,13 +3,16 @@
 
 Input is the finished fast PDF extraction artifact. Entire source PDFs were
 traversed by that job. Only PDFs with readable text layers are exposed, and
-machine-parsed question numbers/options are discarded until source review.
+conservatively separated MCQ candidates may be retained as ungraded study text.
 This module NEVER publishes verified PYQ quizzes or final-key scores.
 """
 from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pyq_conservative_mcq import parse_pages, expected_count
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +47,7 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
         ]
         if len(good_pages) < min_pages:
             continue
+        candidates = parse_pages(draft["id"], good_pages)
         clean = {
             "schemaVersion": 1, "id": draft["id"],
             "exam": draft["exam"], "year": draft["year"],
@@ -51,9 +55,11 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             "sourceFilename": draft.get("sourceFilename"),
             "sourceTextKind": "unverified-original-pdf-text-layer-page-draft",
             "draftOnly": True, "officialFinalKeyMapped": False, "grading": "disabled",
-            "questionCandidates": [],
+            "questionCandidates": candidates,
             "pages": good_pages,
-            "stats": {"pages": len(draft.get("pages", [])), "textPages": len(good_pages)},
+            "stats": {"pages": len(draft.get("pages", [])), "textPages": len(good_pages),
+                      "machineCandidateCount": len(candidates), "expectedQuestionCount": expected_count(draft["id"]),
+                      "unreadablePages": [p["pdfPage"] for p in draft.get("pages", []) if not any(g["pdfPage"] == p["pdfPage"] for g in good_pages)]},
             "notes": "Unverified PDF text layer or OCR; displayed by original PDF page, NOT a complete numbered MCQ quiz. Equations, Tamil, choices, tables, figures and column order may be corrupted. No guesses, grading or source certification.",
         }
         out_name = draft["id"] + ".json"
@@ -61,10 +67,11 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
         if target.is_file():
             prior = json.loads(target.read_text(encoding="utf-8"))
             # Never replace curated questions or higher-quality existing page recovery.
-            if prior.get("questionCandidates") or len(prior.get("pages", [])) > len(good_pages):
+            prior_generated = prior.get("sourceTextKind") == "unverified-original-pdf-page-text-draft"
+            if (prior.get("questionCandidates") and not prior_generated) or len(prior.get("pages", [])) > len(good_pages) or (prior_generated and len(prior.get("questionCandidates", [])) > len(candidates)):
                 continue
         clean["sourceTextKind"] = "unverified-original-pdf-page-text-draft"
-        clean["notes"] = "Unverified PDF text or machine OCR; read the original source for exact wording, choices and figures. Not a certified numbered MCQ quiz. No grading."
+        clean["notes"] = "Unverified PDF text or machine OCR. Detected MCQ candidates are partial, not verified original text; compare the source for wording, options, passages and diagrams. No answer key or grading."
         target.write_text(json.dumps(clean, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         entries.append({
             "id": draft["id"], "exam": draft["exam"], "year": draft["year"],
@@ -72,6 +79,8 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
             "sourcePdf": draft["sourcePdf"], "file": out_name,
             "textPages": len(good_pages),
             "totalPdfPages": len(draft.get("pages", [])),
+            "machineCandidateCount": len(candidates),
+            "expectedQuestionCount": expected_count(draft["id"]),
             "status": "machine-extracted-page-text-unverified",
             "ungraded": True,
         })
@@ -80,7 +89,7 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
     entries.sort(key=lambda e: (e["category"] or "", e["exam"], -e["year"], e["id"]))
     output = {
         "schemaVersion": 1, "draftOnly": True, "gradingEnabled": False,
-        "description": "Machine-extracted typewritten PDF pages for study. These are not original-numbered playable MCQ quizzes, and exact source text is not guaranteed.",
+        "description": "Machine-extracted source pages and partial, ungraded MCQ candidates. Not certified original text or complete papers.",
         "availablePapers": len(entries),
         "sourcePapersChecked": len(manifest.get("papers", [])),
         "entries": entries,
