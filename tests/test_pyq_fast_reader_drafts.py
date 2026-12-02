@@ -89,3 +89,10 @@ ocr_questions=parse_pages("upsc-civil-services-prelims-2023-gs-paper-1",[ocr_col
 assert [(q["number"],q["sourceRegion"]) for q in ocr_questions]==[(11,"left"),(14,"right")]
 assert all(not q["scoreEligible"] and q["correctAnswer"] is None for q in ocr_questions)
 print("PASS source-labelled cropped OCR candidates are ungraded")
+
+for region in columns["sourceRegions"]:
+    region["method"]="ocr-word-coordinate-column-unverified"
+ocr_separated=parse_pages("upsc-civil-services-prelims-2023-gs-paper-1",[columns])
+assert [(q["number"],q["sourceRegion"]) for q in ocr_separated]==[(11,"left"),(14,"right")]
+assert all(q["correctAnswer"] is None and not q["scoreEligible"] for q in ocr_separated)
+print("PASS single-pass OCR regions remain ungraded")

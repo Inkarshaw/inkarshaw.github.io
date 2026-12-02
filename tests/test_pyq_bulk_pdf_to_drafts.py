@@ -81,19 +81,22 @@ with fitz.open() as doc:
     assert native_regions(page)==[]
 print("PASS PDF geometry separates two columns and rejects single-column layout")
 
-# Cropped OCR must be source-labelled and must reject single-column or
-# unreadable scans. No OCR text is considered a verified question.
-class Rect:
-    def __init__(self,x0,y0,x1,y1):
-        self.x0,self.y0,self.x1,self.y1=x0,y0,x1,y1
-        self.width=x1-x0;self.height=y1-y0
-class FakePage:
-    rect=Rect(0,0,600,800)
-def synthetic_ocr(page, clip=None, psm=3):
-    start=1 if clip.x0==0 else 4
-    return "\n".join(f"{start+i}. Which description is correct?\n(a) Alpha\n(b) Beta\n(c) Gamma\n(d) Delta" for i in range(3))
-cropped=module.ocr_column_regions(FakePage(),recognize=synthetic_ocr)
-assert [r["region"] for r in cropped]==["left","right"]
-assert all(r["method"]=="ocr-cropped-column-unverified" for r in cropped)
-assert module.ocr_column_regions(FakePage(),recognize=lambda *a,**kw:"unreadable")==[]
-print("PASS cropped OCR source regions and conservative fallback")
+
+# Synthetic TSV regression: interleaved line records from independent columns.
+from pyq_pdf_columns import ocr_text_and_regions
+rows = ["level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"]
+line = 0
+for i in range(3):
+    for k, (col, start) in enumerate([(45, 1), (320, 4)]):
+        line += 1
+        for j, parts in enumerate([[str(start+i)+".","Which","sample","question?"]]+
+                                  [[f"({letter})","Column",str(col),"sample","alternative"] for letter in "abcd"]):
+            for t, token in enumerate(parts):
+                rows.append("\t".join(map(str,[5,1,k+1,1,line*5+j,t+1,col+t*40,100+i*170+j*22,35,10,95,token])))
+raw, regions = ocr_text_and_regions("\n".join(rows),600,800)
+assert len(regions)==2
+assert all(r["method"]=="ocr-word-coordinate-column-unverified" for r in regions)
+assert "Column 320" not in regions[0]["text"] and "Column 45" not in regions[1]["text"]
+assert "Column 320" in raw and "Column 45" in raw
+assert ocr_text_and_regions("\n".join(rows),600,800,False)[1]==[]
+print("PASS OCR TSV source regions and raw text preservation")

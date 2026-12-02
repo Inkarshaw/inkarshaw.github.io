@@ -15,9 +15,10 @@ import subprocess
 import tempfile
 import time
 import sys
+import os
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pyq_pdf_columns import native_regions
+from pyq_pdf_columns import native_regions, ocr_text_and_regions
 from urllib.parse import urlparse, unquote
 from urllib.request import Request, urlopen
 
@@ -81,53 +82,24 @@ def download(url: str, output: Path, timeout: int):
                 f.write(chunk)
 
 
-def ocr_page(page, clip=None, psm=3) -> str:
-    pixels = page.get_pixmap(dpi=145, alpha=False, clip=clip)
-    png = pixels.tobytes("png")
+def ocr_page(page, detect_columns=False, language="eng+hin") -> tuple[str, list]:
+    # One OCR pass supplies both text and word geometry. Limit threads per worker.
+    pixels = page.get_pixmap(dpi=170, alpha=False)
     proc = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", "tam+eng+hin", "--psm", str(psm)],
-        input=png, capture_output=True, timeout=25, check=False,
+        ["tesseract", "stdin", "stdout", "-l", language, "--psm", "3", "tsv"],
+        input=pixels.tobytes("png"), capture_output=True, timeout=40, check=False,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
     )
     if proc.returncode:
         raise RuntimeError(proc.stderr.decode("utf-8", "replace")[-450:])
-    return proc.stdout.decode("utf-8", "replace").strip()
+    return ocr_text_and_regions(proc.stdout.decode("utf-8", "replace"),
+                                pixels.width, pixels.height, detect_columns)
 
 
-def ocr_column_regions(page, recognize=ocr_page):
-    """Read each half separately only when there is evidence of a two-column scan.
-
-    OCR is never treated as verified source wording. The original full-page
-    extraction remains stored, including any tables or shared instructions.
-    """
-    import fitz
-    r = page.rect
-    if r.width < 240 or r.height < 300:
-        return []
-    cut = r.x0 + r.width * .5
-    margin = r.width * .02
-    clips = [fitz.Rect(r.x0, r.y0, cut + margin, r.y1),
-             fitz.Rect(cut - margin, r.y0, r.x1, r.y1)]
-    texts = []
-    for clip in clips:
-        try:
-            texts.append(recognize(page, clip=clip, psm=6))
-        except (OSError, subprocess.TimeoutExpired, RuntimeError):
-            return []
-    # A column split is useful only when each half has independent numbered
-    # questions and option groups. Otherwise retain the whole-page OCR.
-    question = re.compile(r"(?m)^\\s*[1-9]\\d{0,2}[.)]\\s+\\S")
-    option = re.compile(r"(?mi)^\\s*(?:\\([a-d]\\)|[a-d][.)])\\s+\\S")
-    if not all(len(text) > 120 and len(question.findall(text)) >= 2
-               and len(option.findall(text)) >= 4 for text in texts):
-        return []
-    return [{"region": side, "method": "ocr-cropped-column-unverified", "text": text}
-            for side, text in zip(("left", "right"), texts)]
-
-
-def pdf_pages(pdf: Path, allow_ocr: bool, detect_columns: bool = False) -> list[dict]:
+def pdf_pages(pdf: Path, allow_ocr: bool, detect_columns: bool = False, language: str = "eng+tam") -> list[dict]:
     import fitz  # PyMuPDF; install via requirements / GitHub Actions
     result = []
-    deadline = time.monotonic() + 300
+    deadline = time.monotonic() + 600
     with fitz.open(pdf) as doc:
         if len(doc) > 400:
             raise ValueError("Unusually long PDF; exceeds 400-page safety limit")
@@ -135,20 +107,21 @@ def pdf_pages(pdf: Path, allow_ocr: bool, detect_columns: bool = False) -> list[
             raw = page.get_text("text", sort=True).strip()
             method = "pdf-text-layer" if len(raw) >= 45 else "unreadable-text-layer"
             error = None
+            regions = []
             # Sparse or broken font text can hide a scanned question page.
             needs_ocr = len(raw) < 45 or raw.count("\ufffd") > max(2, len(raw) // 20)
             if allow_ocr and needs_ocr and time.monotonic() >= deadline:
                 error = 'OCR time budget reached; source page requires later recovery'
             elif allow_ocr and needs_ocr:
                 try:
-                    recognized = ocr_page(page)
+                    recognized, ocr_regions = ocr_page(page, detect_columns, language)
                     if len(recognized) > len(raw):
                         raw, method = recognized, "machine-ocr-unverified"
+                        regions = ocr_regions
                 except (OSError, subprocess.TimeoutExpired, RuntimeError) as exc:
                     error = str(exc)[:500]
-            regions = native_regions(page) if detect_columns and method == "pdf-text-layer" else []
-            if detect_columns and allow_ocr and method == "machine-ocr-unverified" and time.monotonic() < deadline - 60:
-                regions = ocr_column_regions(page)
+            if detect_columns and method == "pdf-text-layer":
+                regions = native_regions(page)
             result.append({"pdfPage": i + 1, "text": raw, "method": method, "ocrError": error,
                            "sourceRegions": regions})
     return result
@@ -203,7 +176,8 @@ def work(paper: dict, output: Path, allow_ocr: bool, timeout: int, local_pdf_dir
                 pdf.write_bytes(local.read_bytes())
             else:
                 download(paper["url"], pdf, timeout)
-            pages = pdf_pages(pdf, allow_ocr, detect_columns=paper["category"] == "UPSC")
+            pages = pdf_pages(pdf, allow_ocr, detect_columns=paper["category"] == "UPSC",
+                              language="eng+hin" if paper["category"] == "UPSC" else "eng+tam")
         questions = question_candidates(pages)
         payload = {
             "schemaVersion": 1, "id": paper["id"],

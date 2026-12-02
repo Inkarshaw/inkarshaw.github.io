@@ -33,7 +33,7 @@ def parse_pages(paper_id, pages):
         regions = page.get("sourceRegions", [])
         valid_regions = (isinstance(regions, list) and len(regions) == 2 and
                          [r.get("region") for r in regions] == ["left", "right"] and
-                         all(r.get("method") in ("native-word-coordinate-column-unverified", "ocr-cropped-column-unverified") and isinstance(r.get("text"), str) for r in regions))
+                         all(r.get("method") in ("native-word-coordinate-column-unverified", "ocr-cropped-column-unverified", "ocr-word-coordinate-column-unverified") and isinstance(r.get("text"), str) for r in regions))
         inputs = [(r["region"], r["text"]) for r in regions] if valid_regions else [(None, text)]
         for region, text in inputs:
             marks = list(NUMBER.finditer(text))
@@ -59,6 +59,6 @@ def parse_pages(paper_id, pages):
                 candidates.append(dict(number=n, text=stem, options=choices, sourcePdfPage=page["pdfPage"],
                                        fourOptionsDetected=True, textRecovered=True, scoreEligible=False,
                                        correctAnswer=None, acceptedAnswers=[], textStatus="machine-split-complete-unverified",
-                                       rawBlock=block, sourceRegion=region, issues=issues + (["Column-separated by PDF word coordinates; verify layout and figures."] if region else [])))
+                                       rawBlock=block, sourceRegion=region, issues=issues + (["Column-separated by PDF or OCR layout; verify original wording and figures."] if region else [])))
     counts = Counter(q["number"] for q in candidates)
     return sorted((q for q in candidates if counts[q["number"]] == 1), key=lambda q: q["number"])
