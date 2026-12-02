@@ -47,7 +47,7 @@ function coveredByDraft(e){
 return machineDrafts.some(d=>d.category===e.category&&d.year===e.year&&d.exam===e.category+' '+e.exam);
 }
 function hasTextFor(e){return coveredByTyped(e)||coveredByAdapted(e)||coveredByDraft(e)}
-function officialLink(value){return /^https:\/\/(?:www\.)?(?:tnpsc\.gov\.in|tnusrb\.tn\.gov\.in|upsc\.gov\.in|ssc\.gov\.in|rrbcdg\.gov\.in)\//i.test(String(value||''))}
+function officialLink(value){return /^https:\/\/(?:www\.)?(?:tnpsc\.gov\.in|tnusrb\.tn\.gov\.in|upsc\.gov\.in|ssc\.gov\.in|rrbcdg\.gov\.in|ibps\.in|sbi\.bank\.in|rbi\.org\.in|opportunities\.rbi\.org\.in)\//i.test(String(value||''))}
 function external(card,url,label,css){
 if(!officialLink(url))return;
 const a=element('a',css||'official-link',label);
@@ -61,15 +61,15 @@ selector.value=years.includes(Number(old))?old:'all';
 }
 function makeArchiveCard(e){
 const card=element('article','card');
-card.append(element('div','cat',e.category+' · '+e.year+' · Original source index'));
+card.append(element('div','cat',e.category+' · '+e.year+(e.category==='Banking'?' · Memory-based references':' · Original source index')));
 card.append(element('h2','',e.exam));
 card.append(element('p','',e.paper));
 card.append(element('div','status','Question-text quiz not yet available'));
-card.append(element('p','','No source-checked question text has been published for this examination year. Do not mistake a paper listing for a typed quiz.'));
+card.append(element('p','',e.category==='Banking'?e.notes:'No source-checked question text has been published for this examination year. Do not mistake a paper listing for a typed quiz.'));
 if(e.access==='login-or-limited')card.append(element('p','','Candidate login or a limited access period may be required.'));
 const sources=element('div','archive-links');
-for(const d of e.documents||[]){if(['paper','key','official-notices'].includes(d.type))external(sources,d.url,d.label,'source-action');else if(e.category==='Railways'&&d.type==='reference'&&/^https:\/\/(?:testbook\.com|career\.aglasem\.com|rank\.qmaths\.in|onlyprepy\.org)\//.test(d.url)){const a=element('a','source-action',d.label+' · external');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}}
-external(sources,e.url,e.access==='login-or-limited'?'Official candidate-access notices':'Official paper archive','source-action');
+for(const d of e.documents||[]){if(['paper','key','official-notices'].includes(d.type))external(sources,d.url,d.label,'source-action');else if(['Railways','Banking'].includes(e.category)&&d.type==='reference'&&/^https:\/\/(?:testbook\.com|career\.aglasem\.com|rank\.qmaths\.in|onlyprepy\.org|www\.handwrittennotes\.store|www\.careerpower\.in)\//.test(d.url)){const a=element('a','source-action',d.label+' · external');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}}
+external(sources,e.url,e.category==='Banking'?'Official recruitment information / policy':e.access==='login-or-limited'?'Official candidate-access notices':'Official paper archive','source-action');
 if((e.documents||[]).some(d=>d.type==='paper')){const reader=element('a','source-action','Read machine-extracted text (import JSON)');reader.href='pyq-bulk-reader.html';sources.append(reader)}
 card.append(sources);return card;
 }
@@ -146,7 +146,8 @@ Promise.allSettled([
  fetchJSON('data/quizzes/tnusrb-pc-catalog.json'),
  fetchJSON('data/quizzes/cds-gk/index.json'),
  fetchJSON('data/quizzes/pyq-reader-drafts/index.json'),
- fetchJSON('data/quizzes/railway-pyq-reference-catalog.json')
+ fetchJSON('data/quizzes/railway-pyq-reference-catalog.json'),
+ fetchJSON('data/quizzes/banking-pyq-reference-catalog.json')
 ]).then(results=>{
  if(results[0].status==='fulfilled'){
  const d=results[0].value;
@@ -203,6 +204,14 @@ if(results[6].status==='fulfilled'){
  if(d?.schemaVersion===1&&d.referenceOnly===true&&d.gradingEnabled===false&&Array.isArray(d.entries)){
   const map=new Map(archive.map(e=>[archiveKey(e),e]));
   for(const e of d.entries)if(e.category==='Railways'&&['NTPC','Group D'].includes(e.exam)&&Number.isInteger(e.year)&&officialLink(e.url))map.set(archiveKey(e),e);
+  archive=[...map.values()];
+ }
+}
+if(results[7].status==='fulfilled'){
+ const d=results[7].value;
+ if(d?.schemaVersion===1&&d.referenceOnly===true&&d.gradingEnabled===false&&Array.isArray(d.entries)){
+  const map=new Map(archive.map(e=>[archiveKey(e),e]));
+  for(const e of d.entries)if(e.category==='Banking'&&e.access==='reference-only'&&Number.isInteger(e.year)&&officialLink(e.url))map.set(archiveKey(e),e);
   archive=[...map.values()];
  }
 }

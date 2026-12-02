@@ -82,3 +82,12 @@ assert.equal(railwayRefs.entries.length,11);
 assert.equal(new Set(railwayRefs.entries.map(e=>e.exam+"|"+e.year)).size,11);
 for(const e of railwayRefs.entries){assert.equal(e.category,"Railways");assert.equal(e.access,"login-or-limited");assert.match(e.url,/^https:\/\/www\.rrbcdg\.gov\.in\//);assert.ok(!e.quiz);assert.ok(e.documents.every(d=>["reference","official-notices"].includes(d.type)));}
 assert.ok(hub.includes("railway-pyq-reference-catalog.json"));
+
+const bankRefs=JSON.parse(read("data/quizzes/banking-pyq-reference-catalog.json"));
+assert.equal(bankRefs.referenceOnly,true);assert.equal(bankRefs.gradingEnabled,false);
+assert.equal(new Set(bankRefs.entries.map(e=>e.exam)).size,8);
+assert.equal(new Set(bankRefs.entries.map(e=>e.id)).size,bankRefs.entries.length);
+for(const e of bankRefs.entries){assert.equal(e.category,"Banking");assert.equal(e.access,"reference-only");assert.ok(!e.quiz);assert.ok(e.documents.every(d=>d.type==="reference"));assert.ok(e.notes.includes("No local typed quiz"));}
+assert.ok(hub.includes("banking-pyq-reference-catalog.json"));
+assert.ok(read("assets/js/typed-pyq-catalog.js").includes("banking-pyq-reference-catalog.json"));
+assert.ok(read("pyq-typed-library.html").includes('value="Banking"'));

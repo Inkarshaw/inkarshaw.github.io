@@ -179,7 +179,7 @@ function render(){
   const card=document.createElement("article");card.className="pyq-card";
   const top=document.createElement("div");top.className="card-top";
   const year=document.createElement("strong");year.className="year-pill";year.textContent=x.year;
-  const kind=document.createElement("span");kind.className="source-kind";kind.textContent=sections.length?"Numbered study sections":original?"200 original Qs · PDF":count>=10?"Adapted quiz":"Official source";
+  const kind=document.createElement("span");kind.className="source-kind";kind.textContent=sections.length?"Numbered study sections":original?"200 original Qs · PDF":count>=10?"Adapted quiz":x.category==="Banking"?"Memory-based references":"Official source";
   top.append(year,kind);
   const title=document.createElement("h3");title.textContent=x.category+" · "+x.exam;
   const paper=document.createElement("p");paper.textContent=x.paper;
@@ -210,7 +210,7 @@ function render(){
    note.textContent=count+" adapted revision questions available separately; not the full original paper.";card.append(note);
   }
   const docs=document.createElement("details");docs.className="pyq-docs";
-  const summary=document.createElement("summary");summary.textContent=["SSC","Railways"].includes(x.category)?"Official candidate access & external references":"Original paper & answer key";
+  const summary=document.createElement("summary");summary.textContent=["SSC","Railways","Banking"].includes(x.category)?"Official candidate access & external references":"Original paper & answer key";
   const links=document.createElement("div");links.className="pyq-docs-links";
   for(const doc of x.documents||[]){
    if(doc.url&&/^https:\/\//.test(doc.url)&&["paper","key"].includes(doc.type)){
@@ -225,7 +225,7 @@ function render(){
    const audit=document.createElement("p");audit.className="pyq-warning";audit.textContent="Source verification: "+auditLabel;links.append(audit);
   }
   const archive=document.createElement("a");archive.href=x.url;archive.target="_blank";archive.rel="noopener noreferrer";
-  archive.textContent=x.access==="login-or-limited"?"Official candidate-access page ↗":"Official examination archive ↗";links.append(archive);
+  archive.textContent=x.category==="Banking"?"Official recruitment information / policy ↗":x.access==="login-or-limited"?"Official candidate-access page ↗":"Official examination archive ↗";links.append(archive);
   if(x.category==="SSC"){
    const reference=sscExternalReferences[x.exam+":"+x.year];
    if(reference){
@@ -233,7 +233,7 @@ function render(){
     const warning=document.createElement("p");warning.className="pyq-warning";warning.textContent="External reference only; shift, tier, original wording, key and republication rights are not independently verified. No typed ClearExams quiz or automatic score is claimed.";links.append(warning);
    }
   }
-  if(x.category==="Railways"){
+  if(x.category==="Railways"||x.category==="Banking"){
    for(const d of x.documents||[]){
     if(!["reference","official-notices"].includes(d.type)||!/^https:\/\//.test(d.url))continue;
     const a=document.createElement("a");a.href=d.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=d.label+" ↗";links.append(a);
@@ -262,6 +262,7 @@ $("clearFilters").addEventListener("click",()=>{visibleLimit=12;filters.search.v
   const parsed=await response.json();if(!Array.isArray(parsed.entries))throw Error("Invalid archive index");
   catalog=parsed.entries.filter(x=>x.category&&x.exam&&Number.isInteger(x.year)&&/^https:\/\//.test(x.url));
   try{const railwayRows=await fetch("data/quizzes/railway-pyq-reference-catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Railway references unavailable");return r.json()});if(railwayRows.schemaVersion===1&&railwayRows.referenceOnly===true&&railwayRows.gradingEnabled===false&&Array.isArray(railwayRows.entries)){const merged=new Map(catalog.map(e=>[e.category+"|"+e.exam+"|"+e.year,e]));for(const e of railwayRows.entries){if(e.category==="Railways"&&["NTPC","Group D"].includes(e.exam)&&Number.isInteger(e.year)&&/^https:\/\/www\.rrbcdg\.gov\.in\//.test(e.url))merged.set(e.category+"|"+e.exam+"|"+e.year,e)}catalog=[...merged.values()]}}catch(error){console.warn("Railway reference index unavailable",error)}
+  try{const r=await fetch("data/quizzes/banking-pyq-reference-catalog.json",{cache:"no-store"});if(r.ok){const d=await r.json();if(d.schemaVersion===1&&d.referenceOnly===true&&d.gradingEnabled===false&&Array.isArray(d.entries)){const map=new Map(catalog.map(e=>[e.category+"|"+e.exam+"|"+e.year,e]));for(const e of d.entries)if(e.category==="Banking"&&e.access==="reference-only"&&Number.isInteger(e.year)&&/^https:\/\/(?:www\.)?(?:ibps\.in|sbi\.bank\.in|rbi\.org\.in|opportunities\.rbi\.org\.in)\//i.test(e.url))map.set(e.category+"|"+e.exam+"|"+e.year,e);catalog=[...map.values()]}}}catch(error){console.warn("Banking reference index unavailable",error)}
   try{const r=await fetch("data/quizzes/verified-pyqs.json",{cache:"no-store"});if(r.ok){const list=await r.json();quizzes=Array.isArray(list)?list:[]}}catch(error){console.warn("Quiz counts unavailable",error)}
   const requestedBoard=[...new Set(catalog.map(x=>x.category))].find(x=>x.toLowerCase()===(initial.get("exam")||"").toLowerCase())||"";
    fillSelector(filters.family,[...new Set(catalog.map(x=>x.category))].sort(),"All boards",requestedBoard);updateChoices();
