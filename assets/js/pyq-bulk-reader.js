@@ -4,6 +4,7 @@
 const $=id=>document.getElementById(id);
 const MAX_FILE=45*1024*1024;
 const letters=['A','B','C','D','E'];
+const englishBookletStatus='booklet-linked-english-study-transcription';
 const specimenStatus='official-specimen-study-text';
 const fourChoicePaper=id=>/^upsc-(?:civil-services-prelims|combined-defence-services|nda-na)-/.test(id)||id==='tnusrb-si-2023-open-series-b-reviewed'||id==='tnusrb-si-2022-open-series-c-reviewed'||/group-iv-(?:2012|2013|2014|2016|2018|2019)|^tnpsc-group-ii-iia-(?:2015|2016|2017|2018)-/.test(id);
 const bank=new Map();
@@ -142,6 +143,7 @@ function render(){
  const details=q.issues?.slice(0,2).join(' ')||'';
  $('questionCaution').textContent=active.pageOnly?
   'This is raw extracted PDF-page text, not a detected or numbered MCQ. No options or answers were invented.':
+  active.fileStatus===englishBookletStatus?details:
   active.fileStatus===specimenStatus?('Study wording. See the linked booklet page for the exact question. '+details).trim():
   /^(?:2012|2013|2016|2018)-original-page-linked$/.test(q.sourceStatus)?
   'Original PDF page located; text not transcribed. Read printed alternatives in the source and select a letter below. No scoring. '+details:
@@ -230,16 +232,17 @@ function buildPublishedCards(entries){
  if(!entries.length){box.append(textNode('p','muted','No preloaded text papers are available. You can import a JSON file.'));return}
  for(const entry of entries){
   const row=textNode('article','published-card','');
-  row.append(textNode('strong','',entry.exam+' · '+entry.year+(/^tnpsc-group-iv-(?:2012|2013|2014|2016|2018|2019)-/.test(entry.id)?' · '+entry.paperName.replace('.pdf','').replace('_',' '):'')));
+  row.append(textNode('strong','',entry.exam+(entry.status===englishBookletStatus?' · General Studies Paper I':'')+' · '+entry.year+(/^tnpsc-group-iv-(?:2012|2013|2014|2016|2018|2019)-/.test(entry.id)?' · '+entry.paperName.replace('.pdf','').replace('_',' '):'')));
   const source=bank.get(entry.id);
   const recovered=source?.questions?.filter(q=>q.textRecovered).length||0;
   const complete=source?.questions?.filter(q=>q.complete).length||0;
   row.append(textNode('span','muted',
+    source?.fileStatus===englishBookletStatus?'100 numbered English questions · four choices each · ungraded':
     source?.fileStatus===specimenStatus?source.questions.length+' numbered study questions · '+(fourChoicePaper(source.id)?'four':'five')+' choices each · ungraded':
     source?.pageOnly?entry.textPages+' extracted PDF pages · no reliable MCQ split · ungraded':
     recovered+' / '+(source?.questions?.length||0)+' detected stems recovered · '+
     complete+' provisional A–D text sets · '+(source?.visualStudyRecoveries||0)+' visually reviewed editorial retypes · '+(source?.textStudyRecoveries||0)+' stored-text-only retypes (scan review pending) · '+entry.textPages+' PDF text pages · ungraded'));
-  const a=textNode('a','published-link',entry.machineCandidateCount>0?'Practise detected MCQs (ungraded)':'Read typewritten source text');
+  const a=textNode('a','published-link',entry.status===englishBookletStatus?'Practise all 100 questions':entry.machineCandidateCount>0?'Practise detected MCQs (ungraded)':'Read typewritten source text');
   a.href='pyq-bulk-reader.html?paper='+encodeURIComponent(entry.id);
   a.addEventListener('click',event=>{
    if(!bank.has(entry.id))return;

@@ -35,12 +35,12 @@ assert.ok(requiredNew.every(id=>newTyped.some(e=>e.id===id)), 'Retain every prev
 assert.equal(new Set(cat.entries.map(e=>e.id)).size,cat.entries.length,'No duplicate catalog IDs');
 const group1Years=json('data/quizzes/tnpsc-group1-all-years.json');
 for(const entry of newTyped){
- if(entry.id.endsWith('-reviewed') && entry.link.startsWith('pyq-bulk-reader.html?')){
+ if(entry.link==='pyq-bulk-reader.html?paper='+entry.id){
   const paths=['data/quizzes/pyq-reader-drafts/'+entry.id+'.json','data/quizzes/pyq-reader-drafts/'+entry.year+'/'+entry.id+'.json'];
   const located=paths.filter(p=>existsSync(new URL('../'+p,import.meta.url)));
   assert.equal(located.length,1,entry.id+' must have exactly one draft');
   const paper=json(located[0]);
-  assert.equal(entry.scorable,0,'TNPSC tentative marks must not award points');
+  assert.equal(entry.scorable,0,'Ungraded reader must not award points');
   assert.equal(paper.officialFinalKeyMapped,false);
   assert.equal(paper.grading,'disabled');
   assert.equal(paper.questionCandidates.length,entry.typed);

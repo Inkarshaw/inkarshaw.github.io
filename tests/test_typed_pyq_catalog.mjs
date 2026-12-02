@@ -90,7 +90,16 @@ for(const e of draftIndex.entries){
  assert.equal(d.officialFinalKeyMapped,false);
  assert.equal(d.grading,'disabled');
  assert.equal(d.questionCandidates.length,e.machineCandidateCount||0,'Candidate count matches source reader index');
- assert.ok(d.questionCandidates.every(q=>q.scoreEligible===false&&q.correctAnswer===null&&q.acceptedAnswers.length===0&&q.textStatus==='machine-split-complete-unverified'&&q.fourOptionsDetected===true),'Machine candidates cannot award points or claim verification');
+ const booklet=e.status==='booklet-linked-english-study-transcription';
+ if(booklet){
+  assert.equal(d.sourceTextKind,e.status);
+  assert.equal(by(e.id).typed,100);
+  assert.equal(by(e.id).link,'pyq-bulk-reader.html?paper='+e.id);
+  assert.deepEqual(d.questionCandidates.map(q=>q.number),Array.from({length:100},(_,i)=>i+1));
+  assert.ok(d.questionCandidates.every(q=>q.text.trim()&&['A','B','C','D'].every(k=>q.options[k].trim())&&new Set(Object.values(q.options)).size===4));
+ }
+ const expectedStatus=booklet?e.status:'machine-split-complete-unverified';
+ assert.ok(d.questionCandidates.every(q=>q.scoreEligible===false&&q.correctAnswer===null&&q.acceptedAnswers.length===0&&q.textStatus===expectedStatus&&q.fourOptionsDetected===true),'Machine candidates cannot award points or claim verification');
  assert.equal(new Set(d.questionCandidates.map(q=>q.number)).size,d.questionCandidates.length);
  assert.ok(d.questionCandidates.every(q=>d.pages.some(p=>p.pdfPage===q.sourcePdfPage)),'Candidate source page is retained');
 }

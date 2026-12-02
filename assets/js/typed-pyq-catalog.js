@@ -196,7 +196,7 @@ Promise.allSettled([
    typeof e.id==='string'&&/^[a-z0-9-]{10,120}$/.test(e.id)&&
    e.file===e.id+'.json'&&typeof e.paperName==='string'&&
    Number.isInteger(e.textPages)&&e.textPages>0&&
-   e.ungraded===true&&!unique.has(e.id)&&unique.add(e.id));
+   e.ungraded===true&&!entries.some(paper=>paper.id===e.id)&&!unique.has(e.id)&&unique.add(e.id));
  }
 }
 if(results[6].status==='fulfilled'){
