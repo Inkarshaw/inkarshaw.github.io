@@ -75,3 +75,10 @@ for(const exam of ["CGL","CHSL"]) for(const year of [2024,2025]){
  assert.ok(!record.quiz,"No invented full-paper quiz");
 }
 assert.ok(hub.includes("No typed ClearExams quiz or automatic score is claimed."));
+
+const railwayRefs=JSON.parse(read("data/quizzes/railway-pyq-reference-catalog.json"));
+assert.equal(railwayRefs.referenceOnly,true);assert.equal(railwayRefs.gradingEnabled,false);
+assert.equal(railwayRefs.entries.length,11);
+assert.equal(new Set(railwayRefs.entries.map(e=>e.exam+"|"+e.year)).size,11);
+for(const e of railwayRefs.entries){assert.equal(e.category,"Railways");assert.equal(e.access,"login-or-limited");assert.match(e.url,/^https:\/\/www\.rrbcdg\.gov\.in\//);assert.ok(!e.quiz);assert.ok(e.documents.every(d=>["reference","official-notices"].includes(d.type)));}
+assert.ok(hub.includes("railway-pyq-reference-catalog.json"));

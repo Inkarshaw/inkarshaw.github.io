@@ -44,9 +44,7 @@ e.category==='UPSC'&&e.exam==='Civil Services Prelims'?'UPSC Civil Services Prel
 return name&&adapted.some(x=>x.paper===name&&x.year===e.year);
 }
 function coveredByDraft(e){
-return machineDrafts.some(d=>e.category==='TNPSC'&&d.year===e.year&&
- ((e.exam==='Group II / IIA'&&d.exam==='TNPSC Group II / IIA')||
-  (e.exam==='Group IV'&&d.exam==='TNPSC Group IV')));
+return machineDrafts.some(d=>d.category===e.category&&d.year===e.year&&d.exam===e.category+' '+e.exam);
 }
 function hasTextFor(e){return coveredByTyped(e)||coveredByAdapted(e)||coveredByDraft(e)}
 function officialLink(value){return /^https:\/\/(?:www\.)?(?:tnpsc\.gov\.in|tnusrb\.tn\.gov\.in|upsc\.gov\.in|ssc\.gov\.in|rrbcdg\.gov\.in)\//i.test(String(value||''))}
@@ -70,7 +68,7 @@ card.append(element('div','status','Question-text quiz not yet available'));
 card.append(element('p','','No source-checked question text has been published for this examination year. Do not mistake a paper listing for a typed quiz.'));
 if(e.access==='login-or-limited')card.append(element('p','','Candidate login or a limited access period may be required.'));
 const sources=element('div','archive-links');
-for(const d of e.documents||[]){if(['paper','key'].includes(d.type))external(sources,d.url,d.label,'source-action')}
+for(const d of e.documents||[]){if(['paper','key','official-notices'].includes(d.type))external(sources,d.url,d.label,'source-action');else if(e.category==='Railways'&&d.type==='reference'&&/^https:\/\/(?:testbook\.com|career\.aglasem\.com|rank\.qmaths\.in|onlyprepy\.org)\//.test(d.url)){const a=element('a','source-action',d.label+' · external');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}}
 external(sources,e.url,e.access==='login-or-limited'?'Official candidate-access notices':'Official paper archive','source-action');
 if((e.documents||[]).some(d=>d.type==='paper')){const reader=element('a','source-action','Read machine-extracted text (import JSON)');reader.href='pyq-bulk-reader.html';sources.append(reader)}
 card.append(sources);return card;
@@ -123,9 +121,9 @@ card.append(a);cards.append(card);
 for(const e of selectedDrafts){
 const card=element('article','card');
 card.append(element('div','cat',e.category+' · '+e.year+' · Incomplete source-text draft'));
-card.append(element('h2','',e.exam+' · '+(e.id.includes('general-english')?'General English Q1–100':e.id.includes('group-iv-2016')?'General Studies Q101–200':'General Studies Q101–200')));
-card.append(element('div','status','100 original-numbered positions · machine-extracted · ungraded'));
-card.append(element('p','',e.paperName+' · '+e.textPages+' pages with extracted text. Some question stems, A–E alternatives, figures and Tamil/English wording are missing or OCR-damaged. This is not a certified full original paper.'));
+card.append(element('h2','',e.exam+' · '+e.paperName));
+card.append(element('div','status',e.textPages+' extracted PDF text pages · ungraded'));
+card.append(element('p','',e.paperName+' · '+e.textPages+' pages with extracted text. Question stems, choices, figures and original wording may be missing or OCR-damaged. This is not a certified full original paper.'));
 const a=element('a','play','Open ungraded text reader');
 a.href='pyq-bulk-reader.html?paper='+encodeURIComponent(e.id);
 card.append(a);cards.append(card);
@@ -147,7 +145,8 @@ Promise.allSettled([
  fetchJSON('data/quizzes/pyq-yearwise-catalog.json'),
  fetchJSON('data/quizzes/tnusrb-pc-catalog.json'),
  fetchJSON('data/quizzes/cds-gk/index.json'),
- fetchJSON('data/quizzes/pyq-reader-drafts/index.json')
+ fetchJSON('data/quizzes/pyq-reader-drafts/index.json'),
+ fetchJSON('data/quizzes/railway-pyq-reference-catalog.json')
 ]).then(results=>{
  if(results[0].status==='fulfilled'){
  const d=results[0].value;
@@ -190,13 +189,21 @@ Promise.allSettled([
  const drafts=results[5].value;
  if(drafts?.schemaVersion===1&&drafts.draftOnly===true&&drafts.gradingEnabled===false&&Array.isArray(drafts.entries)){
   const unique=new Set();
-  machineDrafts=drafts.entries.filter(e=>e&&e.category==='TNPSC'&&
-   ['TNPSC Group II / IIA','TNPSC Group IV'].includes(e.exam)&&
+  machineDrafts=drafts.entries.filter(e=>e&&['TNPSC','TNUSRB','UPSC','SSC','Railways'].includes(e.category)&&
+   typeof e.exam==='string'&&e.exam.startsWith(e.category+' ')&&
    Number.isInteger(e.year)&&e.year>=2000&&e.year<=2026&&
    typeof e.id==='string'&&/^[a-z0-9-]{10,120}$/.test(e.id)&&
    e.file===e.id+'.json'&&typeof e.paperName==='string'&&
    Number.isInteger(e.textPages)&&e.textPages>0&&
    e.ungraded===true&&!unique.has(e.id)&&unique.add(e.id));
+ }
+}
+if(results[6].status==='fulfilled'){
+ const d=results[6].value;
+ if(d?.schemaVersion===1&&d.referenceOnly===true&&d.gradingEnabled===false&&Array.isArray(d.entries)){
+  const map=new Map(archive.map(e=>[archiveKey(e),e]));
+  for(const e of d.entries)if(e.category==='Railways'&&['NTPC','Group D'].includes(e.exam)&&Number.isInteger(e.year)&&officialLink(e.url))map.set(archiveKey(e),e);
+  archive=[...map.values()];
  }
 }
 if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)throw Error('All PYQ indexes unavailable');
