@@ -47,3 +47,9 @@ for year in range(2017, 2027):
     assert len(cds) == 4, (year, cds)
     assert len({p['id'] for p in cds}) == 4
     assert {p['filename'] for p in cds} == {f'cds-{session}-{year}-{subject}.pdf' for session in ('i', 'ii') for subject in ('english', 'elementary-mathematics')}
+
+# NDA 2020 had one combined sitting; never duplicate its two source papers.
+for year in range(2017, 2027):
+    nda = [p for p in sources if p['year'] == year and p['exam'] == 'NDA / NA' and p['url'].startswith('https://cdn.ndaxdefence.com/downloads/nda/')]
+    assert len(nda) == (2 if year == 2020 else 4), (year, nda)
+    assert len({p['id'] for p in nda}) == len(nda)

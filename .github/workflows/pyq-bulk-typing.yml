@@ -80,53 +80,111 @@ jobs:
 
   extract:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.ocr == true)
-    name: Convert all linked exam PDFs in one batch
+    name: Extract source shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    permissions:
-      contents: write
-      actions: write
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install PDF and Tamil OCR dependencies
+      - name: Install PDF and multilingual OCR dependencies
         run: |
           python -m pip install --quiet pymupdf
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-tam tesseract-ocr-eng tesseract-ocr-hin
       - name: Test source enumeration and parser
         run: python tests/test_pyq_bulk_pdf_to_drafts.py
-      - name: Type all paper PDFs without inferred answers
-        env:
-          OCR_INPUT: ${{ github.event.inputs.ocr || 'true' }}
-        shell: bash
+      - name: Extract and checkpoint every finished paper
+        timeout-minutes: 45
         run: |
-          FLAGS=""
-          if [ "$OCR_INPUT" = "true" ]; then FLAGS="--ocr"; fi
-          python scripts/pyq_bulk_pdf_to_drafts.py --workers 4 --timeout 40 $FLAGS
-      - name: Publish source-labelled page text without replacing curated quizzes
+          python scripts/pyq_bulk_pdf_to_drafts.py --workers 4 --timeout 30 --ocr --shard-count 12 --shard-index ${{ matrix.shard }} --output data/quizzes/pyq-bulk-drafts
+      - name: Upload completed paper drafts and checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyq-source-shard-${{ matrix.shard }}
+          path: data/quizzes/pyq-bulk-drafts/*.json
+          retention-days: 30
+          if-no-files-found: warn
+
+  publish-shards:
+    needs: extract
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.ocr == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pyq-source-shard-*
+          path: /tmp/pyq-source-shards
+      - name: Combine completed shards with source-failure report
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, shutil
+          root = Path('/tmp/pyq-source-shards')
+          dest = Path('/tmp/pyq-combined')
+          dest.mkdir(exist_ok=True)
+          papers = {}
+          requested = 0
+          for manifest in sorted(root.glob('*/index.json')):
+              data = json.loads(manifest.read_text())
+              if data.get('gradingEnabled') is not False or not data.get('draftOnly'):
+                  raise ValueError('Unexpected source manifest')
+              requested += data.get('sourcePapersRequested', 0)
+              for paper in data.get('papers', []):
+                  if paper['id'] in papers:
+                      raise ValueError('Duplicate shard source')
+                  papers[paper['id']] = paper
+                  if paper['status'] == 'extracted-unverified':
+                      name = paper['file']
+                      if name != paper['id'] + '.json' or Path(name).name != name:
+                          raise ValueError('Invalid source filename')
+                      shutil.copyfile(manifest.parent / name, dest / name)
+          if not papers:
+              raise ValueError('No completed paper results')
+          report = dict(schemaVersion=1, draftOnly=True, gradingEnabled=False,
+                        sourcePapersRequested=requested, sourcePapersExtracted=sum(p['status']=='extracted-unverified' for p in papers.values()),
+                        papers=list(papers.values()))
+          (dest/'index.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+          print('Completed source attempts:', len(papers), '/', requested)
+          PY
+      - name: Test and publish ungraded source-labelled page drafts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python tests/test_pyq_fast_reader_drafts.py
-          python scripts/build_pyq_fast_reader_drafts.py --input data/quizzes/pyq-bulk-drafts --output data/quizzes/pyq-reader-drafts --min-readable-pages 1
+          python scripts/build_pyq_fast_reader_drafts.py --input /tmp/pyq-combined --output data/quizzes/pyq-reader-drafts --min-readable-pages 1
+          cp /tmp/pyq-combined/index.json data/quizzes/pyq-bulk-extraction-status.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f data/quizzes/pyq-reader-drafts/*.json
+          git add -f data/quizzes/pyq-reader-drafts/*.json data/quizzes/pyq-bulk-extraction-status.json
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish bulk ungraded PDF and OCR page-text drafts [skip ci]'
+            git commit -m 'Publish completed ungraded PDF and OCR source shards [skip ci]'
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
             gh workflow run jekyll-gh-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
           fi
-      - name: Upload draft text and unresolved source report
+      - name: Retain merged source report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: clear-exams-all-papers-text-drafts
-          path: data/quizzes/pyq-bulk-drafts/*.json
+          name: pyq-combined-source-report
+          path: /tmp/pyq-combined/index.json
           retention-days: 30
-          if-no-files-found: warn

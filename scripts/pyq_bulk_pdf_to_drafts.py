@@ -13,13 +13,14 @@ import json
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 HOSTS = {"tnpsc.gov.in", "www.tnpsc.gov.in", "tnusrb.tn.gov.in", "www.tnusrb.tn.gov.in", "upsc.gov.in", "www.upsc.gov.in", "tamilnaducareerservices.tn.gov.in"}
-APPROVED_SECONDARY_PDFS = {"https://cdn-images.prepp.in/public/image/TNUSRB_SI_question_paper_21_dec_2025_93985d923b30792d159fe31edbb53284.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2017-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2017-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2018-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2018-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2019-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2019-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2020-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2020-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2021-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2021-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2022-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2022-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2023-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2023-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2024-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2024-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2025-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2025-csat-paper-2.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-i-2022-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-i-2022-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-ii-2022-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-ii-2022-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-i-2023-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-i-2023-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-ii-2023-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-ii-2023-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-i-2024-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-i-2024-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-ii-2024-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-ii-2024-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-i-2025-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-i-2025-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-ii-2025-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-ii-2025-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-i-2026-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-i-2026-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-ii-2026-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-ii-2026-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-i-2017-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-i-2017-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-ii-2017-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-ii-2017-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-i-2018-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-i-2018-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-ii-2018-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-ii-2018-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-i-2019-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-i-2019-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-ii-2019-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-ii-2019-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-i-2020-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-i-2020-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-ii-2020-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-ii-2020-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-i-2021-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-i-2021-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-ii-2021-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-ii-2021-elementary-mathematics.pdf"}
+APPROVED_SECONDARY_PDFS = {"https://cdn-images.prepp.in/public/image/TNUSRB_SI_question_paper_21_dec_2025_93985d923b30792d159fe31edbb53284.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2017-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2017-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2018-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2018-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2019-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2019-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2020-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2020-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2021-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2021-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2022-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2022-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2023-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2023-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2024-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2024-csat-paper-2.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2025-gs-paper-1.pdf", "https://striveedgeias.in/wp-content/uploads/2026/10/upsc-prelims-2025-csat-paper-2.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-i-2022-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-i-2022-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-ii-2022-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2022/cds-ii-2022-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-i-2023-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-i-2023-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-ii-2023-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2023/cds-ii-2023-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-i-2024-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-i-2024-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-ii-2024-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2024/cds-ii-2024-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-i-2025-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-i-2025-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-ii-2025-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2025/cds-ii-2025-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-i-2026-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-i-2026-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-ii-2026-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2026/cds-ii-2026-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-i-2017-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-i-2017-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-ii-2017-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2017/cds-ii-2017-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-i-2018-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-i-2018-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-ii-2018-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2018/cds-ii-2018-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-i-2019-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-i-2019-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-ii-2019-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2019/cds-ii-2019-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-i-2020-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-i-2020-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-ii-2020-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2020/cds-ii-2020-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-i-2021-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-i-2021-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-ii-2021-english.pdf", "https://cdn.ndaxdefence.com/downloads/cds/2021/cds-ii-2021-elementary-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2017/nda-i-2017-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2017/nda-i-2017-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2017/nda-ii-2017-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2017/nda-ii-2017-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2018/nda-i-2018-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2018/nda-i-2018-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2018/nda-ii-2018-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2018/nda-ii-2018-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2019/nda-i-2019-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2019/nda-i-2019-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2019/nda-ii-2019-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2019/nda-ii-2019-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2020/nda-i-ii-2020-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2020/nda-i-ii-2020-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2021/nda-i-2021-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2021/nda-i-2021-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2021/nda-ii-2021-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2021/nda-ii-2021-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2022/nda-i-2022-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2022/nda-i-2022-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2022/nda-ii-2022-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2022/nda-ii-2022-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2023/nda-i-2023-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2023/nda-i-2023-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2023/nda-ii-2023-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2023/nda-ii-2023-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2024/nda-i-2024-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2024/nda-i-2024-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2024/nda-ii-2024-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2024/nda-ii-2024-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2025/nda-i-2025-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2025/nda-i-2025-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2025/nda-ii-2025-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2025/nda-ii-2025-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2026/nda-i-2026-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2026/nda-i-2026-general-ability-test.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2026/nda-ii-2026-mathematics.pdf", "https://cdn.ndaxdefence.com/downloads/nda/2026/nda-ii-2026-general-ability-test.pdf"}
 TAMIL_DIGITS = str.maketrans("௦௧௨௩௪௫௬௭௮௯", "0123456789")
 TAMIL_OPTIONS = {"அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D", "உ": "E"}
 QSTART = re.compile(r"^\s*(?:Q(?:uestion)?\.?\s*(?:No\.?)?\s*[:.]?\s*)?([0-9]{1,3})\s*[).:]\s*(.*)$", re.I)
@@ -57,7 +58,8 @@ def source_papers(catalog: Path) -> list[dict]:
 
 def download(url: str, output: Path, timeout: int):
     req = Request(url, headers={"User-Agent": "Mozilla/5.0 ClearExamsPaperTextDraft/1.0", "Accept": "application/pdf"})
-    with urlopen(req, timeout=timeout) as response:
+    started = time.monotonic()
+    with urlopen(req, timeout=min(timeout, 30)) as response:
         first = response.read(8)
         if not first.startswith(b"%PDF-"):
             raise ValueError("Official URL did not return a PDF")
@@ -65,6 +67,8 @@ def download(url: str, output: Path, timeout: int):
         with output.open("wb") as f:
             f.write(first)
             while True:
+                if time.monotonic() - started > 120:
+                    raise TimeoutError('PDF download exceeded 120-second budget')
                 chunk = response.read(1024 * 1024)
                 if not chunk:
                     break
@@ -79,7 +83,7 @@ def ocr_page(page) -> str:
     png = pixels.tobytes("png")
     proc = subprocess.run(
         ["tesseract", "stdin", "stdout", "-l", "tam+eng+hin", "--psm", "3"],
-        input=png, capture_output=True, timeout=80, check=False,
+        input=png, capture_output=True, timeout=25, check=False,
     )
     if proc.returncode:
         raise RuntimeError(proc.stderr.decode("utf-8", "replace")[-450:])
@@ -89,6 +93,7 @@ def ocr_page(page) -> str:
 def pdf_pages(pdf: Path, allow_ocr: bool) -> list[dict]:
     import fitz  # PyMuPDF; install via requirements / GitHub Actions
     result = []
+    deadline = time.monotonic() + 300
     with fitz.open(pdf) as doc:
         if len(doc) > 400:
             raise ValueError("Unusually long PDF; exceeds 400-page safety limit")
@@ -97,7 +102,10 @@ def pdf_pages(pdf: Path, allow_ocr: bool) -> list[dict]:
             method = "pdf-text-layer" if len(raw) >= 45 else "unreadable-text-layer"
             error = None
             # Sparse or broken font text can hide a scanned question page.
-            if allow_ocr and (len(raw) < 45 or raw.count("\ufffd") > max(2, len(raw) // 20)):
+            needs_ocr = len(raw) < 45 or raw.count("\ufffd") > max(2, len(raw) // 20)
+            if allow_ocr and needs_ocr and time.monotonic() >= deadline:
+                error = 'OCR time budget reached; source page requires later recovery'
+            elif allow_ocr and needs_ocr:
                 try:
                     recognized = ocr_page(page)
                     if len(recognized) > len(raw):
@@ -192,17 +200,33 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--timeout", type=int, default=45)
     ap.add_argument("--local-pdf-dir", type=Path)
+    ap.add_argument("--shard-count", type=int, default=1)
+    ap.add_argument("--shard-index", type=int, default=0)
     args = ap.parse_args()
     papers = source_papers(args.catalog)
     if args.limit > 0:
         papers = papers[:args.limit]
+    if args.shard_count < 1 or not 0 <= args.shard_index < args.shard_count:
+        ap.error('Invalid shard index/count')
+    papers = sorted(papers, key=lambda p: p['id'])[args.shard_index::args.shard_count]
     args.output.mkdir(parents=True, exist_ok=True)
     results = []
+    def checkpoint():
+        ordered = sorted(results, key=lambda x: x['id'])
+        index = {'schemaVersion': 1, 'draftOnly': True, 'gradingEnabled': False,
+                 'sourcePapersRequested': len(papers),
+                 'sourcePapersExtracted': sum(x['status'] == 'extracted-unverified' for x in ordered),
+                 'papers': ordered}
+        tmp = args.output / 'index.tmp'
+        tmp.write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        tmp.replace(args.output / 'index.json')
+    checkpoint()
     with ThreadPoolExecutor(max_workers=max(1, min(5, args.workers))) as pool:
         tasks = {pool.submit(work, paper, args.output, args.ocr, args.timeout, args.local_pdf_dir): paper for paper in papers}
         for future in as_completed(tasks):
             status = future.result()
             results.append(status)
+            checkpoint()
             print(status["id"], status["status"], status.get("textPages", 0), "text pages", flush=True)
     results.sort(key=lambda x: x["id"])
     index = {
