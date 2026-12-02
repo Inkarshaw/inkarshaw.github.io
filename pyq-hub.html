@@ -161,6 +161,7 @@ const initial=new URLSearchParams(location.search);
 function addOption(select,value,label){const opt=document.createElement("option");opt.value=String(value);opt.textContent=label;select.appendChild(opt)}
 function fillSelector(select,choices,label,preferred){select.replaceChildren();addOption(select,"",label);choices.forEach(x=>addOption(select,x,x));select.value=choices.includes(preferred)?preferred:""}
 function updateChoices(){const f=filters.family.value,e=filters.exam.value,y=filters.year.value;fillSelector(filters.exam,[...new Set(catalog.filter(x=>!f||x.category===f).map(x=>x.exam))].sort(),"All examinations",e);const possible=catalog.filter(x=>(!f||x.category===f)&&(!filters.exam.value||x.exam===filters.exam.value));fillSelector(filters.year,[...new Set(possible.map(x=>String(x.year)))].sort((a,b)=>Number(b)-Number(a)),"All years",y)}
+const sscExternalReferences = Object.freeze({"CGL:2024":{"label":"CGL 2024 · Tier I and II shift-wise reference archive","url":"https://prepp.in/ssc-cgl-exam/question-paper-2024"},"CGL:2025":{"label":"CGL 2025 · shift-wise reference archive","url":"https://www.pw.live/ssc/exams/ssc-cgl-2025-question-paper"},"CHSL:2024":{"label":"CHSL 2024 · shift-wise reference archive","url":"https://prepp.in/ssc-chsl-exam/question-paper-2024"},"CHSL:2025":{"label":"CHSL 2025 · shift-wise reference archive","url":"https://guidely.in/previous-year-papers/chsl"}});
 function sourceDescription(row){return Array.isArray(row.documents)&&row.documents.length?"Official PDFs + archive":row.access==="official-paper"?"Direct official PDF":row.access==="login-or-limited"?"Candidate access":"Official paper archive"}
 function expectedSourceExam(row){if(row.category==="TNPSC"&&row.exam==="Group IV")return "TNPSC Group IV";if(row.category==="TNPSC"&&row.exam==="Group II / IIA")return "TNPSC Group II/IIA";if(row.category==="UPSC"&&row.exam==="Civil Services Prelims")return "UPSC Civil Services Prelims";return ""}
 function reviewedCount(row){const source=expectedSourceExam(row);return source?quizzes.filter(q=>q.SourceExam===source&&Number(q.SourceYear)===row.year&&q.Active!=="FALSE").length:0}
@@ -209,7 +210,7 @@ function render(){
    note.textContent=count+" adapted revision questions available separately; not the full original paper.";card.append(note);
   }
   const docs=document.createElement("details");docs.className="pyq-docs";
-  const summary=document.createElement("summary");summary.textContent="Original paper & answer key";
+  const summary=document.createElement("summary");summary.textContent=x.category==="SSC"?"Official candidate access & external references":"Original paper & answer key";
   const links=document.createElement("div");links.className="pyq-docs-links";
   for(const doc of x.documents||[]){
    if(doc.url&&/^https:\/\//.test(doc.url)&&["paper","key"].includes(doc.type)){
@@ -225,11 +226,18 @@ function render(){
   }
   const archive=document.createElement("a");archive.href=x.url;archive.target="_blank";archive.rel="noopener noreferrer";
   archive.textContent=x.access==="login-or-limited"?"Official candidate-access page ↗":"Official examination archive ↗";links.append(archive);
+  if(x.category==="SSC"){
+   const reference=sscExternalReferences[x.exam+":"+x.year];
+   if(reference){
+    const external=document.createElement("a");external.href=reference.url;external.target="_blank";external.rel="noopener noreferrer";external.textContent=reference.label+" (external) ↗";links.append(external);
+    const warning=document.createElement("p");warning.className="pyq-warning";warning.textContent="External reference only; shift, tier, original wording, key and republication rights are not independently verified. No typed ClearExams quiz or automatic score is claimed.";links.append(warning);
+   }
+  }
   docs.append(summary,links);
   if(x.access==="login-or-limited"){
    const caution=document.createElement("p");caution.className="pyq-warning";caution.textContent="Candidate login or limited access window may apply.";card.append(caution);
   }
-  if(!actions.childElementCount){const small=document.createElement("p");small.className="pyq-warning";small.textContent="No ClearExams quiz for this exam-year yet. Use the official source below.";card.append(small)}
+  if(!actions.childElementCount){const small=document.createElement("p");small.className="pyq-warning";small.textContent=x.category==="SSC"?"Typed quiz pending. Open the official candidate-access page or external reference below.":"No ClearExams quiz for this exam-year yet. Use the source below.";card.append(small)}
   card.append(actions,docs);container.append(card);
  }
  $("emptyState").hidden=shown.length>0;

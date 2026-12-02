@@ -61,3 +61,17 @@ assert.ok(daily.includes('u.searchParams.set("pyqYear",pyqYearSelect.value)'),"S
 assert.ok(daily.includes("fillYearChoices(quizParams.get(\"pyqYear\"))"),"Deep links restore year");
 assert.ok(daily.includes("pyqYearSelect.addEventListener"),"Changing exam year selects a new set");
 console.log("Year-wise PYQs: "+catalog.entries.length+" official/source-access records across "+new Set(catalog.entries.map(x=>x.category)).size+" boards, 20 reviewed quiz questions and year-specific routes validated.");
+
+// SSC external archive links must stay distinct from official papers and typed quizzes.
+const sscReferenceLine = hub.split("\n").find(l=>l.startsWith("const sscExternalReferences = "));
+assert.ok(sscReferenceLine);
+const external = vm.runInNewContext(sscReferenceLine+"\nsscExternalReferences");
+assert.equal(Object.keys(external).length,4);
+for(const exam of ["CGL","CHSL"]) for(const year of [2024,2025]){
+ const ref=external[exam+":"+year];
+ assert.ok(ref && ref.label.includes(String(year)) && /^https:\/\//.test(ref.url));
+ const record=catalog.entries.find(e=>e.category==="SSC"&&e.exam===exam&&e.year===year);
+ assert.equal(record.access,"login-or-limited");
+ assert.ok(!record.quiz,"No invented full-paper quiz");
+}
+assert.ok(hub.includes("No typed ClearExams quiz or automatic score is claimed."));
