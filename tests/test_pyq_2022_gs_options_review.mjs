@@ -56,8 +56,8 @@ const toPaper=(raw,combined)=>{
 };
 let stemsBefore=0,completeBefore=0,stemsAfter=0,completeAfter=0,changed=0;
 let targetPaper=null;
-for(const entry of json(base+'index.json').entries){
- const raw=json(base+entry.file);
+for(const entry of json(base+'editorial-source-pages/index.json').entries){
+ const raw=json(base+'editorial-source-pages/'+entry.file);
  const sourceOCR=json(base+'ocr-recovery/'+entry.file);
  const combined=merge(raw,sourceOCR);
  const paper=toPaper(raw,combined);
@@ -123,8 +123,8 @@ changedStem.questions.find(q=>q.number===101).sourceStatus='machine-split-partia
 assert.equal(apply(changedStem,reviewed).added,0,
  'A reviewed overlay must never overwrite arbitrary nonmatching text');
 const lib=read('pyq-typed-library.html');
-assert.match(lib,/232 of 300 A–D option sets/);
-assert.match(lib,/remaining 68 option sets still need source cleanup/);
+assert.match(lib,/300 of 300 A–D option sets/);
+assert.match(lib,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 const reader=read('assets/js/pyq-bulk-reader.js');
 assert.match(reader,/visual-study-recovery-2026-11-24-gs-101-122\.json/);
 assert.ok(!reader.includes('innerHTML'),'Source text must never be HTML-injected');

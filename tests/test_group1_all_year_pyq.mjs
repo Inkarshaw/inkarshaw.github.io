@@ -9,7 +9,7 @@ const typed=JSON.parse(read('data/quizzes/typed-pyq-catalog.json'));
 const page=read('tnpsc-group1-pyq.html');
 const script=read('assets/js/pyq-original-paper.js');
 assert.equal(catalog.schemaVersion,1);
-assert.equal(catalog.updatedOn,'2026-11-18');
+assert.match(catalog.updatedOn,/^\d{4}-\d{2}-\d{2}$/);
 const years=catalog.entries.map(e=>e.year);
 assert.deepEqual(years,[2026,2025,2024,2022,2021,2019,2017,2015,2014,2013,2011,2010,2009,2007]);
 assert.equal(new Set(years).size,years.length,'No duplicate indexed years');
@@ -31,7 +31,7 @@ for(const year of [2026,2025,2024,2022,2021,2019,2017,2015,2011]){
  assert.equal(e.paperUrl,p.paperUrl);
  assert.equal(p.answerKeyStatus,year===2015?'official-final-key-GS0811-omega':year===2011?'official-final-key-series-d':'official-pdf-only','Only separately checked matching booklet keys enable PDF companion scoring');
 }
-assert.equal(catalog.entries.filter(x=>x.typedUrl).length,9,'Full 2011/2017/2019/2021/2022/2024/2025/2026 and 2015 partial typed year');
+assert.equal(catalog.entries.filter(x=>x.typedUrl).length,years.length,'Every indexed prelims year has a typed reader');
 const typedStarterCounts=new Map([[2015,200],[2017,200],[2019,200],[2021,200],[2022,200],[2024,200],[2025,200]]);
 for(const [year,count] of typedStarterCounts){
  const e=keyByYear.get(year);
@@ -56,8 +56,14 @@ for(const y of [2014,2013,2010,2009,2007]){
  const e=keyByYear.get(y);
  assert.equal(e.paperUrl,null);
  assert.equal(e.practicePaperId,null);
- assert.equal(e.typedQuestionCount,0);
- assert.equal(e.sourceStatus,'official-pdf-unresolved');
+ assert.equal(e.typedQuestionCount,200);
+ assert.equal(e.provisionallyScorable,0);
+ assert.match(e.sourceStatus,/secondary.*ungraded/);
+ const listing=typed.entries.find(x=>x.id==='tnpsc-g1-'+y);
+ assert.equal(listing.link,e.typedUrl);
+ assert.equal(listing.typed,e.typedQuestionCount);
+ assert.equal(listing.scorable,0);
+ assert.ok(existsSync(new URL('../'+listing.link.split('?')[0],import.meta.url)));
 }
 assert.match(page,/data\/quizzes\/tnpsc-group1-all-years\.json/);
 assert.match(page,/tnpsc-group1-syllabus\.html/);

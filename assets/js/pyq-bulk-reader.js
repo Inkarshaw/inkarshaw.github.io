@@ -325,15 +325,27 @@ async function loadSiteDrafts(){
   }
   const valid=index.entries.concat(supplemental).filter(e=>e&&typeof e.id==='string'&&/^[a-z0-9-]{6,120}$/.test(e.id)&&
     typeof e.file==='string'&&e.file===e.id+'.json'&&Number.isInteger(e.textPages)&&(e.textPages>0||e.id==='tnpsc-group-ii-iia-2025-gs-secondary-index-study'));
+  // These corrections were reviewed against fixed page transcriptions. A new
+  // bulk OCR run can split a line differently or move an option to another stem.
+  const editorialFiles=new Map();
+  const editorialResponse=await fetch('data/quizzes/pyq-reader-drafts/editorial-source-pages/index.json',{cache:'no-store'}).catch(()=>null);
+  if(editorialResponse?.ok){
+   const shelf=await editorialResponse.json().catch(()=>null);
+   for(const entry of shelf?.entries||[])editorialFiles.set(entry.id,entry);
+  }
   const files=await Promise.allSettled(valid.map(async entry=>{
-   const folder=supplementalFolders.get(entry)||'';
-   const r=await fetch('data/quizzes/pyq-reader-drafts/'+folder+entry.file,{cache:'no-store'});
-   if(!r.ok)throw Error('Missing text source '+entry.file);
+   const editorial=editorialFiles.get(entry.id);
+   const hasEditorial=!!editorial&&editorial.file===entry.file&&editorial.sourcePdf===entry.sourcePdf;
+   const folder=hasEditorial?'editorial-source-pages/':supplementalFolders.get(entry)||'';
+   const root='data/quizzes/pyq-reader-drafts/';
+   let r=await fetch(root+folder+entry.file,{cache:'no-store'}).catch(()=>null);
+   if(!r?.ok&&hasEditorial)r=await fetch(root+entry.file,{cache:'no-store'});
+   if(!r?.ok)throw Error('Missing text source '+entry.file);
    const raw=await r.json();
    if(raw.id!==entry.id||raw.draftOnly!==true||raw.grading!=='disabled'||raw.officialFinalKeyMapped!==false)
     throw Error('Unverified source metadata mismatch');
    let recovered=raw;
-   try{
+   if(hasEditorial)try{
     const extra=await fetch('data/quizzes/pyq-reader-drafts/ocr-recovery/'+entry.file,{cache:'no-store'});
     if(extra.ok){const overlay=await extra.json();recovered=window.ClearExamsPYQOcrOverlay?.merge(raw,overlay)||raw}
    }catch{ /* Missing or unreadable OCR is never grounds to suppress the original paper */ }

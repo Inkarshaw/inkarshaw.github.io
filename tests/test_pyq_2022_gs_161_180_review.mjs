@@ -53,8 +53,8 @@ const make=(raw,combined)=>{
  scoreEligible:false,correctAnswer:null,issues:q.issues}))};
 };
 let stemsBefore=0,stemsAfter=0,optionsBefore=0,optionsAfter=0,count=0;
-for(const entry of json(dir+'index.json').entries){
- const raw=json(dir+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
+for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+ const raw=json(dir+'editorial-source-pages/'+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
  for(const prior of reviews.slice(0,-1))apply(paper,prior);
  const previous=new Map(paper.questions.map(x=>[x.number,{complete:x.complete,status:x.sourceStatus,optionA:x.options.A}]));
  stemsBefore+=paper.questions.filter(q=>q.textRecovered).length;
@@ -91,7 +91,7 @@ assert.equal(optionsBefore,152);
 assert.equal(optionsAfter,167);
 assert.equal(count,20);
 const html=read('pyq-typed-library.html');
-assert.match(html,/232 of 300 A–D option sets/);
-assert.match(html,/remaining 68 option sets still need source cleanup/);
+assert.match(html,/300 of 300 A–D option sets/);
+assert.match(html,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 assert.match(read('assets/js/pyq-bulk-reader.js'),/visual-study-recovery-2026-11-24-gs-161-180\.json/);
 console.log('PASS: Q161–180, 15 additional A–D sets, five misleading complete groups corrected, no grading; 167/300 provisional sets.');

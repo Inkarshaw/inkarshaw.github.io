@@ -97,7 +97,7 @@ for(const e of selected){
 const card=element('article','card');
 const tag=element('div','cat',e.exam+' · '+e.year);card.append(tag);
 const title=element('h2','',e.paper);card.append(title);
-const metrics=element('div','metrics');const large=element('strong','',String(e.typed));const small=element('span','', 'of '+e.total+' original question positions available as text');metrics.append(large,small);card.append(metrics);
+const metrics=element('div','metrics');const large=element('strong','',String(e.typed));const small=element('span','', 'of '+e.total+' question positions available as text');metrics.append(large,small);card.append(metrics);
 const track=element('div','track');track.setAttribute('aria-label',e.typed+' of '+e.total+' positions typed');
 const fill=element('span');fill.style.width=(100*e.typed/e.total).toFixed(1)+'%';track.append(fill);card.append(track);
 card.append(element('div','status',e.level+' · '+(e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified')));

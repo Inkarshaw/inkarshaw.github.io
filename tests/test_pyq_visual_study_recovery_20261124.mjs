@@ -17,10 +17,10 @@ assert.equal(latest.gradingEnabled,false);
 assert.equal(latest.officialFinalKeyMapped,false);
 assert.equal(latest.verifiedOriginalWording,false);
 assert.deepEqual(latest.papers.map(p=>p.questions.map(q=>q.number)),[[139,141]]);
-const index=json('data/quizzes/pyq-reader-drafts/index.json');
+const index=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/index.json');
 let beforeStems=0,beforeSets=0,afterOldStems=0,afterOldSets=0,afterStems=0,afterSets=0,latestCount=0;
 for(const entry of index.entries){
- const raw=json('data/quizzes/pyq-reader-drafts/'+entry.file);
+ const raw=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/'+entry.file);
  const parsed=split(raw);
  const paper={
   id:raw.id,source:raw.sourcePdf,pageOnly:false,pages:raw.pages,
@@ -90,7 +90,7 @@ assert.equal(afterStems,280);
 assert.equal(afterSets,96);
 const bad=JSON.parse(JSON.stringify(latest));
 bad.gradingEnabled=true;
-const raw=json('data/quizzes/pyq-reader-drafts/tnpsc-group-ii-iia-2022-general-studies-ccs2e-2022-answer-key-opt-5aaa9a34.json');
+const raw=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/tnpsc-group-ii-iia-2022-general-studies-ccs2e-2022-answer-key-opt-5aaa9a34.json');
 const parsed=split(raw);
 const original={id:raw.id,source:raw.sourcePdf,pageOnly:false,
  questions:parsed.questions.map(q=>({number:q.number,text:q.text,options:q.options,
@@ -101,7 +101,7 @@ badSource.source='https://example.invalid/not-the-original.pdf';
 assert.equal(apply(badSource,latest).added,0,'The exact original official PDF is required');
 const lib=read('pyq-typed-library.html');
 assert.match(lib,/All 300 original-numbered positions now have readable English study stems/);
-assert.match(lib,/232 of 300 A–D option sets/);
+assert.match(lib,/300 of 300 A–D option sets/);
 const reader=read('assets/js/pyq-bulk-reader.js');
 assert.match(reader,/visual-study-recovery-2026-11-24\.json/);
 assert.match(reader,/for\(const review of studyReviews\)/);

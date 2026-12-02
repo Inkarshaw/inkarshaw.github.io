@@ -60,8 +60,8 @@ const q124=source.questions.find(q=>q.number===124);
 assert.deepEqual('ABCD'.split('').map(l=>q124.options[l]),
  ['July 1956','October 1956','July 1965','October 1965']);
 let stemsBefore=0,completeBefore=0,stemsAfter=0,completeAfter=0,totalChanged=0;
-for(const entry of json(base+'index.json').entries){
- const raw=json(base+entry.file),ocr=json(base+'ocr-recovery/'+entry.file);
+for(const entry of json(base+'editorial-source-pages/index.json').entries){
+ const raw=json(base+'editorial-source-pages/'+entry.file),ocr=json(base+'ocr-recovery/'+entry.file);
  const combined=merge(raw,ocr);
  const p=split(combined);
  assert.equal(p.questions.length,100);
@@ -136,8 +136,8 @@ const mismatched={
 };
 assert.equal(apply(mismatched,current).added,0,'Exact source PDF link required');
 const lib=read('pyq-typed-library.html');
-assert.match(lib,/232 of 300 A–D option sets/);
-assert.match(lib,/remaining 68 option sets still need source cleanup/);
+assert.match(lib,/300 of 300 A–D option sets/);
+assert.match(lib,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 const reader=read('assets/js/pyq-bulk-reader.js');
 assert.match(reader,/visual-study-recovery-2026-11-24-gs-123-137\.json/);
 assert.ok(!reader.includes('innerHTML'),'Source text must be inserted as text, never injected as HTML');

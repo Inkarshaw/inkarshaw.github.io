@@ -16,14 +16,14 @@ assert.equal(overlay.officialFinalKeyMapped,false);
 assert.equal(overlay.verifiedOriginalWording,false);
 assert.equal(overlay.papers.length,2);
 assert.equal(overlay.papers.reduce((s,x)=>s+x.questions.length,0),8);
-const index=json('data/quizzes/pyq-reader-drafts/index.json');
+const index=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/index.json');
 const expected={
  'tnpsc-group-iv-2016-06-11-2016-g4-gs-3a616959':[130,191],
  'tnpsc-group-ii-iia-2022-general-studies-ccs2e-2022-answer-key-opt-5aaa9a34':[140,153,158,192,199,200]
 };
 let totalBefore=0,totalAfter=0,completeBefore=0,completeAfter=0,added=0;
 for(const entry of index.entries){
- const raw=json('data/quizzes/pyq-reader-drafts/'+entry.file);
+ const raw=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/'+entry.file);
  const parsed=splitter.parse(raw);
  assert.equal(parsed.questions.length,100);
  const paper={id:raw.id,source:raw.sourcePdf,pageOnly:false,pages:raw.pages,
@@ -71,7 +71,7 @@ assert.equal(completeBefore,86,'Unedited source A–D machine split baseline shi
 assert.equal(added,8,'Seven missing stems and one source-corrupt equation repaired');
 assert.equal(totalAfter,279);
 assert.equal(completeAfter,94);
-const g4=json('data/quizzes/pyq-reader-drafts/tnpsc-group-iv-2016-06-11-2016-g4-gs-3a616959.json');
+const g4=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/tnpsc-group-iv-2016-06-11-2016-g4-gs-3a616959.json');
 const q130=overlay.papers[0].questions.find(q=>q.number===130);
 assert.match(q130.text,/Kandla.*Jawaharlal Nehru.*Paradip.*Haldia/);
 const q191=overlay.papers[0].questions.find(q=>q.number===191);

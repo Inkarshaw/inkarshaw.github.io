@@ -85,8 +85,8 @@ const makePaper=(raw,sourceDraft)=>{
 };
 let beforeStems=0,afterStems=0,beforeOptions=0,afterOptions=0,added=0;
 let targetRaw=null;
-for(const entry of json(dir+'index.json').entries){
- const raw=json(dir+entry.file);
+for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+ const raw=json(dir+'editorial-source-pages/'+entry.file);
  const originalOCR=json(dir+'ocr-recovery/'+entry.file);
  const combined=merge(raw,originalOCR);
  const paper=makePaper(raw,combined);
@@ -153,6 +153,6 @@ const reader=read('assets/js/pyq-bulk-reader.js');
 assert.match(reader,/visual-study-recovery-2026-11-24-gs-142-160\.json/);
 assert.ok(!reader.includes('innerHTML'));
 const html=read('pyq-typed-library.html');
-assert.match(html,/232 of 300 A–D option sets/);
-assert.match(html,/remaining 68 option sets still need source cleanup/);
+assert.match(html,/300 of 300 A–D option sets/);
+assert.match(html,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 console.log('PASS: TNPSC GS Q142–160: 13 partial option repairs, 2 misleading complete entries fixed, 152/300 readable sets, all 300 stems, zero graded.');

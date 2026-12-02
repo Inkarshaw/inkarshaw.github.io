@@ -9,18 +9,21 @@ const allYears=JSON.parse(read('data/quizzes/tnpsc-group1-all-years.json'));
 const html=read('tnpsc-group1-typed-years.html');
 const js=read('assets/js/tnpsc-group1-typed-years.js');
 const hub=read('tnpsc-group1-pyq.html');
-const expected=new Map([[2025,200],[2024,200],[2022,200],[2021,200],[2019,200],[2017,200],[2015,200]]);
+const expected=new Map([[2025,200],[2024,200],[2022,200],[2021,200],[2019,200],[2017,200],[2015,200],[2014,200],[2013,200]]);
 assert.equal(typed.schemaVersion,1);
-assert.equal(typed.papers.length,7);
-assert.deepEqual(typed.papers.map(p=>p.year),[2025,2024,2022,2021,2019,2017,2015]);
-assert.equal(typed.papers.reduce((sum,p)=>sum+p.questions.length,0),1400);
+assert.equal(typed.papers.length,expected.size);
+assert.deepEqual(typed.papers.map(p=>p.year),[...expected.keys()]);
+assert.equal(typed.papers.reduce((sum,p)=>sum+p.questions.length,0),1800);
 for(const paper of typed.papers){
  assert.equal(paper.originalQuestionCount,200);
  assert.equal(paper.grading,[2015,2017].includes(paper.year)?'verified-partial':'not-graded');
  assert.equal(paper.keyedAnswerCount,paper.year===2017?189:paper.year===2015?192:0);
  assert.equal(paper.questions.length,expected.get(paper.year));
  assert.deepEqual(paper.optionLetters,paper.year<2021?['A','B','C','D']:['A','B','C','D','E']);
- assert.match(paper.officialPdf,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\//);
+ if([2013,2014].includes(paper.year)){
+  assert.equal(paper.officialPdf,null);
+  assert.match(paper.secondaryReader,/^https:\/\//);
+ }else assert.match(paper.officialPdf,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\//);
  assert.ok(paper.secondaryReader===null||paper.secondaryReader.startsWith('https://'));
  const entry=allYears.entries.find(e=>e.year===paper.year);
  assert.ok(entry&&entry.paperUrl===paper.officialPdf);

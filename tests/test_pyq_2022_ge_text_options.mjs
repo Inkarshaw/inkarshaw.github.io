@@ -43,8 +43,8 @@ const make=(raw,combined)=>({id:raw.id,source:raw.sourcePdf,pageOnly:false,pages
  questions:split(combined).questions.map(q=>({number:q.number,text:q.text,options:q.options,sourcePdfPage:q.sourcePdfPage,
  textRecovered:q.textRecovered,complete:q.fourOptionsDetected,sourceStatus:q.textStatus,scoreEligible:false,correctAnswer:null,issues:q.issues}))});
 let before=0,after=0,added=0,stems=0;
-for(const entry of json(dir+'index.json').entries){
- const raw=json(dir+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
+for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+ const raw=json(dir+'editorial-source-pages/'+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
  for(const old of earlier)apply(paper,old);
  before+=paper.questions.filter(q=>q.complete).length;
  const visualCount=paper.visualStudyRecoveries||0;
@@ -99,8 +99,8 @@ assert.match(html,/300 of 300 A–D option sets/);
 assert.match(html,/Q40 General English retains an unusual sentence/);
 console.log('PASS: 49 source-text-only English option recoveries, 70/100 GE, 232/300 combined; visually inspected status and grading remain unchanged.');
 
-const g4Entry=json(dir+'index.json').entries.find(e=>e.year===2016);
-const g4Raw=json(dir+g4Entry.file);
+const g4Entry=json(dir+'editorial-source-pages/index.json').entries.find(e=>e.year===2016);
+const g4Raw=json(dir+'editorial-source-pages/'+g4Entry.file);
 const g4Paper=make(g4Raw,merge(g4Raw,json(dir+'ocr-recovery/'+g4Entry.file)));
 for(const o of earlier)apply(g4Paper,o);
 assert.equal(g4Paper.questions.filter(q=>q.complete).length,62);
@@ -128,8 +128,8 @@ assert.match(reader,/text-study-recovery-2026-11-25-g4-b\.json/);
 assert.match(html,/100 of 100 provisionally readable A–D sets/);
 console.log('PASS: 34 Group IV 2016 stored-text option recoveries, 96/100; all ungraded.');
 
-const geEntry=json(dir+'index.json').entries.find(e=>e.id.includes('general-english'));
-const geRaw=json(dir+geEntry.file);
+const geEntry=json(dir+'editorial-source-pages/index.json').entries.find(e=>e.id.includes('general-english'));
+const geRaw=json(dir+'editorial-source-pages/'+geEntry.file);
 const gePaper=make(geRaw,merge(geRaw,json(dir+'ocr-recovery/'+geEntry.file)));
 for(const o of [...earlier,...latest])apply(gePaper,o);
 assert.equal(gePaper.questions.filter(q=>q.complete).length,70);

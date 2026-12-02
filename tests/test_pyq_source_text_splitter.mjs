@@ -63,7 +63,7 @@ const sources=[
 ];
 let totals={stems:0,complete:0,optionPairs:0};
 for(const [id,from,to,minRecovered,minComplete,minPairs] of sources){
- const original=JSON.parse(read('data/quizzes/pyq-reader-drafts/'+id+'.json'));
+ const original=JSON.parse(read('data/quizzes/pyq-reader-drafts/editorial-source-pages/'+id+'.json'));
  const parsed=api.parse(original);
  assert.ok(parsed,'Expected exact source paper '+id);
  assert.equal(parsed.questions.length,100);

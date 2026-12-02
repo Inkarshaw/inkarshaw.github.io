@@ -45,8 +45,8 @@ const make=(raw,combined)=>({id:raw.id,source:raw.sourcePdf,pageOnly:false,pages
  questions:split(combined).questions.map(q=>({number:q.number,text:q.text,options:q.options,sourcePdfPage:q.sourcePdfPage,
  textRecovered:q.textRecovered,complete:q.fourOptionsDetected,sourceStatus:q.textStatus,scoreEligible:false,correctAnswer:null,issues:q.issues}))});
 let beforeStems=0,afterStems=0,beforeSets=0,afterSets=0,total=0;
-for(const entry of json(dir+'index.json').entries){
- const raw=json(dir+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
+for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+ const raw=json(dir+'editorial-source-pages/'+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
  for(const old of reviews.slice(0,-1))apply(paper,old);
  beforeStems+=paper.questions.filter(q=>q.textRecovered).length;
  beforeSets+=paper.questions.filter(q=>q.complete).length;
@@ -91,7 +91,7 @@ assert.equal(afterSets,183);
 assert.equal(total,22);
 const html=read('pyq-typed-library.html');
 assert.match(html,/100 of 100 provisionally readable A–D option sets/);
-assert.match(html,/232 of 300 A–D option sets/);
-assert.match(html,/remaining 68 option sets still need source cleanup/);
+assert.match(html,/300 of 300 A–D option sets/);
+assert.match(html,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 assert.match(read('assets/js/pyq-bulk-reader.js'),/visual-study-recovery-2026-11-24-gs-final\.json/);
 console.log('PASS: 2022 GS 100/100 provisional option sets; 16 incomplete and 6 misleading-complete OCR entries repaired; 183/300 across all drafts, no grading.');

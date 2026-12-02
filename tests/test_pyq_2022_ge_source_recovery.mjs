@@ -14,7 +14,7 @@ const split=context.ClearExamsPYQSourceSplitter.parse;
 const merge=context.ClearExamsPYQOcrOverlay.merge;
 const apply=context.ClearExamsPYQVisualRecovery.apply;
 const dir='data/quizzes/pyq-reader-drafts/';
-const index=json(dir+'index.json');
+const index=json(dir+'editorial-source-pages/index.json');
 const old=json(dir+'visual-study-recovery-2026-11-23.json');
 const gs=json(dir+'visual-study-recovery-2026-11-24.json');
 const ge=json(dir+'visual-study-recovery-2026-11-24-general-english.json');
@@ -52,7 +52,7 @@ const buildPaper=(raw)=>{
   }))};
 };
 const sourceFile=ge.papers[0].paperId+'.json';
-const original=json(dir+sourceFile);
+const original=json(dir+'editorial-source-pages/'+sourceFile);
 const ocr=json(dir+'ocr-recovery/'+sourceFile);
 assert.equal(ge.papers[0].sourcePdf,original.sourcePdf);
 assert.equal(original.questionCandidates.length,0);
@@ -66,7 +66,7 @@ assert.equal(apply(rawStudy,ge).added,0,'No re-applying edited questions');
 
 let beforeStems=0,beforeOptions=0,afterStems=0,afterOptions=0,totalNewApplied=0;
 for(const entry of index.entries){
- const raw=json(dir+entry.file);
+ const raw=json(dir+'editorial-source-pages/'+entry.file);
  const hasOcr=entry.id===ge.papers[0].paperId;
  const combined=hasOcr?merge(raw,ocr):raw;
  const paper=buildPaper(combined);
@@ -119,6 +119,6 @@ assert.equal(apply(wrongSource,ge).added,0);
 const reader=read('assets/js/pyq-bulk-reader.js');
 assert.match(reader,/visual-study-recovery-2026-11-24-general-english\.json/);
 assert.match(read('pyq-typed-library.html'),/All 300 original-numbered positions now have readable English study stems/);
-assert.match(read('pyq-typed-library.html'),/232 of 300 A–D option sets/);
+assert.match(read('pyq-typed-library.html'),/300 of 300 A–D option sets/);
 assert.ok(!reader.includes('innerHTML'));
 console.log('PASS: all 20 missing 2022 General English study questions restored; total 300/300 stems, 116 A-D study option sets; no verified marks.');
