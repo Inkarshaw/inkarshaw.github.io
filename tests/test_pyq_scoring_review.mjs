@@ -34,12 +34,22 @@ const requiredNew = [...group2Readers,...[2015,2017,2019,2021,2022,2024,2025].ma
 assert.ok(requiredNew.every(id=>newTyped.some(e=>e.id===id)), 'Retain every previously indexed paper');
 assert.equal(new Set(cat.entries.map(e=>e.id)).size,cat.entries.length,'No duplicate catalog IDs');
 const group1Years=json('data/quizzes/tnpsc-group1-all-years.json');
+const draftRoot='data/quizzes/pyq-reader-drafts/';
+const sourceIndex=json(draftRoot+'index.json');
+const editorialIndex=json(draftRoot+'editorial-source-pages/index.json');
+const sourceById=new Map(sourceIndex.entries.map(e=>[e.id,e]));
+const editorialById=new Map(editorialIndex.entries.map(e=>[e.id,e]));
 for(const entry of newTyped){
  if(entry.link==='pyq-bulk-reader.html?paper='+entry.id){
   const paths=['data/quizzes/pyq-reader-drafts/'+entry.id+'.json','data/quizzes/pyq-reader-drafts/'+entry.year+'/'+entry.id+'.json'];
   const located=paths.filter(p=>existsSync(new URL('../'+p,import.meta.url)));
   assert.equal(located.length,1,entry.id+' must have exactly one draft');
-  const paper=json(located[0]);
+  // Match the public reader's editorial-source selection rather than auditing
+  // the superseded machine-extraction draft as the displayed question set.
+  const source=sourceById.get(entry.id), editorial=editorialById.get(entry.id);
+  const hasEditorial=source&&editorial&&editorial.file===source.file&&editorial.sourcePdf===source.sourcePdf;
+  const editorialPath=draftRoot+'editorial-source-pages/'+entry.id+'.json';
+  const paper=json(hasEditorial&&existsSync(new URL('../'+editorialPath,import.meta.url))?editorialPath:located[0]);
   assert.equal(entry.scorable,0,'Ungraded reader must not award points');
   assert.equal(paper.officialFinalKeyMapped,false);
   assert.equal(paper.grading,'disabled');
