@@ -63,7 +63,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
 <div class="intro">
 <h1>📍 Location Request Message</h1>
 <p>Prepare a location request message with the exact headings, field order and line breaks used in the supplied police message format. Edit every field for the relevant case.</p>
-<div class="privacy"><strong>Local-only draft:</strong> Details are processed in your browser and are not submitted to ClearExams. This tool does not retrieve a phone's location or send a request. Use only for duly authorised official work and check the recipient and legal process before sharing.</div>
+<div class="privacy"><strong>Local-only draft:</strong> Details are processed in your browser and are not submitted to ClearExams. The optional I/O nominal roll stores officer details on this browser only. This tool does not retrieve a phone's location or send a request. Use only for duly authorised official work and check the recipient and legal process before sharing.</div>
 </div>
 <div class="shell">
 <section class="panel edit-panel" aria-labelledby="formTitle">
@@ -85,11 +85,21 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
 </div>
 <hr class="divider">
 <h3>Investigating officer (I/O)</h3>
-<div class="grid">
+<div class="field">
+<label for="ioRoll">I/O Nominal Roll (station-wise)</label>
+<select id="ioRoll" aria-describedby="ioRollHelp"><option value="">Select police station first</option></select>
+<small id="ioRollHelp">Select a saved officer to fill rank, name and mobile. To add an officer, select manual entry and fill the fields below. Saved only in this browser; use only approved official devices.</small>
+</div>
+<div class="grid" style="margin-top:12px">
 <div class="field"><label class="required" for="ioRank">I/O Rank</label><select id="ioRank" required><option value="">Select I/O rank</option><option>SSI</option><option>SI</option><option>Inspector</option><option>AC</option><option>DC</option></select></div>
 <div class="field"><label class="required" for="ioName">I/O Name</label><input id="ioName" required maxlength="120" placeholder="e.g. Tr.Karthikeyan"><small>Enter the name as it should appear after the rank.</small></div>
 <div class="field wide"><label class="required" for="ioPhone">I/O cell number</label><input id="ioPhone" required inputmode="tel" maxlength="22" placeholder="Mobile number"></div>
 </div>
+<div class="actions">
+<button type="button" id="saveIO" class="secondary">Save officer to nominal roll</button>
+<button type="button" id="removeIO" class="secondary" disabled>Remove selected officer</button>
+</div>
+<p id="ioRollStatus" class="note" role="status" aria-live="polite"></p>
 <hr class="divider">
 <h3>District co-ordinator</h3>
 <div class="grid">
@@ -217,6 +227,98 @@ el("sections").disabled=isCSR;
 el("sections").required=!isCSR;
 el("sections").setCustomValidity("");
 }
+var ioRollKey="clearexams.locationmessage.ioNominalRoll.v1";
+function rollStatus(message){el("ioRollStatus").textContent=message}
+function readRoll(){
+var raw=localStorage.getItem(ioRollKey);
+if(raw===null)return [];
+var rows=JSON.parse(raw);
+if(!Array.isArray(rows)||rows.some(function(row){
+return !row||["id","station","rank","name","phone"].some(function(k){return typeof row[k]!=="string"});
+}))throw new Error("Invalid nominal roll data.");
+return rows;
+}
+function clearIO(){
+["ioRank","ioName","ioPhone"].forEach(function(id){el(id).value="";el(id).setCustomValidity("")});
+}
+function refreshRoll(selected){
+var picker=el("ioRoll");
+picker.replaceChildren();
+var station=value("station");
+var option=document.createElement("option");
+option.value="";
+option.textContent=station?"Manual entry / add new officer":"Select police station first";
+picker.appendChild(option);
+el("saveIO").disabled=!station;
+el("removeIO").disabled=true;
+picker.disabled=!station;
+try{
+var rows=readRoll().filter(function(row){return row.station===station});
+rows.sort(function(a,b){return a.name.localeCompare(b.name)});
+rows.forEach(function(row){
+var opt=document.createElement("option");
+opt.value=row.id;
+opt.textContent=row.rank+" — "+row.name;
+picker.appendChild(opt);
+});
+picker.value=rows.some(function(row){return row.id===selected})?selected:"";
+el("removeIO").disabled=!picker.value;
+el("saveIO").textContent=picker.value?"Update selected officer":"Save officer to nominal roll";
+rollStatus(station?rows.length+" officer(s) saved for this station.":"");
+}catch(e){picker.disabled=true;el("saveIO").disabled=true;rollStatus("Nominal roll unavailable: "+e.message)}
+}
+el("station").addEventListener("change",function(){clearIO();refreshRoll("")});
+el("ioRoll").addEventListener("change",function(){
+try{
+var row=readRoll().find(function(item){return item.id===value("ioRoll")&&item.station===value("station")});
+if(row){
+["rank","name","phone"].forEach(function(k){
+var field=el("io"+k.charAt(0).toUpperCase()+k.slice(1));
+field.value=row[k];field.setCustomValidity("");
+});
+}else clearIO();
+refreshRoll(row?row.id:"");
+invalidate();
+}catch(e){rollStatus("Unable to load officer: "+e.message)}
+});
+el("saveIO").addEventListener("click",async function(){
+var station=value("station"),rank=value("ioRank"),name=value("ioName"),phone=value("ioPhone"),selected=value("ioRoll");
+if(!station||!rank||!name||!phone||!validateNumber("ioPhone")){
+rollStatus("Select station and rank, and enter a name and valid mobile number.");
+return;
+}
+if(!navigator.locks||!navigator.locks.request){rollStatus("Secure browser storage locks are unavailable.");return}
+try{
+var id=await navigator.locks.request(ioRollKey,function(){
+var rows=readRoll();
+var index=rows.findIndex(function(row){return row.id===selected&&row.station===station});
+if(selected&&index===-1)throw new Error("The selected officer was removed. Select manual entry to add a new officer.");
+var duplicate=rows.some(function(row,i){return i!==index&&row.station===station&&row.rank===rank&&row.name.toLowerCase()===name.toLowerCase()&&row.phone.replace(/[^0-9]/g,"")===phone.replace(/[^0-9]/g,"")});
+if(duplicate)throw new Error("This officer is already in the nominal roll.");
+var row={id:index>=0?rows[index].id:crypto.randomUUID(),station:station,rank:rank,name:name,phone:phone};
+if(index>=0)rows[index]=row;else rows.push(row);
+localStorage.setItem(ioRollKey,JSON.stringify(rows));
+return row.id;
+});
+refreshRoll(value("station")===station?id:"");
+rollStatus(selected?"Officer updated in local nominal roll.":"Officer saved to local nominal roll.");
+}catch(e){rollStatus("Unable to save officer: "+e.message)}
+});
+el("removeIO").addEventListener("click",async function(){
+var id=value("ioRoll"),station=value("station");
+if(!id||!window.confirm("Remove this officer from the local nominal roll?"))return;
+try{
+await navigator.locks.request(ioRollKey,function(){
+var rows=readRoll().filter(function(row){return !(row.id===id&&row.station===station)});
+localStorage.setItem(ioRollKey,JSON.stringify(rows));
+});
+if(value("station")===station&&value("ioRoll")===id){clearIO();invalidate();refreshRoll("")}
+else refreshRoll(value("ioRoll"));
+rollStatus("Officer removed from local nominal roll.");
+}catch(e){rollStatus("Unable to remove officer: "+e.message)}
+});
+window.addEventListener("storage",function(event){if(event.key===ioRollKey||event.key===null)refreshRoll(value("ioRoll"))});
+refreshRoll("");
 el("caseType").addEventListener("change",syncCaseType);
 syncCaseType();
 form.addEventListener("submit",async function(event){
@@ -250,7 +352,7 @@ invalidate();
 }
 });
 form.addEventListener("change",invalidate);
-form.addEventListener("reset",function(){invalidate();setTimeout(function(){setToday();syncCaseType();invalidate()},0)});
+form.addEventListener("reset",function(){invalidate();setTimeout(function(){setToday();syncCaseType();refreshRoll("");invalidate()},0)});
 el("whatsappRecipient").addEventListener("input",function(){
 el("whatsappRecipient").setCustomValidity("");
 updateStatus("",false);
