@@ -91,7 +91,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
 <small id="ioRollHelp">Select an officer to fill rank and name, and the mobile number if saved. Enter missing mobile numbers manually. To add an officer, select manual entry. Changes are saved only in this browser; use only approved official devices.</small>
 </div>
 <div class="grid" style="margin-top:12px">
-<div class="field"><label class="required" for="ioRank">I/O Rank</label><select id="ioRank" required><option value="">Select I/O rank</option><option>SSI</option><option>SI</option><option>Inspector</option><option>AC</option><option>DC</option></select></div>
+<div class="field"><label class="required" for="ioRank">I/O Rank</label><select id="ioRank" required><option value="">Select I/O rank</option><option>SSI</option><option>SI</option><option>Woman SI</option><option>Inspector</option><option>AC</option><option>DC</option></select></div>
 <div class="field"><label class="required" for="ioName">I/O Name</label><input id="ioName" required maxlength="120" placeholder="e.g. Tr.Karthikeyan"><small>Enter the name as it should appear after the rank.</small></div>
 <div class="field wide"><label class="required" for="ioPhone">I/O cell number</label><input id="ioPhone" required inputmode="tel" maxlength="22" placeholder="Mobile number"></div>
 </div>
@@ -228,25 +228,25 @@ el("sections").required=!isCSR;
 el("sections").setCustomValidity("");
 }
 var ioRollKey="clearexams.locationmessage.ioNominalRoll.v1";
-var defaultIORoll=[{"id":"default-si-1","station":"G7 Chetpet PS","rank":"SI","name":"Tmt. Mahalakshmi","phone":""},{"id":"default-si-2","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Shanmugan","phone":""},{"id":"default-si-3","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Saravanan","phone":""},{"id":"default-si-4","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Suresh Kumar","phone":""},{"id":"default-si-5","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Karunakaran","phone":""},{"id":"default-si-6","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Ganesh Babu","phone":""},{"id":"default-si-7","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Sivakumar","phone":""}];
+var defaultIORoll=[{"id":"default-si-1","station":"G7 Chetpet PS","rank":"SI","name":"Tmt. Mahalakshmi","phone":""},{"id":"default-si-2","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Shanmugan","phone":""},{"id":"default-si-3","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Saravanan","phone":""},{"id":"default-si-4","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Suresh Kumar","phone":""},{"id":"default-si-5","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Karunakaran","phone":""},{"id":"default-si-6","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Ganesh Babu","phone":""},{"id":"default-si-7","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Sivakumar","phone":""},{"id":"default-si-8","station":"K2 Ayanavaram PS","rank":"SI","name":"Tr. Meganathan","phone":""},{"id":"default-si-9","station":"K2 Ayanavaram PS","rank":"SI","name":"Tr. Anbarasan","phone":""},{"id":"default-si-10","station":"K2 Ayanavaram PS","rank":"SI","name":"Tr. Bahalingam","phone":""},{"id":"default-si-11","station":"K2 Ayanavaram PS","rank":"SI","name":"Tr. Krishnamoorthy","phone":""},{"id":"default-si-12","station":"G1 Vepery PS","rank":"SI","name":"Tr. Karthik Raja","phone":""},{"id":"default-si-13","station":"G1 Vepery PS","rank":"SI","name":"Thirumathi Muthulak","phone":""},{"id":"default-si-14","station":"G2 Periamet PS","rank":"SI","name":"Tr. Nandakumar","phone":""},{"id":"default-si-15","station":"G2 Periamet PS","rank":"SI","name":"Tr. Mohan Kumar","phone":""},{"id":"default-si-16","station":"G2 Periamet PS","rank":"SI","name":"Tr. Shankar","phone":""},{"id":"default-si-17","station":"G5 Secretariat Colony PS","rank":"SI","name":"Tr. Mohamed Jaffer","phone":""},{"id":"default-si-18","station":"K6 TP Chathram PS","rank":"SI","name":"Tr. Ravi Kumar","phone":""},{"id":"default-si-19","station":"K6 TP Chathram PS","rank":"Woman SI","name":"Tmt. Janaki","phone":""}];
 function rollStatus(message){el("ioRollStatus").textContent=message}
 function readRoll(){
 var raw=localStorage.getItem(ioRollKey);
 var parsed=raw===null?[]:JSON.parse(raw);
-var seeded=parsed && parsed.seedVersion===1;
-var rows=seeded?parsed.rows:parsed;
+var version=parsed && (parsed.seedVersion===1||parsed.seedVersion===2)?parsed.seedVersion:0;
+var rows=version?parsed.rows:parsed;
 if(!Array.isArray(rows)||rows.some(function(row){
 return !row||["id","station","rank","name","phone"].some(function(k){return typeof row[k]!=="string"});
 }))throw new Error("Invalid nominal roll data.");
-if(!seeded){
+if(version<2){
 var normalize=function(name){return name.toLowerCase().replace(/[.\s]+/g,"")};
-defaultIORoll.forEach(function(seed){
+defaultIORoll.slice(version===1?7:0).forEach(function(seed){
 if(!rows.some(function(row){return row.station===seed.station&&row.rank===seed.rank&&normalize(row.name)===normalize(seed.name)}))rows.push(Object.assign({},seed));
 });
 }
 return rows;
 }
-function writeRoll(rows){localStorage.setItem(ioRollKey,JSON.stringify({seedVersion:1,rows:rows}))}
+function writeRoll(rows){localStorage.setItem(ioRollKey,JSON.stringify({seedVersion:2,rows:rows}))}
 function clearIO(){
 ["ioRank","ioName","ioPhone"].forEach(function(id){el(id).value="";el(id).setCustomValidity("")});
 }
