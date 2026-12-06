@@ -71,7 +71,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
 <form id="requestForm" autocomplete="off">
 <h3>Reference &amp; police jurisdiction</h3>
 <div class="grid">
-<div class="field"><label class="required" for="serial">Request No</label><input id="serial" required maxlength="60" placeholder="e.g. K//2026"></div>
+<div class="field"><label class="required" for="serial">Request No</label><input id="serial" readonly aria-readonly="true" placeholder="Assigned on generation"><small>Automatic sequence for this browser only. Not a shared district register; other devices may issue the same number.</small></div>
 <div class="field"><label class="required" for="requestDate">Date (Dt)</label><input id="requestDate" type="date" required><small>Output uses DD.MM.YYYY format.</small></div>
 <div class="field"><label for="zone">ZONE</label><input id="zone" value="East" readonly aria-readonly="true" title="Fixed zone: East"></div>
 <div class="field"><label for="district">DISTRICT</label><input id="district" value="Kilpauk" readonly aria-readonly="true" title="Fixed district: Kilpauk"></div>
@@ -144,12 +144,16 @@ var status=document.getElementById("status");
 var actions=["copyButton","shareButton","downloadButton","printButton","whatsappButton"];
 var phones=["ioPhone","coordinatorPhone","requestPhone","lbsNumber"];
 var generated="";
+var generationPending=false;
+var draftRevision=0;
 var initialMessage='Complete the request details and select “Generate message”.';
 function el(id){return document.getElementById(id)}
 function value(id){return el(id).value.trim()}
 function updateStatus(text,error){status.textContent=text;status.classList.toggle("error",!!error)}
 function invalidate(){
+draftRevision++;
 generated="";
+el("serial").value="";
 messageNode.textContent=initialMessage;
 messageNode.classList.add("is-empty");
 actions.forEach(function(id){el(id).disabled=true});
@@ -167,6 +171,20 @@ return true;
 function humanDate(date){
 var parts=date.split("-");
 return parts.length===3?parts[2]+"."+parts[1]+"."+parts[0]:date;
+}
+async function allocateSerial(year,revision){
+if(!/^\d{4}$/.test(year))throw new Error("Invalid request year.");
+if(!navigator.locks || !navigator.locks.request)throw new Error("Automatic numbering requires a browser supporting secure local locks.");
+var key="clearexams.locationmessage.sequence."+year;
+return navigator.locks.request(key,function(){
+if(revision!==draftRevision)return null;
+var saved=localStorage.getItem(key);
+var last=saved===null?0:Number(saved);
+if(!Number.isSafeInteger(last)||last<0||last>=Number.MAX_SAFE_INTEGER)throw new Error("Invalid local sequence. Contact your administrator.");
+var next=last+1;
+localStorage.setItem(key,String(next));
+return "k/"+next+"/"+year;
+});
 }
 function build(){
 return [
@@ -201,18 +219,29 @@ el("sections").setCustomValidity("");
 }
 el("caseType").addEventListener("change",syncCaseType);
 syncCaseType();
-form.addEventListener("submit",function(event){
+form.addEventListener("submit",async function(event){
 event.preventDefault();
+if(generationPending || generated)return;
 phones.forEach(function(id){el(id).setCustomValidity("");validateNumber(id)});
 if(!form.reportValidity()){
 updateStatus("Please complete required details and correct the highlighted field.",true);
 return;
 }
+generationPending=true;
+var revision=draftRevision;
+try{
+var serial=await allocateSerial(value("requestDate").slice(0,4),revision);
+if(!serial || revision!==draftRevision)return;
+el("serial").value=serial;
 generated=build();
+}catch(e){
+updateStatus("Unable to assign a request number. Check browser storage and permissions. "+e.message,true);
+return;
+}finally{generationPending=false;}
 messageNode.textContent=generated;
 messageNode.classList.remove("is-empty");
 actions.forEach(function(id){el(id).disabled=false});
-updateStatus("Message generated in the requested format. Review it before sharing.",false);
+updateStatus("Message generated with a browser-local request number. Review it before sharing.",false);
 });
 form.addEventListener("input",function(event){
 if(event.target && event.target.id){
@@ -221,7 +250,7 @@ invalidate();
 }
 });
 form.addEventListener("change",invalidate);
-form.addEventListener("reset",function(){setTimeout(function(){syncCaseType();invalidate()},0)});
+form.addEventListener("reset",function(){invalidate();setTimeout(function(){setToday();syncCaseType();invalidate()},0)});
 el("whatsappRecipient").addEventListener("input",function(){
 el("whatsappRecipient").setCustomValidity("");
 updateStatus("",false);
@@ -269,9 +298,12 @@ setTimeout(function(){URL.revokeObjectURL(href)},30000);
 updateStatus("Text file prepared for download.",false);
 });
 el("printButton").addEventListener("click",function(){if(generated)window.print()});
-var today=new Date();
-var local=new Date(today.getTime()-today.getTimezoneOffset()*60000);
-el("requestDate").value=local.toISOString().slice(0,10);
+function setToday(){
+var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+var fields={};parts.forEach(function(p){fields[p.type]=p.value});
+el("requestDate").value=fields.year+"-"+fields.month+"-"+fields.day;
+}
+setToday();
 })();
 </script>
 </body>
