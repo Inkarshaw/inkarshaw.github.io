@@ -88,7 +88,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
 <div class="field">
 <label for="ioRoll">I/O Nominal Roll (station-wise)</label>
 <select id="ioRoll" aria-describedby="ioRollHelp"><option value="">Select police station first</option></select>
-<small id="ioRollHelp">Select a saved officer to fill rank, name and mobile. To add an officer, select manual entry and fill the fields below. Saved only in this browser; use only approved official devices.</small>
+<small id="ioRollHelp">Select an officer to fill rank and name, and the mobile number if saved. Enter missing mobile numbers manually. To add an officer, select manual entry. Changes are saved only in this browser; use only approved official devices.</small>
 </div>
 <div class="grid" style="margin-top:12px">
 <div class="field"><label class="required" for="ioRank">I/O Rank</label><select id="ioRank" required><option value="">Select I/O rank</option><option>SSI</option><option>SI</option><option>Inspector</option><option>AC</option><option>DC</option></select></div>
@@ -228,16 +228,25 @@ el("sections").required=!isCSR;
 el("sections").setCustomValidity("");
 }
 var ioRollKey="clearexams.locationmessage.ioNominalRoll.v1";
+var defaultIORoll=[{"id":"default-si-1","station":"G7 Chetpet PS","rank":"SI","name":"Tmt. Mahalakshmi","phone":""},{"id":"default-si-2","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Shanmugan","phone":""},{"id":"default-si-3","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Saravanan","phone":""},{"id":"default-si-4","station":"G7 Chetpet PS","rank":"SI","name":"Tr. Suresh Kumar","phone":""},{"id":"default-si-5","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Karunakaran","phone":""},{"id":"default-si-6","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Ganesh Babu","phone":""},{"id":"default-si-7","station":"G3 Kilpauk PS","rank":"SI","name":"Tr. Sivakumar","phone":""}];
 function rollStatus(message){el("ioRollStatus").textContent=message}
 function readRoll(){
 var raw=localStorage.getItem(ioRollKey);
-if(raw===null)return [];
-var rows=JSON.parse(raw);
+var parsed=raw===null?[]:JSON.parse(raw);
+var seeded=parsed && parsed.seedVersion===1;
+var rows=seeded?parsed.rows:parsed;
 if(!Array.isArray(rows)||rows.some(function(row){
 return !row||["id","station","rank","name","phone"].some(function(k){return typeof row[k]!=="string"});
 }))throw new Error("Invalid nominal roll data.");
+if(!seeded){
+var normalize=function(name){return name.toLowerCase().replace(/[.\s]+/g,"")};
+defaultIORoll.forEach(function(seed){
+if(!rows.some(function(row){return row.station===seed.station&&row.rank===seed.rank&&normalize(row.name)===normalize(seed.name)}))rows.push(Object.assign({},seed));
+});
+}
 return rows;
 }
+function writeRoll(rows){localStorage.setItem(ioRollKey,JSON.stringify({seedVersion:1,rows:rows}))}
 function clearIO(){
 ["ioRank","ioName","ioPhone"].forEach(function(id){el(id).value="";el(id).setCustomValidity("")});
 }
@@ -264,7 +273,7 @@ picker.appendChild(opt);
 picker.value=rows.some(function(row){return row.id===selected})?selected:"";
 el("removeIO").disabled=!picker.value;
 el("saveIO").textContent=picker.value?"Update selected officer":"Save officer to nominal roll";
-rollStatus(station?rows.length+" officer(s) saved for this station.":"");
+rollStatus(station?rows.length+" officer(s) available for this station.":"");
 }catch(e){picker.disabled=true;el("saveIO").disabled=true;rollStatus("Nominal roll unavailable: "+e.message)}
 }
 el("station").addEventListener("change",function(){clearIO();refreshRoll("")});
@@ -297,7 +306,7 @@ var duplicate=rows.some(function(row,i){return i!==index&&row.station===station&
 if(duplicate)throw new Error("This officer is already in the nominal roll.");
 var row={id:index>=0?rows[index].id:crypto.randomUUID(),station:station,rank:rank,name:name,phone:phone};
 if(index>=0)rows[index]=row;else rows.push(row);
-localStorage.setItem(ioRollKey,JSON.stringify(rows));
+writeRoll(rows);
 return row.id;
 });
 refreshRoll(value("station")===station?id:"");
@@ -310,7 +319,7 @@ if(!id||!window.confirm("Remove this officer from the local nominal roll?"))retu
 try{
 await navigator.locks.request(ioRollKey,function(){
 var rows=readRoll().filter(function(row){return !(row.id===id&&row.station===station)});
-localStorage.setItem(ioRollKey,JSON.stringify(rows));
+writeRoll(rows);
 });
 if(value("station")===station&&value("ioRoll")===id){clearIO();invalidate();refreshRoll("")}
 else refreshRoll(value("ioRoll"));
