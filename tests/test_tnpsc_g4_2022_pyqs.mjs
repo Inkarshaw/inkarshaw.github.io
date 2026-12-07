@@ -34,9 +34,10 @@ for(const year of expectedYears){
  assert.ok(entry,year+" catalog record");
  assert.ok(Array.isArray(entry.documents)&&entry.documents.some(x=>x.type==="paper"),year+" direct PDF");
  for(const d of entry.documents){
-  assert.match(d.url,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\//);
+  if(d.type==='practice'){assert.match(d.url,/^pyq-bulk-reader\.html\?paper=tnpsc-group-iv-/);continue;}
+  assert.match(d.url,d.type==='paper'?/^https:\/\/(?:(?:www\.)?tnpsc\.gov\.in|tamilnaducareerservices\.tn\.gov\.in)\//:/^https:\/\/(?:www\.)?tnpsc\.gov\.in\//);
   assert.ok(d.url.toLowerCase().endsWith(".pdf"),"Not an official PDF link");
-  assert.ok(["paper","key"].includes(d.type));
+  assert.ok(["paper","key","answer-key"].includes(d.type));
   if(d.type==="paper")directPapers++;else officialKeys++;
  }
  if(year===2022){assert.ok(entry.quiz?.includes("pyqYear=2022"),"Year-specific attempt link is published")}
