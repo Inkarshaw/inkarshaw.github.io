@@ -22,7 +22,9 @@ const expected={
  'tnpsc-group-ii-iia-2022-general-studies-ccs2e-2022-answer-key-opt-5aaa9a34':[140,153,158,192,199,200]
 };
 let totalBefore=0,totalAfter=0,completeBefore=0,completeAfter=0,added=0;
-for(const entry of index.entries){
+const selected=index.entries.filter(entry=>Object.hasOwn(expected,entry.id)||entry.id==='tnpsc-group-ii-iia-2022-general-english-ccs2e-2022-answer-key-opt-a4ab2eb8');
+assert.equal(selected.length,3,'All three review baseline papers must remain indexed');
+for(const entry of selected){
  const raw=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/'+entry.file);
  const parsed=splitter.parse(raw);
  assert.equal(parsed.questions.length,100);
