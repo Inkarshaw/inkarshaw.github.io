@@ -1,5 +1,7 @@
 # ClearExams PYQ scoring source audit — 13 November 2026
 
+> **Historical snapshot — superseded for current counts (8 December 2026).** This 13 November report records 1,157 provisionally scorable / 263 ungraded / 32 disputes. The current machine-readable register and typed catalog instead record **1,156 / 264 / 33**. The difference is one additional unresolved TNUSRB SI 2020 source dispute (8 rather than 7). Do not use this historical document as a live scoring tally or enable an answer merely to reconcile totals. See [the 8 December reconciliation](pyq-scoring-reconciliation-2026-12-08.md) and `data/quizzes/pyq-scoring-review.json` for the active state. Original-source and official-key verification is still required.
+
 ## Scope and verification boundaries
 
 Eight published TNPSC/TNUSRB original-numbered text quizzes contain 1,420 attendable positions. After this patch, **1,157 may receive provisional practice marks**, and **263 remain ungraded**. Provisional marking does not mean that the complete original paper has been visually certified verbatim, that a final key is always available, or that the quiz is an official result.
