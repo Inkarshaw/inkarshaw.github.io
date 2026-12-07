@@ -85,7 +85,7 @@ const makePaper=(raw,sourceDraft)=>{
 };
 let beforeStems=0,afterStems=0,beforeOptions=0,afterOptions=0,added=0;
 let targetRaw=null;
-for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+for(const entry of json(dir+'editorial-source-pages/index.json').entries.filter(e=>e.id.startsWith('tnpsc-'))){
  const raw=json(dir+'editorial-source-pages/'+entry.file);
  const originalOCR=json(dir+'ocr-recovery/'+entry.file);
  const combined=merge(raw,originalOCR);
