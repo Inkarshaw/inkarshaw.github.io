@@ -68,7 +68,10 @@ fetch('data/quizzes/pyq-scoring-review.json', {cache:'no-store'})
             !Array.isArray(p.additionalTextWarnings) ||
             p.specialAllNumbers.some(n => !Number.isSafeInteger(n) || n < 1 || n > p.playable) ||
             p.sourceDisputes.some(r => !r || !Number.isSafeInteger(r.number) ||
-              r.number < 1 || r.number > p.playable)) return true;
+              r.number < 1 || r.number > p.playable) ||
+            p.additionalTextWarnings.some(r => !r || !Number.isSafeInteger(r.number) ||
+              r.number < 1 || r.number > p.playable) ||
+            new Set(p.additionalTextWarnings.map(r => r.number)).size !== p.additionalTextWarnings.length) return true;
         const excluded = [...p.specialAllNumbers, ...p.sourceDisputes.map(r => r.number)];
         if (new Set(excluded).size !== excluded.length ||
             p.provisionallyScorable + p.notScored !== p.playable ||
@@ -85,8 +88,9 @@ fetch('data/quizzes/pyq-scoring-review.json', {cache:'no-store'})
   });
   selector.addEventListener('change', () => details(data.papers.find(p => p.id === selector.value)));
   status.textContent = 'Audit loaded: ' + data.totals.papers + ' papers. Choose a paper to view exact exceptions.';
-  selector.value = 'tnpsc-g1-2026';
-  details(data.papers[0]);
+  selector.value = data.papers.some(p => p.id === 'tnpsc-g1-2026')
+    ? 'tnpsc-g1-2026' : data.papers[0].id;
+  details(data.papers.find(p => p.id === selector.value));
  })
  .catch(error => {
   status.textContent = 'The detailed question register could not load (' + error.message + '). The paper-by-paper static summary above remains available.';
