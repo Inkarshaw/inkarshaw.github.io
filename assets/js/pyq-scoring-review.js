@@ -52,11 +52,33 @@ function details(p) {
 fetch('data/quizzes/pyq-scoring-review.json', {cache:'no-store'})
  .then(response => { if (!response.ok) throw Error('HTTP ' + response.status); return response.json(); })
  .then(data => {
-  if (data.schemaVersion !== 1 || !Array.isArray(data.papers) || data.papers.length !== 8 ||
-      data.totals?.playable !== 1420 || data.totals?.provisionallyScorable !== 1156 ||
-      data.totals?.notScored !== 264 || data.totals?.specialAllExcluded !== 31 ||
-      data.totals?.sourceDisputes !== 33 || data.totals?.notMappedToQuestionText !== 200 ||
-      data.papers.some(p => p.notScored !== p.notMappedToQuestionText + p.specialAllNumbers.length + p.sourceDisputes.length))
+  // Validate actual register arithmetic, not historical fixed totals: a verified
+  // scoring improvement must not make the review page fail to load.
+  const fields = ['playable', 'provisionallyScorable', 'notScored', 'notMappedToQuestionText'];
+  const validCount = n => Number.isSafeInteger(n) && n >= 0;
+  const ids = new Set();
+  const sums = {papers: 0, playable: 0, provisionallyScorable: 0, notScored: 0,
+    notMappedToQuestionText: 0, specialAllExcluded: 0, sourceDisputes: 0};
+  if (data.schemaVersion !== 1 || !Array.isArray(data.papers) || !data.papers.length ||
+      !data.totals || data.papers.some(p => {
+        if (!p || typeof p.id !== 'string' || !p.id || ids.has(p.id)) return true;
+        ids.add(p.id);
+        if (fields.some(k => !validCount(p[k])) ||
+            !Array.isArray(p.specialAllNumbers) || !Array.isArray(p.sourceDisputes) ||
+            !Array.isArray(p.additionalTextWarnings) ||
+            p.specialAllNumbers.some(n => !Number.isSafeInteger(n) || n < 1 || n > p.playable) ||
+            p.sourceDisputes.some(r => !r || !Number.isSafeInteger(r.number) ||
+              r.number < 1 || r.number > p.playable)) return true;
+        const excluded = [...p.specialAllNumbers, ...p.sourceDisputes.map(r => r.number)];
+        if (new Set(excluded).size !== excluded.length ||
+            p.provisionallyScorable + p.notScored !== p.playable ||
+            p.notScored !== p.notMappedToQuestionText + excluded.length) return true;
+        sums.papers++;
+        for (const k of fields) sums[k] += p[k];
+        sums.specialAllExcluded += p.specialAllNumbers.length;
+        sums.sourceDisputes += p.sourceDisputes.length;
+        return false;
+      }) || Object.entries(sums).some(([k, v]) => !validCount(data.totals[k]) || data.totals[k] !== v))
     throw Error('The scoring register does not reconcile with published paper totals');
   data.papers.forEach(p => {
    const option = make('option', p.name); option.value = p.id; selector.append(option);
