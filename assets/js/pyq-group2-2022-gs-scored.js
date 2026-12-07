@@ -5,7 +5,7 @@ const storageKey='clearexams-g2-2022-gs-scored-v1';
 let bank,index=0,answers={};
 function validate(d){
  if(d?.schemaVersion!==1||d.id!=='tnpsc-group-ii-iia-2022-general-studies-ccs2e-provisional'||
- d.booklet!=='CCS2E/2022'||d.gradeStatus!=='provisional-source-reviewed-final-key'||d.totalSourcePositions!==100||
+ d.booklet!=='CCS2E/2022'||d.gradeStatus!=='provisional-secondary-scan-final-key'||d.totalSourcePositions!==100||
  d.sourcePdf!=='https://athiyamanteam.com/wp-content/uploads/2022/05/General-Studies-CCS2E-2022-Answer-Key_opt.pdf'||
  d.officialFinalKeyUrl!=='https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/GROUP_II_032022_PRELIMS_FIN_KEY.pdf'||
  !Array.isArray(d.questions)||d.questions.length!==78)throw Error('Scoring data failed its source check');
