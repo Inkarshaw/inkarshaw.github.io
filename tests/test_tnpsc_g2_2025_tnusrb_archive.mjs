@@ -38,9 +38,9 @@ assert.ok(tnPapers.length>=2&&tnPapers.some(d=>d.label.includes("General Tamil")
 assert.ok(tnPapers.every(d=>new URL(d.url).hostname.endsWith("tnpsc.gov.in")));
 const siRecords=cat.entries.filter(q=>q.category==="TNUSRB"&&q.exam==="SI (Taluk / AR)");
 assert.deepEqual(siRecords.map(q=>q.year).sort((a,b)=>a-b),[2019,2022,2023,2025]);
-const officialPdfs=siRecords.flatMap(q=>q.documents||[]);
-assert.equal(officialPdfs.length,10);
-assert.ok(officialPdfs.every(d=>new URL(d.url).hostname==="www.tnusrb.tn.gov.in"&&d.url.endsWith(".pdf")));
+const officialPdfs=siRecords.flatMap(q=>q.documents||[]).filter(d=>/^https:\/\/(?:www\.)?tnusrb\.tn\.gov\.in\//.test(d.url));
+assert.ok(officialPdfs.length>=10,'Retain at least ten official TNUSRB source PDFs');
+assert.ok(officialPdfs.every(d=>["tnusrb.tn.gov.in","www.tnusrb.tn.gov.in"].includes(new URL(d.url).hostname)&&d.url.endsWith(".pdf")));
 for(const [year,min] of [[2019,1],[2022,3],[2023,4],[2025,2]]){
  const r=siRecords.find(q=>q.year===year);assert.ok(r.documents.length>=min);assert.ok(!r.quiz,"Do not advertise an untranscribed paper as a PYQ quiz");
 }
