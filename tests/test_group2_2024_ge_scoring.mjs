@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const json=path=>JSON.parse(read(path));
+const draft=json('data/quizzes/pyq-reader-drafts/tnpsc-group-ii-iia-2024-general-english-ccse2e-reviewed.json');
+const scoring=json('data/quizzes/tnpsc-group2-2024-ge-scored.json');
+const entry=json('data/quizzes/typed-pyq-catalog.json').entries.find(x=>x.id===draft.id);
+assert.equal(draft.questionCandidates.length,100);
+assert.equal(scoring.questions.length,61);
+assert.equal(entry.scorable,61);
+assert.equal(entry.link,'pyq-group2-2024-ge-scored.html');
+assert.equal(scoring.sourcePaperId,draft.id);
+assert.equal(scoring.sourcePdf,draft.sourcePdf);
+assert.equal(scoring.officialFinalKeyUrl,draft.officialFinalKeyUrl);
+assert.equal(draft.officialKeyReview.booklet,'CCSE2E/2024');
+const byNumber=new Map(draft.questionCandidates.map(q=>[q.number,q]));
+assert.equal(new Set(scoring.questions.map(q=>q.number)).size,61);
+for(const q of scoring.questions){
+ const original=byNumber.get(q.number);
+ assert.ok(original,'Missing source position '+q.number);
+ assert.equal(original.textStatus,'visual-source-editorial-study-not-verbatim');
+ assert.equal(original.issues.length,1,'Separately cautioned position must remain ungraded');
+ assert.equal(q.text,original.text);
+ assert.deepEqual(q.options,Object.fromEntries('ABCD'.split('').map(k=>[k,original.options[k]])));
+ assert.equal(q.sourcePdfPage,original.sourcePdfPage);
+ assert.equal(q.answer,draft.officialKeyReview.entries[String(q.number)]);
+ assert.match(q.answer,/^[A-D]$/);
+}
+assert.equal(byNumber.size-scoring.questions.length,39);
+assert.ok(!scoring.questions.some(q=>[101,129,191].includes(q.number)),'Exclude multi-answer and ALL exceptions');
+const js=read('assets/js/pyq-group2-2024-ge-scored.js');new vm.Script(js);
+assert.match(js,/gradeStatus!=='provisional-source-reviewed-final-key'/);
+assert.match(js,/questions\.length!==61/);
+assert.match(read('pyq-group2-2024-ge-scored.html'),/other 39.*ungraded study text/);
+assert.match(read('assets/js/typed-pyq-catalog.js'),/const total=catalogEntries\.reduce/,'Scoring percentage must use catalog positions, not supplemental CDS and Police Constable sets');
+console.log('PASS: 61 provisionally scored 2024 General English items match reviewed source and official key; 39 remain ungraded.');

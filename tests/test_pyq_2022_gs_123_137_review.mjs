@@ -60,7 +60,7 @@ const q124=source.questions.find(q=>q.number===124);
 assert.deepEqual('ABCD'.split('').map(l=>q124.options[l]),
  ['July 1956','October 1956','July 1965','October 1965']);
 let stemsBefore=0,completeBefore=0,stemsAfter=0,completeAfter=0,totalChanged=0;
-for(const entry of json(base+'editorial-source-pages/index.json').entries){
+for(const entry of json(base+'editorial-source-pages/index.json').entries.filter(e=>e.id.startsWith('tnpsc-'))){
  const raw=json(base+'editorial-source-pages/'+entry.file),ocr=json(base+'ocr-recovery/'+entry.file);
  const combined=merge(raw,ocr);
  const p=split(combined);

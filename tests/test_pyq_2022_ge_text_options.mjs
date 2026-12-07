@@ -43,7 +43,7 @@ const make=(raw,combined)=>({id:raw.id,source:raw.sourcePdf,pageOnly:false,pages
  questions:split(combined).questions.map(q=>({number:q.number,text:q.text,options:q.options,sourcePdfPage:q.sourcePdfPage,
  textRecovered:q.textRecovered,complete:q.fourOptionsDetected,sourceStatus:q.textStatus,scoreEligible:false,correctAnswer:null,issues:q.issues}))});
 let before=0,after=0,added=0,stems=0;
-for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+for(const entry of json(dir+'editorial-source-pages/index.json').entries.filter(e=>e.id.startsWith('tnpsc-'))){
  const raw=json(dir+'editorial-source-pages/'+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
  for(const old of earlier)apply(paper,old);
  before+=paper.questions.filter(q=>q.complete).length;

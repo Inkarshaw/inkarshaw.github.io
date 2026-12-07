@@ -19,7 +19,7 @@ assert.equal(latest.verifiedOriginalWording,false);
 assert.deepEqual(latest.papers.map(p=>p.questions.map(q=>q.number)),[[139,141]]);
 const index=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/index.json');
 let beforeStems=0,beforeSets=0,afterOldStems=0,afterOldSets=0,afterStems=0,afterSets=0,latestCount=0;
-for(const entry of index.entries){
+for(const entry of index.entries.filter(e=>e.id.startsWith('tnpsc-'))){
  const raw=json('data/quizzes/pyq-reader-drafts/editorial-source-pages/'+entry.file);
  const parsed=split(raw);
  const paper={

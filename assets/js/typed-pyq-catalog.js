@@ -3,7 +3,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const expectedLink=/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/;
-let entries=[];
+let entries=[],catalogEntries=[];
 
 let adapted=[], archive=[], machineDrafts=[]; let archiveVisible=16;
 function isReadyAdapted(q){
@@ -75,11 +75,12 @@ card.append(sources);return card;
 }
 
 function refreshStats(){
-const total=entries.reduce((n,e)=>n+e.typed,0),full=entries.filter(e=>e.typed===e.total).length;
+const total=catalogEntries.reduce((n,e)=>n+e.typed,0),full=entries.filter(e=>e.typed===e.total).length;
+const scorable=catalogEntries.reduce((n,e)=>n+e.scorable,0);
 const sourceCount=adapted.reduce((n,e)=>n+e.count,0);
 const missing=archive.filter(e=>!hasTextFor(e)).length;
 $('stats').replaceChildren();
-for(const label of [full+' complete numbered text quizzes · '+total+' typed question positions',archive.length+' indexed exam-year sources',adapted.length+' adapted sets · '+sourceCount+' questions',machineDrafts.length+' incomplete machine-text paper readers',missing+' archived years without local text'])$('stats').append(element('span','',label));
+for(const label of [scorable+' / '+total+' catalog positions provisionally scorable ('+(total?Math.round(100*scorable/total):0)+'%)',full+' complete numbered text quizzes · '+entries.reduce((n,e)=>n+e.typed,0)+' typed question positions',archive.length+' indexed exam-year sources',adapted.length+' adapted sets · '+sourceCount+' questions',machineDrafts.length+' incomplete machine-text paper readers',missing+' archived years without local text'])$('stats').append(element('span','',label));
 }
 
 function element(tag,className,txt){const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el}
@@ -102,7 +103,8 @@ const track=element('div','track');track.setAttribute('aria-label',e.typed+' of 
 const fill=element('span');fill.style.width=(100*e.typed/e.total).toFixed(1)+'%';track.append(fill);card.append(track);
 card.append(element('div','status',e.level+' · '+(e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified')));
 card.append(element('p','',e.sourceStatus));
-if(expectedLink.test(e.link)){const a=element('a','play',e.typed===e.total?'Start full text quiz':'Open available text');a.href=e.link;card.append(a)}
+if(expectedLink.test(e.link)){const a=element('a','play',e.ungradedLink?'Practise '+e.scorable+' scored items':e.typed===e.total?'Start full text quiz':'Open available text');a.href=e.link;card.append(a)}
+if(e.ungradedLink&&expectedLink.test(e.ungradedLink)){const a=element('a','official-link','Read all '+e.typed+' items (remaining ungraded)');a.href=e.ungradedLink;card.append(a)}
 cards.append(card);
 }
 for(const e of selectedAdapted){
@@ -154,7 +156,7 @@ Promise.allSettled([
  if(d.schemaVersion===1&&Array.isArray(d.entries)&&!d.entries.some(e=>
  !Number.isInteger(e.total)||!Number.isInteger(e.typed)||e.typed<0||e.typed>e.total||
  !Number.isInteger(e.scorable)||e.scorable<0||e.scorable>e.typed||!expectedLink.test(e.link)))
- entries=d.entries;
+ entries=d.entries;catalogEntries=d.entries;
  }
  if(results[1].status==='fulfilled'){
  try{adapted=collectAdapted(results[1].value)}catch{}

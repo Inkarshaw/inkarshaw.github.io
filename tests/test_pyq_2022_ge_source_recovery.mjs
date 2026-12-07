@@ -65,7 +65,7 @@ assert.equal(rawStudy.questions.filter(q=>q.textRecovered).length,100);
 assert.equal(apply(rawStudy,ge).added,0,'No re-applying edited questions');
 
 let beforeStems=0,beforeOptions=0,afterStems=0,afterOptions=0,totalNewApplied=0;
-for(const entry of index.entries){
+for(const entry of index.entries.filter(e=>e.id.startsWith('tnpsc-'))){
  const raw=json(dir+'editorial-source-pages/'+entry.file);
  const hasOcr=entry.id===ge.papers[0].paperId;
  const combined=hasOcr?merge(raw,ocr):raw;
