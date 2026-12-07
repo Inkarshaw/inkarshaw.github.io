@@ -5,7 +5,7 @@ const storageKey='clearexams-g2-2016-gs-scored-v1';
 let bank,index=0,answers={};
 function validate(d){
  if(d?.schemaVersion!==1||d.id!=='tnpsc-group-ii-iia-2016-general-studies-g2ae-provisional'||
- d.booklet!=='G2AE/16'||d.gradeStatus!=='provisional-source-reviewed-final-key'||d.totalSourcePositions!==100||
+ d.booklet!=='G2AE/16'||d.gradeStatus!=='provisional-secondary-scan-final-key'||d.totalSourcePositions!==100||
  d.sourcePdf!=='https://athiyamanteam.com/wp-content/uploads/2018/12/TNPSC-Group-2A-Previous-Year-Question-Paper-2016-General-Studies-watermark.pdf'||
  d.officialFinalKeyUrl!=='https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/24_01_2016_g2a_fin_anskeys.pdf'||
  !Array.isArray(d.questions)||d.questions.length!==68)throw Error('Scoring data failed its source check');
