@@ -40,6 +40,23 @@ const editorialIndex=json(draftRoot+'editorial-source-pages/index.json');
 const sourceById=new Map(sourceIndex.entries.map(e=>[e.id,e]));
 const editorialById=new Map(editorialIndex.entries.map(e=>[e.id,e]));
 for(const entry of newTyped){
+ if(entry.id==='tnpsc-group-ii-iia-2024-general-english-ccse2e-reviewed'){
+  const draft=json(draftRoot+entry.id+'.json');
+  const scored=json('data/quizzes/tnpsc-group2-2024-ge-scored.json');
+  assert.equal(entry.link,'pyq-group2-2024-ge-scored.html');
+  assert.equal(entry.scorable,scored.questions.length);
+  assert.equal(scored.sourcePaperId,draft.id);
+  assert.equal(scored.officialFinalKeyUrl,draft.officialFinalKeyUrl);
+  const source=new Map(draft.questionCandidates.map(q=>[q.number,q]));
+  for(const q of scored.questions){
+   const original=source.get(q.number);assert.ok(original);
+   assert.equal(original.issues.length,1,'Exclude independently cautioned source items');
+   assert.equal(q.text,original.text);
+   assert.equal(q.answer,draft.officialKeyReview.entries[q.number]);
+  }
+  assert.equal(draft.questionCandidates.length-entry.scorable,39);
+  continue;
+ }
  if(entry.link==='pyq-bulk-reader.html?paper='+entry.id){
   const paths=['data/quizzes/pyq-reader-drafts/'+entry.id+'.json','data/quizzes/pyq-reader-drafts/'+entry.year+'/'+entry.id+'.json'];
   const located=paths.filter(p=>existsSync(new URL('../'+p,import.meta.url)));
