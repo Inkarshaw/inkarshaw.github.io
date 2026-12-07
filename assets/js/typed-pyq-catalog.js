@@ -80,7 +80,7 @@ const scorable=catalogEntries.reduce((n,e)=>n+e.scorable,0);
 const sourceCount=adapted.reduce((n,e)=>n+e.count,0);
 const missing=archive.filter(e=>!hasTextFor(e)).length;
 $('stats').replaceChildren();
-for(const label of [scorable+' / '+total+' typed positions provisionally scorable ('+(total?Math.round(100*scorable/total):0)+'%)',full+' complete numbered text quizzes',archive.length+' indexed exam-year sources',adapted.length+' adapted sets · '+sourceCount+' questions',machineDrafts.length+' incomplete machine-text paper readers',missing+' archived years without local text'])$('stats').append(element('span','',label));
+for(const label of [scorable+' / '+total+' catalog positions provisionally scorable ('+(total?Math.round(100*scorable/total):0)+'%)',full+' complete numbered text quizzes · '+entries.reduce((n,e)=>n+e.typed,0)+' typed question positions',archive.length+' indexed exam-year sources',adapted.length+' adapted sets · '+sourceCount+' questions',machineDrafts.length+' incomplete machine-text paper readers',missing+' archived years without local text'])$('stats').append(element('span','',label));
 }
 
 function element(tag,className,txt){const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el}
