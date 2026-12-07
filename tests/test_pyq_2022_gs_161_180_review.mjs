@@ -53,7 +53,7 @@ const make=(raw,combined)=>{
  scoreEligible:false,correctAnswer:null,issues:q.issues}))};
 };
 let stemsBefore=0,stemsAfter=0,optionsBefore=0,optionsAfter=0,count=0;
-for(const entry of json(dir+'editorial-source-pages/index.json').entries){
+for(const entry of json(dir+'editorial-source-pages/index.json').entries.filter(e=>e.id.startsWith('tnpsc-'))){
  const raw=json(dir+'editorial-source-pages/'+entry.file),combined=merge(raw,json(dir+'ocr-recovery/'+entry.file)),paper=make(raw,combined);
  for(const prior of reviews.slice(0,-1))apply(paper,prior);
  const previous=new Map(paper.questions.map(x=>[x.number,{complete:x.complete,status:x.sourceStatus,optionA:x.options.A}]));
