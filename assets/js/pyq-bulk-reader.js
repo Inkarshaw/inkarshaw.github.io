@@ -30,6 +30,7 @@ function normalize(raw){
   sourcePdfPage:Number.isInteger(q.sourcePdfPage)?q.sourcePdfPage:null,
   printedBookletPage:Number.isInteger(q.printedBookletPage)?q.printedBookletPage:null,
   sourcePdf:validURL(q.sourcePdf),
+  figureSourceUrl:["https://examvictor.com/wp-content/uploads/2022/01/2-1.png","https://examvictor.com/wp-content/uploads/2022/01/3-1.png","https://examvictor.com/wp-content/uploads/2022/01/4-1.png","https://examvictor.com/wp-content/uploads/2022/01/5-1.png","https://examvictor.com/wp-content/uploads/2022/01/6-1.png","https://examvictor.com/wp-content/uploads/2022/01/7-1.png","https://examvictor.com/wp-content/uploads/2022/01/8-1.png","https://examvictor.com/wp-content/uploads/2022/01/9-1.png","https://examvictor.com/wp-content/uploads/2022/01/10-1.png","https://examvictor.com/wp-content/uploads/2022/01/11-1-144x300.png"].includes(q.figureSourceUrl)?q.figureSourceUrl:null,
   passagePdfPage:Number.isInteger(q.passagePdfPage)&&q.passagePdfPage>0?q.passagePdfPage:null,
   complete:q.fourOptionsDetected===true,
   sourceStatus:asText(q.textStatus)||'unverified-machine-extracted',rawBlock:asText(q.rawBlock),
@@ -125,6 +126,14 @@ function render(){
   passageLink.textContent='View reading passage on page '+q.passagePdfPage;
  }
  $('stem').textContent=q.text||(/^(?:2012|2013|2016|2018)-original-page-linked$/.test(q.sourceStatus)?'Read original question '+q.number+' using the PDF page link above.':'[Question text unreadable — use original source]');
+ // A user-initiated link preserves access to secondary figures without fetching third-party images automatically.
+ let figureLink=document.getElementById('ce-secondary-figure-link');
+ if(!figureLink){
+  figureLink=document.createElement('a');figureLink.id='ce-secondary-figure-link';figureLink.target='_blank';figureLink.rel='noopener noreferrer';figureLink.referrerPolicy='no-referrer';figureLink.style.display='block';figureLink.style.margin='0.5em 0';$('stem').after(figureLink);
+ }
+ figureLink.style.display=q.figureSourceUrl?'block':'none';
+ if(q.figureSourceUrl){figureLink.href=q.figureSourceUrl;figureLink.textContent='View referenced diagram (secondary source: ExamVictor)';}
+ else {figureLink.removeAttribute('href');figureLink.textContent='';}
  const opt=$('options');opt.replaceChildren();
  const paperLetters=fourChoicePaper(active.id)?letters.slice(0,4):letters;
  for(const l of paperLetters){
