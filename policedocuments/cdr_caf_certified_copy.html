@@ -28,7 +28,7 @@ button{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:point
 @media(max-width:900px){.app{display:block}.mobilebar{display:flex;gap:2%}.editor{height:auto;border-right:0}.preview{padding:8px}.paper{transform-origin:top left;width:210mm}body.showpreview .editor{display:none}body:not(.showpreview) .preview{display:none}}
 @media print{body{background:#fff}.editor,.mobilebar{display:none!important}.app{display:block}.preview{padding:0}.paper{box-shadow:none;margin:0;width:auto;min-height:auto;padding:16mm 17mm}@page{size:A4;margin:0}}
 </style>
-<script defer src="/policedocuments/shared-stations.js?v=1"></script>
+<script src="/policedocuments/shared-stations.js?v=1"></script>
 </head>
 <body>
 <div class="mobilebar"><button onclick="document.body.classList.remove('showpreview')">Edit</button><button onclick="document.body.classList.add('showpreview')">Preview</button></div>
@@ -104,7 +104,7 @@ Mandaiveli, Chennai-600028.</textarea>
 
 <script>
 function el(id){return document.getElementById(id)}
-var chennaiPoliceStations=window.PoliceDocumentShared.stations;
+var chennaiPoliceStations=window.PoliceDocumentShared?window.PoliceDocumentShared.stations:[];
 function populateChennaiStations(){
  var s=el("chennaiStation");
  s.innerHTML='<option value="">-- Select Chennai Police Station --</option>'+chennaiPoliceStations.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("");
@@ -114,7 +114,11 @@ function getPoliceStation(){
  return el("stationMode").value==="other"?(el("otherPs").value.trim()||"Police Station"):(el("chennaiStation").value||"Police Station");
 }
 function selectChennaiStation(v){
- if(v==="G7 Chetpet Police Station")el("psAddress").value="Chetpet, Chennai-31.";
+ if(v){
+  el("refPs").value=v.replace(/ Police Station$/," PS");
+  el("signStation").value=v;
+  el("psAddress").value=v==="G7 Chetpet Police Station"?"Chetpet, Chennai-31.":"";
+ }
  render();
 }
 function toggleStationMode(){
@@ -176,6 +180,8 @@ function validateRequest(){
  if(!el("sections").value.trim())problems.push("Enter sections of law.");
  if(!el("regDate").value)problems.push("Enter registered date.");
  if(el("stationMode").value==="other"&&!el("otherPs").value.trim())problems.push("Enter Police Station.");
+ if(el("stationMode").value==="chennai"&&!el("chennaiStation").value)problems.push("Select a Chennai Police Station or use manual entry.");
+ if(!el("psAddress").value.trim())problems.push("Enter the station address.");
  if(!el("recipient").value.trim()||!el("company").value.trim())problems.push("Enter the recipient and provider.");
  if(!rows.length)problems.push("Add at least one mobile number.");
  rows.forEach(function(r,i){
@@ -202,8 +208,10 @@ function importCurrentCase(){
  if(current.sections)el("sections").value=current.sections;
  if(current.dateRegistration&&/^\d{4}-\d{2}-\d{2}/.test(current.dateRegistration))el("regDate").value=current.dateRegistration.slice(0,10);
  if(current.policeStation){
-  var wanted=window.PoliceDocumentShared.normalizeStation(current.policeStation);
-  var match=chennaiPoliceStations.find(function(s){return window.PoliceDocumentShared.normalizeStation(s)===wanted});
+  var shared=window.PoliceDocumentShared;
+  var wanted=shared?shared.normalizeStation(current.policeStation):"";
+  var match=shared&&chennaiPoliceStations.find(function(s){return shared.normalizeStation(s)===wanted});
+  if(getPoliceStation()!==(match||current.policeStation))el("psAddress").value=match==="G7 Chetpet Police Station"?"Chetpet, Chennai-31.":"";
   if(match){el("stationMode").value="chennai";el("chennaiStation").value=match}
   else{el("stationMode").value="other";el("otherPs").value=current.policeStation}
   el("refPs").value=current.policeStation;
@@ -220,7 +228,9 @@ function saveDraft(){
 }
 function loadDraft(){var raw=localStorage.getItem("cdrCafCertifiedCopyV1");if(!raw){alert("No saved draft found.");return}var d=JSON.parse(raw);Object.keys(d).forEach(function(k){if(el(k)&&k!=="includeCaf"&&k!=="includeName")el(k).value=d[k]});if(d.ps&&!d.stationMode){var match=chennaiPoliceStations.indexOf(d.ps)!==-1;el("stationMode").value=match?"chennai":"other";if(match)el("chennaiStation").value=d.ps;else el("otherPs").value=d.ps}el("includeCaf").checked=d.includeCaf!==false;el("includeName").checked=d.includeName!==false;if(Array.isArray(d.rows)&&d.rows.length)rows=d.rows;toggleStationMode();drawRows();render()}
 function resetForm(){if(confirm("Reset all fields to the sample letter?")){localStorage.removeItem("cdrCafCertifiedCopyV1");location.reload()}}
-populateChennaiStations();toggleStationMode();drawRows();render();
+populateChennaiStations();
+if(!chennaiPoliceStations.length){el("stationMode").value="other";el("otherPs").value="G7 Chetpet Police Station";el("formValidation").textContent="Station catalogue unavailable. Use manual entry or reload the page."}
+toggleStationMode();drawRows();render();
 </script>
 </body>
 </html>
