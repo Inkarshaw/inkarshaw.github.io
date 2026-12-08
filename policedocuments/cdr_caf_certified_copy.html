@@ -26,7 +26,7 @@ button{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:point
 .signature{margin-top:42px;text-align:right;padding-right:18px;min-height:70px}.mobilebar{display:none;position:sticky;top:0;z-index:5;background:#fff;padding:8px;border-bottom:1px solid #ddd}
 .mobilebar button{width:49%}.back{display:inline-block;margin-bottom:10px;text-decoration:none;color:#174a7e;font-weight:700;font-size:13px}
 @media(max-width:900px){.app{display:block}.mobilebar{display:flex;gap:2%}.editor{height:auto;border-right:0}.preview{padding:8px}.paper{transform-origin:top left;width:210mm}body.showpreview .editor{display:none}body:not(.showpreview) .preview{display:none}}
-@media print{body{background:#fff}.editor,.mobilebar{display:none!important}.app{display:block}.preview{padding:0}.paper{box-shadow:none;margin:0;width:auto;min-height:auto;padding:16mm 17mm}@page{size:A4;margin:0}}
+@media print{html,body{background:#fff;height:auto!important;overflow:visible!important}.editor,.mobilebar{display:none!important}.app{display:block!important;min-height:0}.preview,body:not(.showpreview) .preview{display:block!important;padding:0!important;overflow:visible!important;height:auto!important}.paper{display:block!important;box-shadow:none;margin:0;width:auto;min-height:0;padding:16mm 17mm;transform:none!important}tr,.signature{break-inside:avoid}@page{size:A4;margin:0}}
 </style>
 <script src="/policedocuments/shared-stations.js?v=1"></script>
 </head>
@@ -52,7 +52,7 @@ button{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:point
 <div id="otherStationWrap" style="display:none">
 <label>Police Station Name</label><input id="otherPs" placeholder="Enter full police station name" oninput="render()">
 </div>
-<label>Station Address</label><textarea id="psAddress" oninput="render()">Chetpet, Chennai-31.</textarea>
+<label>Station Address (editable, optional)</label><textarea id="psAddress" oninput="render()">Chetpet, Chennai-31.</textarea>
 <div style="font-size:11px;color:#667085;margin-top:6px">For “Other Station”, enter the station name and address manually. The entire TO section remains editable.</div>
 </div></div>
 
@@ -84,7 +84,7 @@ Mandaiveli, Chennai-600028.</textarea>
 </div></div>
 
 <p id="formValidation" role="alert" style="font-size:12px;color:#b42318;line-height:1.5" aria-live="polite"></p><div class="actions">
-<button class="btn dark" onclick="printValidated()">Print / Save PDF</button>
+<button type="button" class="btn dark" onclick="printValidated()">Print / Save PDF</button>
 <button class="btn secondary" onclick="saveDraft()">Save Draft</button>
 <button class="btn secondary" onclick="loadDraft()">Load Draft</button>
 <button class="btn danger" onclick="resetForm()">Reset</button>
@@ -159,7 +159,7 @@ function drawRows(){
 }
 function render(){
  var selectedPs=getPoliceStation();
- el("pFrom").innerHTML=esc(el("fromRank").value)+",<br>"+esc(selectedPs)+",<br>"+esc(el("psAddress").value).replace(/\n/g,"<br>");
+ el("pFrom").innerHTML=esc(el("fromRank").value)+",<br>"+esc(selectedPs)+(el("psAddress").value.trim()?",<br>"+esc(el("psAddress").value.trim()).replace(/\n/g,"<br>"):"");
  el("pTo").innerHTML=esc(el("recipient").value)+"<br>"+esc(el("company").value)+"<br>"+esc(el("companyAddress").value).replace(/\n/g,"<br>");
  el("pRef").textContent=el("refPs").value+" Cr. No. "+el("crimeNo").value+", U/s "+el("sections").value;
  el("pSub").textContent=el("subject").value;
@@ -181,7 +181,6 @@ function validateRequest(){
  if(!el("regDate").value)problems.push("Enter registered date.");
  if(el("stationMode").value==="other"&&!el("otherPs").value.trim())problems.push("Enter Police Station.");
  if(el("stationMode").value==="chennai"&&!el("chennaiStation").value)problems.push("Select a Chennai Police Station or use manual entry.");
- if(!el("psAddress").value.trim())problems.push("Enter the station address.");
  if(!el("recipient").value.trim()||!el("company").value.trim())problems.push("Enter the recipient and provider.");
  if(!rows.length)problems.push("Add at least one mobile number.");
  rows.forEach(function(r,i){
@@ -195,8 +194,13 @@ function validateRequest(){
 function printValidated(){
  var errors=validateRequest();
  el("formValidation").textContent=errors.join(" ");
- if(errors.length){el("formValidation").scrollIntoView({behavior:"smooth",block:"center"});return}
- render();window.print();
+ if(errors.length){
+  el("formValidation").scrollIntoView({behavior:"smooth",block:"center"});
+  alert("Please correct the following before printing:\n\n"+errors.join("\n"));
+  return;
+ }
+ render();
+ window.print();
 }
 function importCurrentCase(){
  var current=null;
