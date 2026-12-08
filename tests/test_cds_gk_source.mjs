@@ -630,3 +630,25 @@ assert.match(simplifiedReaderHTML,/<details class="paper-tools">/);
 assert.match(simplifiedReaderJS,/visible=Array\.from\(\{length:active\.questions\.length\}/);
 assert.match(simplifiedReaderJS,/No official scoring/);
 assert.doesNotMatch(simplifiedReaderHTML,/Ungraded \/ source review pending/);
+
+
+// A verified candidate key is not a licence to score unverified booklet text.
+// Keep all 120 numbered Series B positions aligned, and preserve the dropped
+// Q53 marker until official-original transcription and option order are checked.
+const candidate2019B=JSON.parse(fs.readFileSync(path.join(base,'official-key-candidates','cds-ii-2019-series-b.json'),'utf8'));
+assert.equal(candidate2019B.year,2019);
+assert.equal(candidate2019B.session,'II');
+assert.equal(candidate2019B.series,'B');
+assert.equal(candidate2019B.enabledForScoring,false);
+assert.equal(candidate2019B.scoreEligibleCount,0);
+assert.equal(candidate2019B.answers.length,120);
+assert.deepEqual(candidate2019B.answers.map(a=>a.number),Array.from({length:120},(_,i)=>i+1),
+ 'Official candidate key must retain original Series B item numbering without gaps or duplicates');
+assert.ok(candidate2019B.answers.every(a=>['A','B','C','D','X'].includes(a.answer)),
+ 'Candidate answer letters must be valid, with X reserved for dropped questions');
+const dropped2019B=candidate2019B.answers.filter(a=>a.answer==='X').map(a=>a.number);
+assert.deepEqual(dropped2019B,[53],'UPSC Series B Q53 is dropped, not a wrong answer');
+assert.deepEqual(candidate2019B.droppedQuestionNumbers,dropped2019B);
+assert.ok(reviewed.questions.every((q,i)=>q.number===candidate2019B.answers[i].number &&
+ q.correctAnswer===null && q.scoreEligible===false && q.ungraded===true),
+ 'Do not silently apply the candidate key before all official original questions and options are checked');
