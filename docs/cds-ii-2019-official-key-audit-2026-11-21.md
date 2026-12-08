@@ -62,3 +62,11 @@ The earlier referenced UPSC source `https://www.upsc.gov.in/sites/default/files/
 - UPSC question-paper archive lists CDS I 2020 General Knowledge, confirming an official question paper exists; this is **not** its final answer key.
 - Search returned an externally mirrored CDS I 2020 key at Testbook, but no newly retrievable commission-hosted final GK key could be authenticated in this pass.
 - Do not import third-party answers into scoring fields on the basis of availability alone.
+
+## Primary booklet source recovered — 8 December 2026
+
+- Commission-hosted original **CDS II 2019 General Knowledge, Series B** booklet is publicly indexed at https://www.upsc.gov.in/uploads/2026/07/general-knowledge-20.pdf . The front page identifies booklet series **B**, T.B.C. `SDHY-B-GKN`, and **120 questions**, printed in Hindi and English.
+- This is the correct authoritative booklet to compare against the stored Series B candidate key and typed text; it supersedes relying only on the earlier user-supplied study PDF for source identification.
+- **Evidence scope:** the official PDF's front page was retrieved/indexed, but no complete item-by-item transcription or 120-position option comparison was completed in this run. Do not promote any 2019 item to scorable status yet.
+- Next action: compare each numbered original bilingual question, option order, diagrams, and matrix notation with the existing quiz, then verify the dropped Q53 treatment and execute scoring tests. Preserve discrepancies as ungraded. No departmental papers are in scope.
+- This checkpoint changes **source availability only**: newly typed 0; newly validated question positions 0; newly scorable 0; newly published 0. The eight-paper register remains 1,420 playable / 1,156 provisionally scorable / 264 ungraded and does not cover the full CDS catalog.
