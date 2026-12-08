@@ -57,6 +57,37 @@ for(const entry of newTyped){
   assert.equal(draft.questionCandidates.length-entry.scorable,39);
   continue;
  }
+ // Newly published, separately reviewed Group II / IV scored subsets.
+ // Keep every excluded position out of scoring and reconcile the source text.
+ if(/^pyq-group[24]-\d{4}-(?:gs|gt|ge)-scored\.html$/.test(entry.link)){
+  const scored=json('data/quizzes/tnpsc-'+entry.link.slice(4).replace('.html','.json'));
+  assert.equal(scored.sourceDraft,entry.id);
+  assert.match(scored.gradeStatus,/^provisional-(?:source-reviewed|secondary-scan)-final-key$/);
+  assert.match(scored.officialFinalKeyUrl,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\/Document\/Answerkeyfinalresult\//i);
+  const paths=[draftRoot+entry.id+'.json',draftRoot+entry.year+'/'+entry.id+'.json'];
+  const located=paths.filter(p=>existsSync(new URL('../'+p,import.meta.url)));
+  const draftPath=scored.sourceDraftPath||located[0];
+  assert.ok(draftPath&&paths.includes(draftPath),entry.id+' source draft path');
+  const draft=json(draftPath);
+  assert.equal(draft.id,entry.id);
+  assert.equal(scored.sourcePdf,draft.sourcePdf);
+  assert.equal(scored.questions.length,entry.scorable);
+  assert.equal(draft.questionCandidates.length,entry.typed);
+  assert.equal(scored.excludedNumbers.length,entry.typed-entry.scorable);
+  const source=new Map(draft.questionCandidates.map(q=>[q.number,q]));
+  const all=[...scored.questions.map(q=>q.number),...scored.excludedNumbers];
+  assert.equal(new Set(all).size,entry.typed,entry.id+' complete disjoint scored/excluded positions');
+  assert.ok(all.every(n=>source.has(n)),entry.id+' all positions belong to the source');
+  for(const q of scored.questions){
+   const original=source.get(q.number);
+   assert.equal(q.text,original.text);
+   assert.match(q.answer,/^[A-E]$/);
+   assert.ok(q.options[q.answer],entry.id+' answer must correspond to a displayed option');
+  }
+  assert.equal(entry.ungradedLink,'pyq-bulk-reader.html?paper='+entry.id);
+  assert.ok(existsSync(new URL('../'+entry.link,import.meta.url)));
+  continue;
+ }
  if(entry.link==='pyq-bulk-reader.html?paper='+entry.id){
   const paths=['data/quizzes/pyq-reader-drafts/'+entry.id+'.json','data/quizzes/pyq-reader-drafts/'+entry.year+'/'+entry.id+'.json'];
   const located=paths.filter(p=>existsSync(new URL('../'+p,import.meta.url)));
