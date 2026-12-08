@@ -70,7 +70,7 @@ fetch('data/quizzes/pyq-scoring-review.json', {cache:'no-store'})
             p.sourceDisputes.some(r => !r || !Number.isSafeInteger(r.number) ||
               r.number < 1 || r.number > p.playable) ||
             p.additionalTextWarnings.some(r => !r || !Number.isSafeInteger(r.number) ||
-              r.number < 1 || r.number > p.playable) ||
+              r.number < 1 || r.number > p.notMappedToQuestionText) ||
             new Set(p.additionalTextWarnings.map(r => r.number)).size !== p.additionalTextWarnings.length) return true;
         const excluded = [...p.specialAllNumbers, ...p.sourceDisputes.map(r => r.number)];
         if (new Set(excluded).size !== excluded.length ||
