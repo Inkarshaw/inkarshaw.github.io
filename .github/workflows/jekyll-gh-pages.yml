@@ -54,6 +54,8 @@ jobs:
         run: node tests/test_pyq_review_priority.mjs
       - name: Verify G2E/15 source-reviewed questions and deterministic scoring
         run: node tests/tnpsc-group2-2015-ge-scoring.test.cjs
+      - name: Verify 2018 Group II English provisional scoring and exclusions
+        run: node tests/test_group2_2018_ge_partition.mjs
       - name: Verify reviewed 2024 Group II English scoring subset
         run: node tests/test_group2_2024_ge_scoring.mjs
       - name: Verify TNUSRB constable text PYQs and ungraded source controls
