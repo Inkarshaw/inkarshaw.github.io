@@ -78,9 +78,25 @@ for(const entry of newTyped){
   const all=[...scored.questions.map(q=>q.number),...scored.excludedNumbers];
   assert.equal(new Set(all).size,entry.typed,entry.id+' complete disjoint scored/excluded positions');
   assert.ok(all.every(n=>source.has(n)),entry.id+' all positions belong to the source');
+  const g2e2015 = scored.booklet === 'G2E/15';
+  const sourceReview = g2e2015 ? json('data/quizzes/tnpsc-group2-2015-ge-source-review-progress.json') : null;
+  const corrected = new Set(sourceReview?.previouslyReportedSourceTextCorrections || []);
+  if(g2e2015){
+   assert.equal(sourceReview.questionRecords,scored.questions.length);
+   assert.equal(sourceReview.remainingSourceTextReview.length,0);
+   assert.equal(corrected.size,scored.questions.length);
+   assert.ok(scored.questions.every(q=>corrected.has(q.number)),'Every scored G2E/15 item must have a recorded source review');
+  }
   for(const q of scored.questions){
    const original=source.get(q.number);
-   assert.equal(q.text,original.text);
+   if(!g2e2015 || !corrected.has(q.number)) assert.equal(q.text,original.text);
+   else {
+    // The older machine/secondary draft is superseded by original-booklet corrections.
+    // Keep the reviewed transcription nonempty; the dedicated G2E/15 test checks options and scoring.
+    assert.ok(typeof q.text==='string' && q.text.trim(),entry.id+' reviewed stem '+q.number);
+    assert.deepEqual(Object.keys(q.options).sort(),['A','B','C','D']);
+    assert.ok(Object.values(q.options).every(v=>typeof v==='string'&&v.trim()),entry.id+' reviewed options '+q.number);
+   }
    assert.match(q.answer,/^[A-E]$/);
    assert.ok(q.options[q.answer],entry.id+' answer must correspond to a displayed option');
   }
