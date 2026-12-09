@@ -24,3 +24,15 @@ The separate eight-paper `pyq-scoring-review.json` audit reports 1,420 playable,
 ## This checkpoint
 
 Newly typed: **0**. Newly original-source validated: **0**. Newly scorable: **0**. Newly live-verified published: **0**. No official answers were inferred or enabled. Live `https://clearexams.ink/pyq-scoring-review.html` was inaccessible through the verification service; a local repository clone also failed because DNS resolution of github.com was unavailable, so Node/browser tests could not be run here. Deployment remains unverified.
+
+## Deployment verification checkpoint — 2026-12-09 18:25 IST
+
+GitHub Actions was queried for default-branch commit `62196aa0d0b6866209377ab88712a436e75a4418` (the commit adding full PYQ scoring reconciliation to the Pages build). The push-triggered runs have completed successfully:
+
+- [GitHub Pages deployment workflow](https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48295273136): completed, success.
+- [ClearExams site health](https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48295273164): completed, success.
+- [Sitemap file existence check](https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48295273252): completed, success.
+
+The public `https://clearexams.ink/` endpoint could not be independently opened in this verification environment; successful GitHub Actions alone does not certify live question delivery or browser-level scoring. Do not set `liveDomainVerified` or increment live-verified publication counts based on CI success.
+
+**This checkpoint delta:** newly typed **0**, independently source-validated **0**, newly certified scorable **0**, independently live-verified published **0**. Catalog remains **11,800 typed / 2,767 provisionally scorable / 9,033 ungraded** (repository-reported, not independently certified). The eight-paper subset remains **1,156 provisionally scorable / 264 ungraded**. Next actionable work: select a source-accessible ungraded paper outside the blocked Group I 2026 and SI 2020 figure/series cases, compare its original question/option order to the matching final key, and add deterministic scoring tests before changing counts.
