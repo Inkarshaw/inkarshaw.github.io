@@ -27,3 +27,34 @@ for(const p of output.papers){
 }
 assert.equal(new Set(output.papers.map(p=>p.id)).size,output.papers.length);
 console.log('PYQ source-gap export verified:',output.papers.length,'papers,',totalPending,'ungraded positions; no automatic scoring');
+
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync,copyFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+// Exercise exporter failures using isolated fixture copies, never production data.
+const sandbox=mkdtempSync(join(tmpdir(),'pyq-source-gap-negative-'));
+try{
+  mkdirSync(join(sandbox,'scripts'));
+  mkdirSync(join(sandbox,'data','quizzes'),{recursive:true});
+  copyFileSync('scripts/export-pyq-source-gaps.mjs',join(sandbox,'scripts','export-pyq-source-gaps.mjs'));
+  writeFileSync(join(sandbox,'package.json'),JSON.stringify({type:'module'}));
+  const baseCatalog=[{id:'fixture',exam:'TNPSC',year:2024,typed:3,scorable:1}];
+  const baseReview=[{id:'fixture',playable:3,provisionallyScorable:1,notScored:2,notMappedToQuestionText:0,specialAllNumbers:[1],sourceDisputes:[{number:2}]}];
+  function runInvalid(catalogRows,reviewRows,expected){
+    writeFileSync(join(sandbox,'data/quizzes/typed-pyq-catalog.json'),JSON.stringify({entries:catalogRows}));
+    writeFileSync(join(sandbox,'data/quizzes/pyq-scoring-review.json'),JSON.stringify({papers:reviewRows}));
+    assert.throws(()=>execFileSync(process.execPath,[join(sandbox,'scripts/export-pyq-source-gaps.mjs'),'--json'],{encoding:'utf8',stdio:['ignore','pipe','pipe']}),error=>{
+      assert.match(String(error.stderr),expected);
+      return true;
+    });
+  }
+  runInvalid([...baseCatalog,...baseCatalog],baseReview,/Duplicate catalog paper ID/);
+  runInvalid(baseCatalog,[...baseReview,...baseReview],/Duplicate review paper ID/);
+  runInvalid(baseCatalog,[{...baseReview,specialAllNumbers:[2]}],/Duplicate gap number/);
+  runInvalid(baseCatalog,[{...baseReview,specialAllNumbers:[4]}],/Invalid or out-of-range gap question/);
+  runInvalid(baseCatalog,[{...baseReview,notMappedToQuestionText:-1}],/Review partition mismatch/);
+  runInvalid(baseCatalog,[{...baseReview,notScored:4}],/Catalog\/review scoring count mismatch/);
+  console.log('PYQ source-gap exporter negative fixtures verified: 6 malformed-source safeguards');
+}finally{
+  rmSync(sandbox,{recursive:true,force:true});
+}
