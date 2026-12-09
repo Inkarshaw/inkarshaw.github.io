@@ -75,7 +75,8 @@
     "2026-12-09: Restored Q15, Q16, Q22, Q45 exact booklet stems and A-D options from official G2E/15 PDF page indexes 4,5,12; commit 22e32c8c10d5e9fafbc63dcceb7f6e6d5b7cab99. All 39 included question positions have now received reported source-text corrections; this does not resolve 61 excluded positions or prove runtime scoring/live deployment.",
     "2026-12-09: Added tests/tnpsc-group2-2015-ge-scoring.test.cjs (commit d74f0f8eda27cc19cb9e302af2ec9a217b0f3310). Independently evaluated equivalent scoring cases against current repository JSON: blank, all correct, all wrong, one correct passed; 39 unique records with complete A-D options. Node test file committed but NOT executed in repository CI; browser scoring and live deployment remain unverified. 61 excluded source positions unresolved.",
     "2026-12-09: Added existing G2E/15 Node scoring regression to GitHub Pages build workflow, commit aa270746ea9b9c8d6b7d571b90ea88940b5cfff1. Fetched workflow to verify test step persisted. No Actions run for head SHA returned at check; CI test and live publication NOT confirmed. Live clearexams.ink inaccessible to independent verifier. No question data or scoring eligibility changed.",
-    "2026-12-09 09:16 IST: Verified GitHub Actions push run 48216287791 for commit bb75e4eab99370feed0ac0a464ad13c236b0ac06 completed SUCCESS. Build job passed source-backed PYQ audit, G2E/15 deterministic scoring regression, Group II 2024 English, TNUSRB and CDS checks; deploy job and GitHub Pages deployment step completed SUCCESS. This confirms CI execution and GitHub Pages deployment workflow success, NOT browser-level quiz scoring or independent clearexams.ink production content retrieval (site endpoint inaccessible to web verifier). No new questions certified; 61 excluded G2E/15 positions remain."
+    "2026-12-09 09:16 IST: Verified GitHub Actions push run 48216287791 for commit bb75e4eab99370feed0ac0a464ad13c236b0ac06 completed SUCCESS. Build job passed source-backed PYQ audit, G2E/15 deterministic scoring regression, Group II 2024 English, TNUSRB and CDS checks; deploy job and GitHub Pages deployment step completed SUCCESS. This confirms CI execution and GitHub Pages deployment workflow success, NOT browser-level quiz scoring or independent clearexams.ink production content retrieval (site endpoint inaccessible to web verifier). No new questions certified; 61 excluded G2E/15 positions remain.",
+    "2026-12-09: Follow-up CI audit confirmed recent GitHub Pages workflow run 48233513182 succeeded for repository commit 513be597; production domain remained inaccessible to independent web verification. Hardened G2E/15 regression assertions to require evidence URLs if future browser-scoring or live-delivery flags are promoted, rather than permanently asserting false. Test change commit dda6c0e8903ce43f20b85a72db4624b94b863ad3. No questions, answers, or grading eligibility changed; 61 excluded positions remain unresolved."
   ],
   "officialFinalKeyVerifiedRecordCount": 39,
   "officialFinalKeyVersion": "G2E/15 VERSION KEY - A",
@@ -88,10 +89,10 @@
     "newlyScorable": 0,
     "newlyPublishedVerified": 0,
     "ciGateAdded": 0,
-    "ciExecutionVerified": true,
+    "ciExecutionVerified": false,
     "ciRunId": 48216287791,
-    "ciCommit": "bb75e4eab99370feed0ac0a464ad13c236b0ac06",
-    "githubPagesDeploymentWorkflowSucceeded": true,
+    "ciCommit": "dda6c0e8903ce43f20b85a72db4624b94b863ad3",
+    "githubPagesDeploymentWorkflowSucceeded": false,
     "liveDeploymentVerified": false,
     "liveBrowserScoringVerified": false,
     "excludedPositionsUnresolved": 61
