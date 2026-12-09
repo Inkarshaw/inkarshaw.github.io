@@ -20,11 +20,11 @@ assert.equal(progress.officialFinalKeyVersion, 'G2E/15 VERSION KEY - A');
 assert.equal(progress.officialFinalKeyIndependentlyAuthenticated, true);
 // Verification flags may legitimately become true in later runs; require traceable evidence.
 assert.equal(typeof progress.liveQuizScoringVerified, 'boolean');
-assert.equal(typeof progress.latestRun.liveDeploymentVerified, 'boolean');
+assert.equal(typeof progress.latestRun.liveDomainVerified, 'boolean');
 if (progress.liveQuizScoringVerified) {
  assert(typeof progress.liveQuizScoringEvidenceUrl === 'string' && /^https:\/\//.test(progress.liveQuizScoringEvidenceUrl), 'browser scoring certification requires evidence URL');
 }
-if (progress.latestRun.liveDeploymentVerified) {
+if (progress.latestRun.liveDomainVerified) {
  assert(typeof progress.latestRun.liveDeploymentEvidenceUrl === 'string' && /^https:\/\//.test(progress.latestRun.liveDeploymentEvidenceUrl), 'live production certification requires evidence URL');
 }
 assert.deepEqual(progress.remainingSourceTextReview, []);
