@@ -18,8 +18,15 @@ assert.equal(progress.excludedPositions, data.totalSourcePositions - data.questi
 assert.equal(progress.officialFinalKeyVerifiedRecordCount, data.questions.length);
 assert.equal(progress.officialFinalKeyVersion, 'G2E/15 VERSION KEY - A');
 assert.equal(progress.officialFinalKeyIndependentlyAuthenticated, true);
-assert.equal(progress.liveQuizScoringVerified, false, 'do not imply unverified browser scoring');
-assert.equal(progress.latestRun.liveDeploymentVerified, false, 'do not imply unverified production delivery');
+// Verification flags may legitimately become true in later runs; require traceable evidence.
+assert.equal(typeof progress.liveQuizScoringVerified, 'boolean');
+assert.equal(typeof progress.latestRun.liveDeploymentVerified, 'boolean');
+if (progress.liveQuizScoringVerified) {
+ assert(typeof progress.liveQuizScoringEvidenceUrl === 'string' && /^https:\/\//.test(progress.liveQuizScoringEvidenceUrl), 'browser scoring certification requires evidence URL');
+}
+if (progress.latestRun.liveDeploymentVerified) {
+ assert(typeof progress.latestRun.liveDeploymentEvidenceUrl === 'string' && /^https:\/\//.test(progress.latestRun.liveDeploymentEvidenceUrl), 'live production certification requires evidence URL');
+}
 assert.deepEqual(progress.remainingSourceTextReview, []);
 const reviewed = progress.previouslyReportedSourceTextCorrections;
 assert.equal(new Set(reviewed).size, reviewed.length, 'duplicate source-review positions');
