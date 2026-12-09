@@ -32,6 +32,41 @@ for(const paper of entries){
   group.papers++;group.typed+=paper.typed;group.scorable+=paper.scorable;group.pending+=paper.typed-paper.scorable;
   groups.set(status,group);
 }
+
+// Reconcile the eight-paper scoring review with the full typed catalog.
+// This guards against a paper being silently promoted in one UI but not the other.
+const review=read('data/quizzes/pyq-scoring-review.json');
+if(!Array.isArray(review.papers))throw Error('Scoring review papers must be an array');
+const reviewIds=new Set();
+let reviewedPlayable=0,reviewedScorable=0,reviewedPending=0,reviewedUnmapped=0,reviewedAll=0,reviewedDisputes=0;
+for(const p of review.papers){
+  if(reviewIds.has(p.id))throw Error('Duplicate scoring-review paper: '+p.id);
+  reviewIds.add(p.id);
+  const catalog=entries.find(e=>e.id===p.id);
+  if(!catalog)throw Error('Scoring-review paper absent from catalog: '+p.id);
+  if(p.playable!==catalog.typed||p.provisionallyScorable!==catalog.scorable)
+    throw Error('Scoring-review/catalog count mismatch: '+p.id);
+  if(!Number.isInteger(p.notScored)||p.notScored!==p.playable-p.provisionallyScorable)
+    throw Error('Invalid review pending count: '+p.id);
+  const all=p.specialAllNumbers||[],disputes=p.sourceDisputes||[];
+  const numbers=[...all,...disputes.map(d=>typeof d==='number'?d:d.number)];
+  if(numbers.some(n=>!Number.isInteger(n)||n<1||n>p.playable)||new Set(numbers).size!==numbers.length)
+    throw Error('Duplicate/out-of-range ALL or disputed question: '+p.id);
+  if(!Number.isInteger(p.notMappedToQuestionText)||p.notMappedToQuestionText<0)
+    throw Error('Invalid unmapped count: '+p.id);
+  if(p.notScored!==p.notMappedToQuestionText+numbers.length)
+    throw Error('Ungraded position breakdown mismatch: '+p.id);
+  reviewedPlayable+=p.playable;reviewedScorable+=p.provisionallyScorable;
+  reviewedPending+=p.notScored;reviewedUnmapped+=p.notMappedToQuestionText;
+  reviewedAll+=all.length;reviewedDisputes+=disputes.length;
+}
+const rt=review.totals||{};
+for(const [key,value] of Object.entries({papers:reviewIds.size,playable:reviewedPlayable,
+  provisionallyScorable:reviewedScorable,notScored:reviewedPending,
+  notMappedToQuestionText:reviewedUnmapped,specialAllExcluded:reviewedAll,
+  sourceDisputes:reviewedDisputes}))
+  if(rt[key]!==value)throw Error('Scoring-review aggregate mismatch: '+key);
+
 const queue=entries.filter(p=>p.scorable<p.typed).map(p=>({
   id:p.id,exam:p.exam,year:p.year,typed:p.typed,scorable:p.scorable,
   pending:p.typed-p.scorable,keyStatus:p.keyStatus||'unspecified',link:p.link,
