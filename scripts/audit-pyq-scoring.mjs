@@ -72,12 +72,22 @@ const queue=entries.filter(p=>p.scorable<p.typed).map(p=>({
   pending:p.typed-p.scorable,keyStatus:p.keyStatus||'unspecified',link:p.link,
   sourceStatus:p.sourceStatus
 })).sort((a,b)=>b.pending-a.pending||a.exam.localeCompare(b.exam)||b.year-a.year);
+// Keep the raw backlog for accounting, but surface an actionable review order.
+// A tentative-only/not-graded key cannot be promoted by automated scoring.
+// Source gaps still remain in the backlog and are never counted as completed.
+const blockedKeyStatuses=new Set(['tentative-only','not-graded']);
+const reviewPriority=queue.map(p=>({...p,
+  reviewLane:blockedKeyStatuses.has(p.keyStatus)?'source-or-final-key-required':'key-and-source-reconciliation',
+  scoringPromotionAllowed:false
+})).sort((a,b)=>Number(blockedKeyStatuses.has(a.keyStatus))-Number(blockedKeyStatuses.has(b.keyStatus))||b.pending-a.pending||a.id.localeCompare(b.id));
 const summary={typed:total,scorable,pending:total-scorable,percentage:Number((100*scorable/total).toFixed(2)),
-  byFamily:Object.fromEntries(families),byKeyStatus:Object.fromEntries(groups),queue};
+  byFamily:Object.fromEntries(families),byKeyStatus:Object.fromEntries(groups),queue,reviewPriority};
 if(process.argv.includes('--json'))console.log(JSON.stringify(summary,null,2));
 else{
   console.log(`${scorable} / ${total} provisionally scorable (${summary.percentage}%); ${summary.pending} pending across ${queue.length} papers.`);
   for(const [family,g] of families)console.log(`${family}: ${g.scorable}/${g.typed} listed scorable; ${g.pending} pending in ${g.entries} entries`);
   for(const [status,g] of groups)console.log(`${status}: ${g.pending} pending in ${g.papers} papers`);
-  console.log('Use --json for the paper-by-paper review queue. Do not enable scoring based on tentative keys.');
+  console.log('Next source/key reconciliation candidates (not automatically scorable):');
+  for(const p of reviewPriority.slice(0,8))console.log(`  ${p.id}: ${p.pending} pending; ${p.reviewLane}`);
+  console.log('Use --json for the full raw backlog and reviewPriority. Do not enable scoring based on tentative keys.');
 }
