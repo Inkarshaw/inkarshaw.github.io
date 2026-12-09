@@ -39,7 +39,7 @@ try{
   copyFileSync('scripts/export-pyq-source-gaps.mjs',join(sandbox,'scripts','export-pyq-source-gaps.mjs'));
   writeFileSync(join(sandbox,'package.json'),JSON.stringify({type:'module'}));
   const baseCatalog=[{id:'fixture',exam:'TNPSC',year:2024,typed:3,scorable:1}];
-  const baseReview=[{id:'fixture',playable:3,provisionallyScorable:1,notScored:2,notMappedToQuestionText:0,specialAllNumbers:[1],sourceDisputes:[{number:2}]}];
+  const baseReview={id:'fixture',playable:3,provisionallyScorable:1,notScored:2,notMappedToQuestionText:0,specialAllNumbers:[1],sourceDisputes:[{number:2}]};
   function runInvalid(catalogRows,reviewRows,expected){
     writeFileSync(join(sandbox,'data/quizzes/typed-pyq-catalog.json'),JSON.stringify({entries:catalogRows}));
     writeFileSync(join(sandbox,'data/quizzes/pyq-scoring-review.json'),JSON.stringify({papers:reviewRows}));
@@ -48,8 +48,8 @@ try{
       return true;
     });
   }
-  runInvalid([...baseCatalog,...baseCatalog],baseReview,/Duplicate catalog paper ID/);
-  runInvalid(baseCatalog,[...baseReview,...baseReview],/Duplicate review paper ID/);
+  runInvalid([...baseCatalog,...baseCatalog],[baseReview],/Duplicate catalog paper ID/);
+  runInvalid(baseCatalog,[baseReview,baseReview],/Duplicate review paper ID/);
   runInvalid(baseCatalog,[{...baseReview,specialAllNumbers:[2]}],/Duplicate gap number/);
   runInvalid(baseCatalog,[{...baseReview,specialAllNumbers:[4]}],/Invalid or out-of-range gap question/);
   runInvalid(baseCatalog,[{...baseReview,notMappedToQuestionText:-1}],/Review partition mismatch/);
