@@ -48,6 +48,8 @@ jobs:
         run: node tests/test_pyq_draft_safety.mjs
       - name: Verify source-backed PYQ scoring audit and 264 excluded positions
         run: node tests/test_pyq_scoring_review.mjs
+      - name: Reconcile all catalog scoring counts and exception queue
+        run: node scripts/audit-pyq-scoring.mjs
       - name: Verify G2E/15 source-reviewed questions and deterministic scoring
         run: node tests/tnpsc-group2-2015-ge-scoring.test.cjs
       - name: Verify reviewed 2024 Group II English scoring subset
