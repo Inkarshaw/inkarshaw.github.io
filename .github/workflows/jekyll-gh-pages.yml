@@ -50,6 +50,8 @@ jobs:
         run: node tests/test_pyq_scoring_review.mjs
       - name: Reconcile all catalog scoring counts and exception queue
         run: node scripts/audit-pyq-scoring.mjs
+      - name: Audit all TNPSC TNUSRB UPSC CDS catalog coverage without auto-scoring
+        run: node scripts/audit-pyq-full-catalog-coverage.mjs --json > /tmp/pyq-full-catalog-audit.json && node -e "const a=require('/tmp/pyq-full-catalog-audit.json'); if(a.totals.papers!==a.papers.length || a.totals.typed!==a.totals.provisionallyScorable+a.totals.ungraded || a.papers.some(p=>p.autoScore!==false)) process.exit(1); console.log(JSON.stringify(a.totals))"
       - name: Verify PYQ priority queue retains blocked papers without enabling scoring
         run: node tests/test_pyq_review_priority.mjs
       - name: Verify source-gap export partitions and no automatic scoring
