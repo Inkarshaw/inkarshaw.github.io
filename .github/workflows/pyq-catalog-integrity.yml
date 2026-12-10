@@ -2,15 +2,13 @@ name: PYQ catalog integrity
 on:
   push:
     paths:
-      - 'data/quizzes/typed-pyq-catalog.json'
-      - 'data/quizzes/pyq-scoring-review.json'
+      - 'data/quizzes/**'
       - 'scripts/audit-pyq-scoring.mjs'
       - 'scripts/audit-pyq-catalog-integrity.cjs'
       - '.github/workflows/pyq-catalog-integrity.yml'
   pull_request:
     paths:
-      - 'data/quizzes/typed-pyq-catalog.json'
-      - 'data/quizzes/pyq-scoring-review.json'
+      - 'data/quizzes/**'
       - 'scripts/audit-pyq-scoring.mjs'
       - 'scripts/audit-pyq-catalog-integrity.cjs'
       - '.github/workflows/pyq-catalog-integrity.yml'
