@@ -5,17 +5,44 @@
     "githubPages": "success",
     "siteHealth": "success",
     "sitemap": "success",
-    "liveDomain": "not independently accessible on 2026-12-10",
-    "workflowRun": "https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48443793868",
-    "verifiedCommit": "bbf82439e44db52bc0d1f8c2f401aeee66273d39",
-    "siteHealthRun": "https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48443793903",
-    "sitemapRun": "https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48443793874"
+    "liveDomain": "independent fetch failed on 2026-12-10",
+    "verifiedCommit": "46df2c4c8ddd4967d3dca2182afcf55b9276d76f",
+    "workflowRun": "https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48482756265",
+    "siteHealthRun": "https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48482754245",
+    "sitemapRun": "https://github.com/Inkarshaw/inkarshaw.github.io/actions/runs/48482754270"
   },
   "catalogLastReported": {
     "typed": 11800,
     "provisionallyScorable": 2767,
     "ungraded": 9033,
-    "source": "prior CI audit; not recomputed in this checkpoint"
+    "papers": 97,
+    "byFamily": {
+      "TNPSC": {
+        "papers": 50,
+        "typed": 6700,
+        "provisionallyScorable": 2387,
+        "ungraded": 4313
+      },
+      "TNUSRB": {
+        "papers": 5,
+        "typed": 700,
+        "provisionallyScorable": 380,
+        "ungraded": 320
+      },
+      "UPSC": {
+        "papers": 11,
+        "typed": 1080,
+        "provisionallyScorable": 0,
+        "ungraded": 1080
+      },
+      "CDS": {
+        "papers": 31,
+        "typed": 3320,
+        "provisionallyScorable": 0,
+        "ungraded": 3320
+      }
+    },
+    "source": "previous run full-catalog recalculation; this run independently verified CI success but did not rerun local catalog script"
   },
   "runDelta": {
     "newlyTyped": 0,
@@ -30,9 +57,9 @@
     "Full-catalog audit now gates the successful Pages workflow, but does not authenticate original questions or answer keys"
   ],
   "nextWork": [
-    "Use full-catalog audit output to select a source-accessible unreviewed paper; authenticate existing typed positions before new transcription",
-    "Reconcile official final key and booklet series with source wording, options, language and figures",
-    "Do not treat CI deployment success as independent clearexams.ink verification"
+    "Prefer source-accessible 2017–2020 UPSC Civil Services papers already transcribed with original page references; obtain corresponding official final key before scoring",
+    "Verify exact booklet series, answer order and figures per question; leave uncertain positions ungraded",
+    "Do not treat GitHub Pages success as independent live-domain verification"
   ],
   "completionVerified": false
 }
