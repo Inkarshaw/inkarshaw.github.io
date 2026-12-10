@@ -1,0 +1,25 @@
+name: PYQ catalog integrity
+on:
+  push:
+    paths:
+      - 'data/quizzes/typed-pyq-catalog.json'
+      - 'scripts/audit-pyq-catalog-integrity.cjs'
+      - '.github/workflows/pyq-catalog-integrity.yml'
+  pull_request:
+    paths:
+      - 'data/quizzes/typed-pyq-catalog.json'
+      - 'scripts/audit-pyq-catalog-integrity.cjs'
+      - '.github/workflows/pyq-catalog-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify typed PYQ catalog arithmetic and scope
+        run: node scripts/audit-pyq-catalog-integrity.cjs
