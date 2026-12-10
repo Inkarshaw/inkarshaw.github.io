@@ -27,7 +27,8 @@ class CommercialLaunchFoundationsTests(unittest.TestCase):
     def test_public_pages_show_accurate_free_beta_scope(self):
         homepage = read("index.html")
         terms = read("terms.html")
-        self.assertIn("Free during beta", homepage)
+        # The simplified homepage links to Terms rather than repeating pricing copy.
+        self.assertIn('href="terms.html"', homepage)
         self.assertIn("currently available free during beta", terms)
         self.assertIn("not presently offer a paid subscription", terms)
         for route in ("privacy.html", "terms.html", "support.html"):
