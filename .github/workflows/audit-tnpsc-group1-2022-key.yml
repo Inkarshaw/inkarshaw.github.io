@@ -1,0 +1,28 @@
+name: TNPSC Group I 2022 official-key safety audit
+
+on:
+  push:
+    paths:
+      - 'data/quizzes/tnpsc-group1-2022-final-key-source.json'
+      - 'scripts/audit-tnpsc-group1-2022-key-source.cjs'
+      - '.github/workflows/audit-tnpsc-group1-2022-key.yml'
+  pull_request:
+    paths:
+      - 'data/quizzes/tnpsc-group1-2022-final-key-source.json'
+      - 'scripts/audit-tnpsc-group1-2022-key-source.cjs'
+      - '.github/workflows/audit-tnpsc-group1-2022-key.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify key cells and fail-closed series mapping
+        run: node scripts/audit-tnpsc-group1-2022-key-source.cjs
