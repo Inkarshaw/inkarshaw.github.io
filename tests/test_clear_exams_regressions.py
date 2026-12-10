@@ -51,9 +51,13 @@ class ClearExamsRegressionTests(unittest.TestCase):
         self.assertNotIn("'/current-affairs/pdfs.json'", script)
 
     def test_home_and_site_search_use_text_index(self):
-        for path in ("index.html", "search.html"):
-            html = source(path)
-            self.assertIn("current-affairs/text/editions.json", html)
+        # The simplified homepage links to the text archive; only the search
+        # page loads the editions JSON directly.
+        home = source("index.html")
+        search = source("search.html")
+        self.assertIn('href="current-affairs/text/"', home)
+        self.assertIn("current-affairs/text/editions.json", search)
+        for html in (home, search):
             self.assertNotIn("fetch('current-affairs/pdfs.json'", html)
 
     def test_october_fifteenth_text_edition_indexed(self):
