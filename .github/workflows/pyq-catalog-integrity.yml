@@ -3,11 +3,15 @@ on:
   push:
     paths:
       - 'data/quizzes/typed-pyq-catalog.json'
+      - 'data/quizzes/pyq-scoring-review.json'
+      - 'scripts/audit-pyq-scoring.mjs'
       - 'scripts/audit-pyq-catalog-integrity.cjs'
       - '.github/workflows/pyq-catalog-integrity.yml'
   pull_request:
     paths:
       - 'data/quizzes/typed-pyq-catalog.json'
+      - 'data/quizzes/pyq-scoring-review.json'
+      - 'scripts/audit-pyq-scoring.mjs'
       - 'scripts/audit-pyq-catalog-integrity.cjs'
       - '.github/workflows/pyq-catalog-integrity.yml'
   workflow_dispatch:
@@ -23,3 +27,5 @@ jobs:
           node-version: '22'
       - name: Verify typed PYQ catalog arithmetic and scope
         run: node scripts/audit-pyq-catalog-integrity.cjs
+      - name: Reconcile scoring queue and eight-paper review against catalog
+        run: node scripts/audit-pyq-scoring.mjs
