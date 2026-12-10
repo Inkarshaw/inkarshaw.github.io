@@ -8,6 +8,7 @@ const load=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
 const entries=load('data/quizzes/typed-pyq-catalog.json').entries;
 const reviewed=load('data/quizzes/pyq-scoring-review.json').papers;
 const reviewIds=new Set(reviewed.map(p=>p.id));
+const reviewById=new Map(reviewed.map(p=>[p.id,p]));
 if(reviewIds.size!==reviewed.length)throw Error('Duplicate review IDs');
 const ids=new Set(), totals={papers:0,typed:0,provisionallyScorable:0,ungraded:0,reviewedPapers:0,unreviewedPapers:0};
 const rows=[];
@@ -18,6 +19,12 @@ for(const p of entries){
  if(![p.total,p.typed,p.scorable].every(n=>Number.isInteger(n)&&n>=0)||p.typed>p.total||p.scorable>p.typed)
    throw Error('Invalid count '+p.id);
  const ungraded=p.typed-p.scorable, reviewed=reviewIds.has(p.id);
+ if(reviewed){
+   const r=reviewById.get(p.id);
+   if(![r.playable,r.provisionallyScorable,r.notScored].every(n=>Number.isInteger(n)&&n>=0)||
+      r.playable!==p.typed||r.provisionallyScorable!==p.scorable||r.notScored!==ungraded)
+     throw Error('Catalog/review scoring mismatch '+p.id);
+ }
  totals.papers++;totals.typed+=p.typed;totals.provisionallyScorable+=p.scorable;totals.ungraded+=ungraded;
  totals[reviewed?'reviewedPapers':'unreviewedPapers']++;
  rows.push({id:p.id,exam:p.exam,year:p.year,typed:p.typed,provisionallyScorable:p.scorable,ungraded,reviewed,keyStatus:p.keyStatus||'unspecified',sourceStatus:p.sourceStatus||null,autoScore:false});
