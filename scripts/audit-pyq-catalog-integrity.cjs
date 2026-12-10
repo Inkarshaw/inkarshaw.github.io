@@ -6,11 +6,20 @@ const path = require('node:path');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/quizzes/typed-pyq-catalog.json'), 'utf8'));
 const fail = msg => { throw new Error('PYQ catalog integrity: ' + msg); };
 if (!Array.isArray(catalog.entries)) fail('missing entries');
+// Explicit statuses prevent an unreviewed key label from silently bypassing the scoring gate.
+// These are legacy provisional categories, NOT proof of authenticated final answers.
+const knownKeyStatuses = new Set([
+  'tentative-only', 'not-graded', 'official-key-mapped-provisional',
+  'official-key-mapped-indicative', 'series-c-final-mirror-review',
+  'provisional-secondary', 'provisional-mirrored',
+  'official-key-mapped-provisional-partial'
+]);
 const ids = new Set();
 const totals = { entries: 0, typed: 0, scorable: 0, ungraded: 0 };
 for (const entry of catalog.entries) {
   if (typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id)) fail('missing/duplicate id: ' + entry.id);
   ids.add(entry.id);
+  if (!knownKeyStatuses.has(entry.keyStatus)) fail('unknown or missing key status: ' + entry.id);
   if (!['TNPSC', 'TNUSRB', 'UPSC', 'CDS'].includes(entry.exam)) fail('out-of-scope exam: ' + entry.id);
   for (const field of ['total', 'typed', 'scorable']) {
     if (!Number.isSafeInteger(entry[field]) || entry[field] < 0) fail('invalid ' + field + ': ' + entry.id);
