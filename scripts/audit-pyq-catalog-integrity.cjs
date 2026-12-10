@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// Catalog arithmetic only: this does NOT certify original text, official keys, or live scoring.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/quizzes/typed-pyq-catalog.json'), 'utf8'));
+const fail = msg => { throw new Error('PYQ catalog integrity: ' + msg); };
+if (!Array.isArray(catalog.entries)) fail('missing entries');
+const ids = new Set();
+const totals = { entries: 0, typed: 0, scorable: 0, ungraded: 0 };
+for (const entry of catalog.entries) {
+  if (typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id)) fail('missing/duplicate id: ' + entry.id);
+  ids.add(entry.id);
+  if (!['TNPSC', 'TNUSRB', 'UPSC', 'CDS'].includes(entry.exam)) fail('out-of-scope exam: ' + entry.id);
+  for (const field of ['total', 'typed', 'scorable']) {
+    if (!Number.isSafeInteger(entry[field]) || entry[field] < 0) fail('invalid ' + field + ': ' + entry.id);
+  }
+  if (entry.typed > entry.total || entry.scorable > entry.typed) fail('count bounds: ' + entry.id);
+  totals.entries++;
+  totals.typed += entry.typed;
+  totals.scorable += entry.scorable;
+  totals.ungraded += entry.typed - entry.scorable;
+}
+console.log(JSON.stringify({ status: 'catalog-arithmetic-only', ...totals }, null, 2));
