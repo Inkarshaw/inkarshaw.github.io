@@ -16,6 +16,15 @@ for (const entry of catalog.entries) {
     if (!Number.isSafeInteger(entry[field]) || entry[field] < 0) fail('invalid ' + field + ': ' + entry.id);
   }
   if (entry.typed > entry.total || entry.scorable > entry.typed) fail('count bounds: ' + entry.id);
+  if (!Number.isSafeInteger(entry.year) || entry.year < 1900 || entry.year > 2100) fail('invalid exam year: ' + entry.id);
+  if (entry.keyStatus === 'not-graded' || entry.keyStatus === 'tentative-only') {
+    if (entry.scorable !== 0) fail('unverified answer key cannot score: ' + entry.id);
+  }
+  const expectedExam = entry.id.startsWith('upsc-combined-defence') ? 'CDS'
+    : entry.id.startsWith('upsc') ? 'UPSC'
+    : entry.id.startsWith('tnusrb') ? 'TNUSRB'
+    : entry.id.startsWith('tnpsc') ? 'TNPSC' : null;
+  if (expectedExam !== entry.exam) fail('paper ID/exam family mismatch: ' + entry.id);
   totals.entries++;
   totals.typed += entry.typed;
   totals.scorable += entry.scorable;
