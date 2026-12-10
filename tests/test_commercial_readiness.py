@@ -39,9 +39,12 @@ class CommercialReadinessTests(unittest.TestCase):
 
     def test_home_navigation_is_accessible_and_dismissible(self):
         page = content("index.html")
-        self.assertIn('aria-controls="mobileMenu" aria-expanded="false"', page)
-        self.assertIn("btn.setAttribute('aria-expanded',String(open))", page)
-        self.assertIn("if(event.key==='Escape')setMobileMenu(false)", page)
+        self.assertIn('class="home-menu"', page)
+        self.assertIn('aria-label="Study sections"', page)
+        self.assertIn('class="skip-link" href="#mainContent"', page)
+        self.assertIn('a:focus-visible,button:focus-visible', page)
+        self.assertNotIn('aria-controls="mobileMenu"', page)
+
 
     def test_mobile_browser_smoke_is_configured(self):
         workflow = content(".github/workflows/mobile-browser-smoke.yml")
@@ -62,9 +65,10 @@ class CommercialReadinessTests(unittest.TestCase):
         self.assertIn('updateEditionFreshness(latest.date)', page)
         self.assertIn("updateEditionFreshness(holder.querySelector(", page)
         home = content("index.html")
-        self.assertIn("Latest available edition; newer updates pending", home)
+        self.assertIn('href="current-affairs/text/"', home)
         editions = json.loads(content("current-affairs/text/editions.json"))
         self.assertTrue(editions)
+
 
     def test_notifications_do_not_falsely_share_one_review_date(self):
         script = content("assets/js/exam-notifications.js")
@@ -82,13 +86,13 @@ class CommercialReadinessTests(unittest.TestCase):
     def test_home_is_accessible_and_follows_text_only_current_affairs_policy(self):
         home = content("index.html")
         self.assertIn('class="skip-link" href="#mainContent"', home)
-        self.assertIn('<main id="mainContent" tabindex="-1">', home)
-        self.assertIn('a:focus-visible,button:focus-visible,select:focus-visible', home)
+        self.assertIn('id="mainContent"', home)
+        self.assertIn('a:focus-visible,button:focus-visible', home)
         self.assertIn('@media(prefers-reduced-motion:reduce)', home)
-        self.assertIn('Latest Available Current Affairs', home)
-        self.assertIn('href="current-affairs/text/"><strong>Current Affairs</strong>', home)
-        self.assertNotIn('Current-affairs compilations and weak areas.', home)
-        self.assertNotIn('href="current-affairs/compilations.html">Revise →</a>', home)
+        self.assertIn('href="current-affairs/text/"', home)
+        self.assertIn('class="home-label">Current Affairs</span>', home)
+        self.assertNotIn('href="current-affairs/compilations.html"', home)
+
 
     def test_old_pdf_daily_page_is_clearly_historical(self):
         page = content("current-affairs/daily.html")
@@ -105,23 +109,18 @@ class CommercialReadinessTests(unittest.TestCase):
         self.assertNotIn("rebuilt automatically as new daily Current Affairs PDFs are published", page)
 
     def test_home_resource_directory_matches_current_quiz_banks(self):
-        """The compact homepage must link to real banks without inventing counts."""
-        firsts = json.loads(content("data/special-quizzes/firsts.json"))
-        fathers = json.loads(content("data/special-quizzes/fathers.json"))
+        """The simplified homepage links to sections; detailed banks live inside them."""
         home = content("index.html")
-        count = len(firsts["questions"]) + len(fathers["questions"])
-        self.assertIn(f'{count} curated Firsts &amp; Fathers MCQs', home)
         for href in (
-            "textbook-quiz.html", "ncert-school-book-quiz.html",
             "pyq-hub.html", "daily-quiz.html", "current-affairs/text/",
-            "syllabus.html", "textbook-firsts.html", "textbook-fathers.html",
-            "exam-posts.html",
+            "syllabus.html", "practice.html", "study-materials.html",
         ):
             with self.subTest(href=href):
                 self.assertIn(f'href="{href}"', home)
-        self.assertEqual(home.count('class="quickgrid"'), 1)
-        self.assertNotIn('id="firstsHeading"', home)
-        self.assertNotIn('id="journeyQuizLink"', home)
+        self.assertEqual(home.count('class="home-menu"'), 1)
+        self.assertNotIn('class="quickgrid"', home)
+        self.assertNotIn('curated Firsts &amp; Fathers MCQs', home)
+
 
     def test_daily_quiz_mobile_accessibility_labels_and_contrast(self):
         page = content("daily-quiz.html")
@@ -140,7 +139,7 @@ class CommercialReadinessTests(unittest.TestCase):
         self.assertIn("window.setTimeout(()=>{", home)
         self.assertIn("},4500);", home)
         self.assertIn("script.dataset.ceAnalytics='true'", home)
-        self.assertIn('Start preparation</a>', home)
+        self.assertIn('class="home-menu"', home)
         self.assertNotIn('href="start.html">Start</a>', home)
 
 
