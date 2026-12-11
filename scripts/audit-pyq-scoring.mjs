@@ -24,7 +24,7 @@ for(const paper of entries){
   if(familyFor(paper.id)==='OTHER')throw Error('Unrecognized PYQ exam family: '+paper.id);
   // The displayed exam must agree with the identifier; otherwise family totals and
   // key-reconciliation queues can silently attribute a paper to the wrong board.
-  const declaredFamily=paper.exam==='CDS'?'CDS':paper.exam;
+  const declaredFamily=paper.exam==='UPSC'&&familyFor(paper.id)==='CDS'?'CDS':paper.exam;
   if(!['TNPSC','TNUSRB','UPSC','CDS'].includes(declaredFamily)||familyFor(paper.id)!==declaredFamily)
     throw Error('Catalog exam/ID family mismatch: '+paper.id);
   if(!Number.isInteger(paper.typed)||paper.typed<0||!Number.isInteger(paper.scorable)||paper.scorable<0||paper.scorable>paper.typed)throw Error('Invalid catalog count: '+paper.id);
