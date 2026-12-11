@@ -5,6 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/quizzes/typed-pyq-catalog.json'), 'utf8'));
 const fail = msg => { throw new Error('PYQ catalog integrity: ' + msg); };
+if (catalog.schemaVersion !== 1) fail('unsupported or missing catalog schema version');
+if (typeof catalog.updatedOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(catalog.updatedOn) ||
+    Number.isNaN(Date.parse(catalog.updatedOn + 'T00:00:00Z')) ||
+    new Date(catalog.updatedOn + 'T00:00:00Z').toISOString().slice(0, 10) !== catalog.updatedOn)
+  fail('invalid catalog updatedOn date');
 if (!Array.isArray(catalog.entries)) fail('missing entries');
 // Explicit statuses prevent an unreviewed key label from silently bypassing the scoring gate.
 // These are legacy provisional categories, NOT proof of authenticated final answers.
