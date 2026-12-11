@@ -44,6 +44,13 @@ for(const p of review.papers){
   reviewIds.add(p.id);
   const catalog=entries.find(e=>e.id===p.id);
   if(!catalog)throw Error('Scoring-review paper absent from catalog: '+p.id);
+  // Prevent review metadata drifting away from the actual linked quiz.
+  if(p.quizUrl!==catalog.link)throw Error('Scoring-review quiz link mismatch: '+p.id);
+  if(p.year!==catalog.year)throw Error('Scoring-review exam year mismatch: '+p.id);
+  if(!Array.isArray(p.additionalTextWarnings))throw Error('Missing text-warning list: '+p.id);
+  const warningNumbers=p.additionalTextWarnings.map(w=>w.number);
+  if(warningNumbers.some(n=>!Number.isInteger(n)||n<1||n>p.playable)||new Set(warningNumbers).size!==warningNumbers.length)
+    throw Error('Duplicate/out-of-range text warning: '+p.id);
   if(p.playable!==catalog.typed||p.provisionallyScorable!==catalog.scorable)
     throw Error('Scoring-review/catalog count mismatch: '+p.id);
   if(!Number.isInteger(p.notScored)||p.notScored!==p.playable-p.provisionallyScorable)
