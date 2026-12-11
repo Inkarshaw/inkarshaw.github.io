@@ -120,7 +120,8 @@ for(const name of ['tnpsc.html','upsc.html']){
  assert.match(read(name),/id="study-guide"/);
 }
 assert.match(read('index.html'),/editorial-policy\.html/);
-assert.match(read('index.html'),/href="daily-quiz\.html"/);\nassert.match(read('daily-quiz.html'),/href="practice-demo\.html"/);
+assert.match(read('index.html'),/href="daily-quiz\.html"/);
+assert.match(read('daily-quiz.html'),/href="practice-demo\.html"/);
 assert.match(read('sitemap.xml'),/practice-demo\.html/);
 assert.match(read('sitemap.xml'),/editorial-policy\.html/);
 const noticeData=JSON.parse(read('data/exams/exam-notifications.json'));
