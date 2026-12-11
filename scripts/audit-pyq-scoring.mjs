@@ -18,6 +18,10 @@ const groups=new Map();
 for(const paper of entries){
   if(typeof paper.id!=='string'||!paper.id.trim()||ids.has(paper.id))throw Error('Missing/duplicate catalog ID: '+paper.id);
   ids.add(paper.id);
+  // Departmental recruitment papers are outside the public-exam PYQ scope.
+  if(/departmental|in[-_ ]service|serving[-_ ]personnel/i.test([paper.id,paper.paper,paper.exam].join(' ')))
+    throw Error('Out-of-scope departmental paper in PYQ catalog: '+paper.id);
+  if(familyFor(paper.id)==='OTHER')throw Error('Unrecognized PYQ exam family: '+paper.id);
   if(!Number.isInteger(paper.typed)||paper.typed<0||!Number.isInteger(paper.scorable)||paper.scorable<0||paper.scorable>paper.typed)throw Error('Invalid catalog count: '+paper.id);
   if(!Number.isInteger(paper.total)||paper.total<0||paper.typed>paper.total)throw Error('Invalid total/typed coverage: '+paper.id);
   if(!Number.isInteger(paper.year)||paper.year<1900||paper.year>2100)throw Error('Invalid exam year: '+paper.id);
