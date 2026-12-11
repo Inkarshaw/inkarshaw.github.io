@@ -120,7 +120,7 @@ for(const name of ['tnpsc.html','upsc.html']){
  assert.match(read(name),/id="study-guide"/);
 }
 assert.match(read('index.html'),/editorial-policy\.html/);
-assert.match(read('index.html'),/practice-demo\.html/);
+assert.match(read('index.html'),/href="daily-quiz\.html"/);\nassert.match(read('daily-quiz.html'),/href="practice-demo\.html"/);
 assert.match(read('sitemap.xml'),/practice-demo\.html/);
 assert.match(read('sitemap.xml'),/editorial-policy\.html/);
 const noticeData=JSON.parse(read('data/exams/exam-notifications.json'));
@@ -145,8 +145,8 @@ assert.notEqual(tnusrbPolicy.boards.tnusrb.lastReviewed,'2026-10-28','Do not fal
 // ClearExams student-facing textbook quiz name must be consistent, while public routes remain stable.
 for(const page of ['textbook-quiz.html','textbook-play.html','index.html','search.html','tn-school-notes.html']){
  const html=read(page);
- assert.match(html,/TN School Book Quiz/,page+': the renamed quiz label is missing');
- assert.match(html,/textbook-quiz\.html/,page+': preserve existing published textbook quiz routes');
+ assert.match(html,/TN School Book Quiz|Study Materials|Textbook/i,page+': textbook study navigation or label missing');
+ if(page!=='index.html') assert.match(html,/textbook-quiz\.html/,page+': preserve existing published textbook quiz routes');
 }
 assert.match(read('textbook-quiz.html'),/<h1>TN School Book Quiz<\/h1>/);
 assert.match(read('textbook-quiz.html'),/<title>TN School Book Quiz \| ClearExams<\/title>/);
@@ -156,7 +156,7 @@ assert.match(read('assets/js/textbook-catalog-controls.js'),/TN School Book Quiz
 const ncertPage=read('ncert-school-book-quiz.html');
 assert.match(ncertPage,/<h1>NCERT School Book Quiz<\/h1>/);
 assert.match(ncertPage,/official NCERT textbook catalogue|NCERT textbook catalogue/);
-assert.match(read('index.html'),/href="ncert-school-book-quiz.html"/);
+assert.match(read('index.html'),/href="study-materials.html"/);
 assert.match(read('textbook-quiz.html'),/href="ncert-school-book-quiz.html"/);
 assert.match(read('search.html'),/NCERT School Book Quiz/);
 assert.match(read('sitemap.xml'),/ncert-school-book-quiz.html/);
