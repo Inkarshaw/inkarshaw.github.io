@@ -25,6 +25,17 @@ for (const entry of catalog.entries) {
   if (typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id)) fail('missing/duplicate id: ' + entry.id);
   ids.add(entry.id);
   if (!knownKeyStatuses.has(entry.keyStatus)) fail('unknown or missing key status: ' + entry.id);
+  // A catalog entry must open a local quiz, not an external URL or a parent path.
+  // For bulk-reader entries, the query parameter must select this exact paper ID.
+  if (typeof entry.link !== 'string' || !entry.link.trim() ||
+      !/^[a-z0-9][a-z0-9/_-]*\.html(?:\?[a-z0-9_=&%.-]+)?$/i.test(entry.link) ||
+      entry.link.includes('..'))
+    fail('invalid or unsafe quiz link: ' + entry.id);
+  if (entry.link.startsWith('pyq-bulk-reader.html?')) {
+    const params = new URLSearchParams(entry.link.split('?')[1]);
+    if (params.get('paper') !== entry.id || [...params.keys()].some(key => key !== 'paper'))
+      fail('bulk reader link/paper ID mismatch: ' + entry.id);
+  }
   if (!['TNPSC', 'TNUSRB', 'UPSC', 'CDS'].includes(entry.exam)) fail('out-of-scope exam: ' + entry.id);
   for (const field of ['total', 'typed', 'scorable']) {
     if (!Number.isSafeInteger(entry[field]) || entry[field] < 0) fail('invalid ' + field + ': ' + entry.id);
