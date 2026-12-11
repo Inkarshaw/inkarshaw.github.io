@@ -10,7 +10,8 @@ assert.deepEqual(newGroupIPapers.map(p=>p.year).sort((a,b)=>a-b),
  'New Group I original-PDF companion sessions');
 for(const p of newGroupIPapers){
  assert.equal(p.questionCount,200);
- assert.equal(p.answerKeyStatus,p.year===2015?'official-final-key-GS0811-omega':'official-pdf-only','Only 2015 Group I has an authenticated companion key');
+ const expectedKeyStatus={2015:'official-final-key-GS0811-omega',2024:'official-final-key-mapped-subject-003'};
+ assert.equal(p.answerKeyStatus,expectedKeyStatus[p.year]??'official-pdf-only','Group I companion key status must match the recorded official source mapping');
  assert.equal(p.transcriptionStatus,'not-transcribed');
  assert.equal(p.optionLetters.length,p.year<=2019?4:5);
  assert.match(p.paperUrl,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\/.*\.pdf$/i);
