@@ -31,6 +31,22 @@ for (const entry of catalog.entries) {
       !/^[a-z0-9][a-z0-9/_-]*\.html(?:\?[a-z0-9_=&%.-]+)?$/i.test(entry.link) ||
       entry.link.includes('..'))
     fail('invalid or unsafe quiz link: ' + entry.id);
+  // A syntactically valid URL is still unusable if its target HTML is absent.
+  // Validate companion ungraded readers as well as the primary quiz link.
+  for (const [field, link] of [['link', entry.link], ['ungradedLink', entry.ungradedLink]]) {
+    if (link === undefined && field === 'ungradedLink') continue;
+    if (typeof link !== 'string' ||
+        !/^[a-z0-9][a-z0-9/_-]*\\.html(?:\\?[a-z0-9_=&%.-]+)?$/i.test(link) ||
+        link.includes('..')) fail('invalid ' + field + ': ' + entry.id);
+    const target = link.split('?')[0];
+    if (!fs.existsSync(path.join(__dirname, '..', target)))
+      fail('missing ' + field + ' HTML target (' + target + '): ' + entry.id);
+    if (link.startsWith('pyq-bulk-reader.html?')) {
+      const params = new URLSearchParams(link.split('?')[1]);
+      if (params.get('paper') !== entry.id || [...params.keys()].some(key => key !== 'paper'))
+        fail(field + ' bulk reader paper ID mismatch: ' + entry.id);
+    }
+  }
   if (entry.link.startsWith('pyq-bulk-reader.html?')) {
     const params = new URLSearchParams(entry.link.split('?')[1]);
     if (params.get('paper') !== entry.id || [...params.keys()].some(key => key !== 'paper'))
