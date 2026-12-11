@@ -66,7 +66,7 @@
       token.split('/').map(letter => letter + ') ' + q.options[letter]).join(' · ');
   }
   function status(q) {
-    return hasMissing(q) ? 'Text incomplete' : isSpecial(q) ? 'Official ALL key' : q.textStatus === 'secondary_source_text_cross_checked' ? 'Secondary source matched · provisional score' : 'User transcription · review pending';
+    return hasMissing(q) ? 'Text incomplete' : isSpecial(q) ? 'Official ALL key' : q.textStatus === 'official_specimen_text_reviewed' ? 'Official specimen and final key checked' : q.textStatus === 'secondary_source_text_cross_checked' ? 'Secondary source matched · provisional score' : 'User transcription · review pending';
   }
   function render() {
     if (!state) return;
