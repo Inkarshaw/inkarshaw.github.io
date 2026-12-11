@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'data/quizzes/**'
+      - '**/*.html' # Quiz/reader targets can be renamed or removed without JSON changes.
       - 'scripts/audit-pyq-scoring.mjs'
       - 'scripts/audit-pyq-catalog-integrity.cjs'
       - '.github/workflows/pyq-catalog-integrity.yml'
   pull_request:
     paths:
       - 'data/quizzes/**'
+      - '**/*.html' # Quiz/reader targets can be renamed or removed without JSON changes.
       - 'scripts/audit-pyq-scoring.mjs'
       - 'scripts/audit-pyq-catalog-integrity.cjs'
       - '.github/workflows/pyq-catalog-integrity.yml'
