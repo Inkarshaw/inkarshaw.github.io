@@ -147,6 +147,7 @@
   function answerReferenceLabel(p){
     if(p.answerKeyUrl===p.paperUrl)return 'TNPSC tentative answer-marked question paper (PDF)';
     if(/\.aspx(?:$|[?#])/i.test(p.answerKeyUrl))return 'Browse TNPSC answer-key archive';
+    if(currentKey&&currentKey.id===p.id)return 'Open matched official final answer key (PDF)';
     return p.answerKeyStatus==='official-pdf-only'?
       'TNPSC answer-key PDF (digital scoring not verified)':
       'Open matched official final answer key (PDF)';
