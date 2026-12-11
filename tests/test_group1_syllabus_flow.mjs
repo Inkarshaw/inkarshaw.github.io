@@ -66,13 +66,14 @@ assert.match(tJS,/q\.sourceStatus==='needs_source_review'/);
 assert.match(tJS,/letter/g);
 assert.ok(!tJS.includes('correctAnswers'),'No spurious correctness claims for tentative key');
 for(const [p,needle] of [
- ['index.html','tnpsc-group1-syllabus.html'],
  ['tnpsc.html','tnpsc-group1-syllabus.html'],
  ['pyq-hub.html','tnpsc-group1-syllabus.html'],
  ['sitemap.xml','tnpsc-group1-topic-practice.html']]){
  assert.ok(read(p).includes(needle),'Missing new study link on '+p);
 }
-for(const p of ['index.html','tnpsc.html','pyq-hub.html'])assert.match(read(p),/assets\/css\/clear-pathways\.css/);
+// Simplified homepage routes via the PYQ hub; pathway styles are loaded on the detailed pages.
+assert.match(read('index.html'),/href="pyq-hub\.html"/);
+for(const p of ['tnpsc.html','pyq-hub.html'])assert.match(read(p),/assets\/css\/clear-pathways\.css/);
 assert.ok(read('assets/css/clear-pathways.css').includes('ce-track-grid'));
 for(const original of ['tnpsc-g1-2026-quiz.html','tnusrb-si-2015-quiz.html','pyq-original-paper.html']){
  assert.ok(read('pyq-hub.html').includes(original)||read('tnpsc.html').includes(original),'Preserve original route '+original);
