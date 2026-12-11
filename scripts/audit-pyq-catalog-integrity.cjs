@@ -36,7 +36,7 @@ for (const entry of catalog.entries) {
   for (const [field, link] of [['link', entry.link], ['ungradedLink', entry.ungradedLink]]) {
     if (link === undefined && field === 'ungradedLink') continue;
     if (typeof link !== 'string' ||
-        !/^[a-z0-9][a-z0-9/_-]*\\.html(?:\\?[a-z0-9_=&%.-]+)?$/i.test(link) ||
+        !/^[a-z0-9][a-z0-9/_-]*\.html(?:\?[a-z0-9_=&%.-]+)?$/i.test(link) ||
         link.includes('..')) fail('invalid ' + field + ': ' + entry.id);
     const target = link.split('?')[0];
     if (!fs.existsSync(path.join(__dirname, '..', target)))
