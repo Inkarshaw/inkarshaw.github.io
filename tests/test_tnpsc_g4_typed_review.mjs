@@ -323,3 +323,69 @@ assert.match(read('pyq-hub.html'),/tnpsc-g4-typed-review\.html\?year=2025/);
 assert.match(read('sitemap.xml'),/tnpsc-g4-typed-review\.html/);
 console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 draft questions, 200 externally readable original slots each, key-mapped without fabricated local text.');
 
+
+{
+ const year=2019,d=JSON.parse(read('data/quizzes/tnpsc-g4-2019-typed-review.json'));
+ const official=[
+  'C A B B D C B B B C A D C A A A D A D C B A A B A B A C B A D C A C C C A C A B',
+  'A B A A A C A A B A B C D D D C D B C D A C C B C C A A A A/D A C D A C C C A A A',
+  'A B A C B D A C B C D C B D A B B B C C ALL A C C D A B A B D A D B C B C A A A B',
+  'C D A C ALL C C C D A D B B A D C D D A B A B B B D B A B B B B C B C ALL B B C B ALL',
+  'B C A D B C A C C C ALL C ALL ALL B D B D B D B B A C C C D ALL C A C B D C C A B D A C',
+ ].join(' ').split(' ');
+ const all=[101,125,155,160,171,173,174,188],cautions=[27,75,107,151,181];
+ assert.equal(official.length,200);
+ assert.deepEqual(d.questions.map(q=>q.keyToken),official);
+ assert.equal(d.practiceAudit.subjectCode,'001');
+ assert.equal(d.practiceAudit.finalKeyPdfPage,1);
+ assert.equal(d.practiceAudit.keyVersion,'A');
+ assert.equal(d.practiceAudit.verbatimCertified,false);
+ assert.equal(d.verifiedQuestionCount,0);
+ assert.equal(d.gradedQuestionCount,187);
+ assert.deepEqual(d.questions.filter(q=>q.keyToken==='ALL').map(q=>q.number),all);
+ assert.deepEqual(d.questions.filter(q=>q.scoringCaution).map(q=>q.number),cautions);
+ assert.equal(d.questions[19].options.D,'நெய்தல் — எற்பாடு');
+ assert.equal(d.questions[188].options.C,'5.24 cm');
+ for(const [i,q] of d.questions.entries()){
+  assert.equal(q.number,i+1);
+  assert.equal(q.language,i<100?'ta':'en');
+  assert.ok(q.sourcePdfPage>1&&q.text.trim());
+  assert.deepEqual(Object.keys(q.options),['A','B','C','D']);
+  assert.ok(Object.values(q.options).every(o=>o.trim()));
+  assert.deepEqual(q.accepted,[...all,...cautions].includes(i+1)?[]:official[i].split('/'));
+ }
+ assert.deepEqual(d.questions[69].accepted,['A','D']);
+
+ const ids={},saved={};
+ class El {
+  constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
+  setAttribute(){} append(...v){this.children.push(...v);}
+  replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
+ }
+ const get=id=>ids[id]??=new El();
+ async function boot(){
+  vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
+   localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},
+   document:{getElementById:get,createElement:()=>new El()},confirm:()=>true,window:{scrollTo(){}},
+   fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
+  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false);
+ }
+ await boot();
+ for(let n=1;n<=200;n++){
+  get('palette').children[n-1].events.click();
+  assert.match(get('qMeta').textContent,new RegExp('Original question '+n+' / 200'));
+  assert.equal(get('pageLink').href,(n<=100?d.sourceTamilPaperUrl:d.sourcePaperUrl)+'#page='+d.questions[n-1].sourcePdfPage);
+  assert.equal(get('options').children.length,5);
+  const letter=official[n-1]==='ALL'?'A':official[n-1].split('/').at(-1);
+  get('options').children['ABCD'.indexOf(letter)+1].children[0].events.change();
+ }
+ await boot();
+ assert.match(get('qMeta').textContent,/Original question 200/);
+ assert.match(get('answered').textContent,/200 \/ 200/);
+ get('submit').events.click();
+ assert.equal(get('score').textContent,'187 / 187');
+ assert.match(get('resultInfo').textContent,/280\.5 \/ 280\.5 marks, 0 incorrect, 0 blank, 13 ungraded/);
+ assert.match(get('answerReview').children[106].children[0].textContent,/source caution/);
+ assert.match(get('answerReview').children[100].children[0].textContent,/final key ALL/);
+ console.log('PASS Group IV 2019 full-paper flow: four choices, 200 positions, resume, 187 scored, 13 excluded');
+}
