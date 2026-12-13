@@ -5,18 +5,23 @@ import vm from 'node:vm';
 
 const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root),'utf8');
-const page=read('syllabus.html');
+const pages=['syllabus.html','syllabus-category.html'].map(read);
+const hub=read('assets/js/syllabus-hub.js');
 const reader=read('assets/js/tnpsc-group2a-reader.js');
 const notesSrc=read('assets/js/tn-school-notes-data.js');
 const notePage=read('tn-school-notes.html');
 
 new vm.Script(reader,{filename:'tnpsc-group2a-reader.js'});
 new vm.Script(notesSrc,{filename:'tn-school-notes-data.js'});
-assert.match(page,/if\(exam\.id==='tnpsc-group-2-2a'\)/);
-assert.match(page,/window\.mountGroup2ASyllabus/);
-assert.match(page,/tnpsc-group2a-reader\.js/);
+assert.match(hub,/if\(exam\.id==='tnpsc-group-2-2a'\)/);
+assert.match(hub,/window\.mountGroup2ASyllabus/);
+assert.doesNotMatch(hub,/G2_Revised_Scheme_Syllabus_27012022\.pdf/);
+for(const page of pages){
+  assert.match(page,/<script\b[^>]*\bsrc="assets\/js\/syllabus-hub\.js(?:\?[^"]*)?"/);
+  assert.match(page,/tnpsc-group2a-reader\.js/);
+  assert.doesNotMatch(page,/G2_Revised_Scheme_Syllabus_27012022\.pdf/);
+}
 assert.match(notePage,/tn-school-notes-data\.js/);
-assert.doesNotMatch(page,/G2_Revised_Scheme_Syllabus_27012022\.pdf/);
 
 const notesContext={window:{}};vm.runInNewContext(notesSrc,notesContext);
 const notes=notesContext.window.ClearExamsTNSchoolNotes;
