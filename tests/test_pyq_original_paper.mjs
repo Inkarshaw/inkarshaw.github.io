@@ -81,6 +81,20 @@ assert.equal(groupI2024Key.paperVersion,groupI2024.paperVersion);
 assert.equal(new URL(groupI2024Key.sourceUrl).pathname,new URL(groupI2024.answerKeyUrl).pathname);
 assert.equal(groupI2024Key.answers.length,groupI2024.questionCount);
 assert.equal(groupI2024Key.answers.filter(k=>k!=='ALL').length,194);
+const groupIV2022=keyManifest.papers.find(p=>p.id==='tnpsc-group-iv-2022-general-tamil-general-studies');
+assert.equal(groupIV2022.answers.length,200);
+assert.deepEqual(groupIV2022.answers.slice(175,180),['A','A','B','B','A'],'Group IV 2022 official Version A key, Q176–180');
+assert.deepEqual(groupIV2022.answers.flatMap((key,i)=>key==='ALL'?[i+1]:[]),[105,117,134,197]);
+for (const [language,first] of [['tamil',1],['english',101]]) {
+ const {questions}=JSON.parse(read('data/quizzes/tnpsc-g4-2022-user-transcription-'+language+'-draft.json'));
+ assert.equal(questions.length,100);
+ for (const [i,q] of questions.entries()) {
+  assert.equal(q.number,first+i);
+  assert.equal(q.textStatus,'official_specimen_text_reviewed');
+  assert.ok(Number.isInteger(q.sourcePage));
+  assert.ok(['A','B','C','D','E'].every(letter=>q.options[letter]?.trim()));
+ }
+}
 const officialKey=keyManifest.papers.find(p=>p.id===paper2024.id);
 assert.equal(officialKey.id,paper2024.id);
 assert.equal(officialKey.paperVersion,paper2024.paperVersion);
