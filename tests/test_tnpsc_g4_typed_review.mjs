@@ -40,6 +40,19 @@ assert.equal(d.questions.length,200);
 assert.equal(d.status,'incomplete-unverified-typed-draft');
 assert.equal(d.verifiedQuestionCount,0,'No OCR falsely certified');
 if(year===2024){
+  assert.equal(d.practiceAudit.bookletQuestionCount,200);
+  assert.equal(d.practiceAudit.finalKeyQuestionCount,200);
+  assert.equal(d.practiceAudit.subjectCode,'003');
+  assert.equal(d.practiceAudit.keyVersion,'A');
+  assert.equal(d.practiceAudit.verbatimCertified,false);
+  const official=JSON.parse(read('data/quizzes/original-final-keys.json')).papers.find(p=>p.id===d.paperId);
+  assert.deepEqual(d.questions.map(q=>q.keyToken),official.answers);
+  for(const q of d.questions){
+   assert.deepEqual(q.accepted,q.keyToken==='ALL'?[]:q.keyToken.split('/'));
+  }
+  assert.match(d.questions[23].text,/சுரைபொரு/,'Q24 uses the source grammar example');
+  assert.match(d.questions[31].text,/வாயில் இலக்கியம்/,'Q32 retains the source alternative term');
+  assert.match(d.questions[51].text,/மாநகராட்சிக் கூட்டத்/,'Q52 refers to the municipal meeting');
  for(let n=85;n<=114;n++){
   const q=d.questions[n-1];
   assert.equal(q.sourceReviewStatus,'source-pdf-visual-proof-pending','2024 Q'+n+' cannot be certified as original wording');
