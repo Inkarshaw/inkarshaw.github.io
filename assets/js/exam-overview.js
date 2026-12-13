@@ -69,6 +69,20 @@ const preparationProfiles={
   ],
   missing:['A source-verified, interactive CAPF past-paper bank','CAPF answer-key matched scoring and explanations','Dedicated full-length CAPF mocks'],
   official:[['UPSC CAPF 2026 examination page ↗','https://www.upsc.gov.in/active-examinations/central-armed-police-forces-acs-examination-2026/'],['2026 written scheme and syllabus (PDF) ↗','https://www.upsc.gov.in/uploads/2026/07/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf#page=13']]
+ },
+ afcat:{
+  title:'AFCAT Preparation',
+  coverage:'Official model papers linked · No AFCAT scoring',
+  summary:'Plan your study by subject, then try the Indian Air Force model papers. Model papers are samples, not previous-year exam papers.',
+  intro:'The AFCAT 01/2027 notice specifies 100 questions in two hours across general awareness, English, numerical ability and reasoning/aptitude. Check your cycle notice before using this timing.',
+  main:['Open the AFCAT syllabus overview','syllabus-category.html?exam=afcat#afcat'],
+  resources:[
+   ['Timed model-paper practice','Use the Indian Air Force model papers and the accompanying sample keys. For the 01/2027 pattern, allow two hours and self-check at +3 for a correct answer, −1 for a wrong answer and 0 for an unanswered item. ClearExams does not record or calculate that score.','https://www.careerairforce.gov.in/afcat-model-questions','Open official AFCAT model papers and keys ↗'],
+   ['General awareness','Read the daily digest for shared current-affairs revision. It is not an AFCAT question bank.','current-affairs/text/','Read daily current affairs'],
+   ['Numerical foundations','Review school-level arithmetic and related concepts before using timed questions from the official model papers.','ncert-school-book-quiz.html','Open NCERT foundation practice']
+  ],
+  missing:['An authenticated, interactive AFCAT previous-year question bank','Official-key matched scoring for original AFCAT exam papers','A dedicated full-length AFCAT mock on ClearExams'],
+  official:[['AFCAT 01/2027 notification (PDF) ↗','https://www.careerairforce.gov.in/sites/default/files/2026-11/Notification-for-AFCAT-2027.pdf'],['Indian Air Force notifications and updates ↗','https://careerairforce.gov.in/notification']]
  }
 };
 function showError(message){
