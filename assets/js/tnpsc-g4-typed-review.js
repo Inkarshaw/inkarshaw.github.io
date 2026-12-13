@@ -6,8 +6,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const requested=new URLSearchParams(location.search).get('year');
-const year=['2018','2019','2024','2025'].includes(requested)?requested:'2025';
-const splitBooklet=year==='2018'||year==='2019';
+const year=['2016','2018','2019','2024','2025'].includes(requested)?requested:'2025';
+const splitBooklet=['2016','2018','2019'].includes(year);
 const LETTERS=splitBooklet?['A','B','C','D']:['A','B','C','D','E'];
 const file='data/quizzes/tnpsc-g4-'+year+'-typed-review.json';
 const storage='clearexams-tnpsc-g4-'+year+'-typed-review-v1';
