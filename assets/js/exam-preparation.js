@@ -26,6 +26,8 @@
     const policePC = id === 'tnusrb-police-constable';
     const police = policeSI || policePC;
     const civilServices = exam.category === 'upsc' && exam.syllabus === 'upsc-civil-services';
+    const rail = exam.category === 'railways' ? railwayPath(id) : null;
+    const railSyllabus = rail ? 'syllabus-category.html?exam=rrb#'+rail.syllabus : '';
     const sscExam = id === 'ssc-cgl' ? 'CGL' : id === 'ssc-chsl' ? 'CHSL' : '';
     const sscSyllabus = sscExam ? 'syllabus-category.html?exam=ssc#'+exam.syllabus : '';
     const sscAnswerKeys = 'https://ssc.gov.in/home/answer-key';
@@ -34,7 +36,7 @@
     const group1Preview = 'tnpsc-g1-2026-source-quiz.html';
     const group2Practice = 'pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-gs-ccse2-2at-reviewed';
     const quizURL = 'daily-quiz.html?exam=' + encodeURIComponent(route.quizExam || body.name);
-    const pyqURL = sscExam ? 'pyq-hub.html?exam=ssc&paperExam='+encodeURIComponent(sscExam)+'#filterHeading' : route.pyqRoute || '#papers';
+    const pyqURL = sscExam ? 'pyq-hub.html?exam=ssc&paperExam='+encodeURIComponent(sscExam)+'#filterHeading' : rail?.index ? 'pyq-hub.html?exam=railways&paperExam='+encodeURIComponent(rail.index)+'#filterHeading' : route.pyqRoute || '#papers';
     const upscQuickStart = civilServices ? `
       <section class="panel" aria-labelledby="upsc-quick-start">
         <p class="eyebrow">UPSC Civil Services study dashboard</p>
@@ -62,6 +64,20 @@
           ${link('Switch to '+(sscExam==='CGL'?'CHSL':'CGL'),'exam-preparation.html?exam='+(sscExam==='CGL'?'ssc-chsl':'ssc-cgl'))}
         </div>
       </section>` : '';
+    const railQuickStart = rail ? `
+      <section class="panel" aria-labelledby="rrb-quick-start">
+        <p class="eyebrow">RRB · ${rail.name} study dashboard</p>
+        <h2 id="rrb-quick-start">Prepare for ${rail.name}</h2>
+        <p>${rail.index==='NTPC' ? 'Graduate and Undergraduate routes share paper references. Check your post’s notice for later selection stages.' : rail.index==='Group D' ? 'Plan the written test and check the official notice for physical requirements.' : 'Use the JE syllabus and official notice for your engineering discipline.'}</p>
+        <div class="actions">
+          ${link('Open '+rail.name+' syllabus',railSyllabus,'button')}
+          ${rail.index ? link('Browse '+rail.index+' paper references',pyqURL) : link('Official JE notices ↗',rail.official)}
+          ${link('Shared Railway practice','#practice')}
+          ${link('Study materials','#notes')}
+          ${link('Timed practice options','#mocks')}
+          ${rail.switchTo ? link('Switch to '+rail.switchName,'exam-preparation.html?exam='+rail.switchTo) : ''}
+        </div>
+      </section>` : '';
     const quizSubjects = !group1 && !group2 && !police && Array.isArray(route.quizSubjects) ? route.quizSubjects : [];
     const subjectQuizLinks = quizSubjects.length
       ? '<div class="actions">' + quizSubjects.map(subject => link(subject, quizURL + '&subject=' + encodeURIComponent(subject))).join('') + '</div>'
@@ -83,6 +99,7 @@
       : police ? `<p>${policeSI ? 'Read the SI syllabus for Tamil eligibility, General Knowledge and Psychology. Check the notification for the rules that apply to your quota and post.' : 'Read the common recruitment syllabus for the Police Constable written stages. Check the applicable notification for eligibility and physical standards.'}</p><div class="actions">${link(policeSI ? 'Open the SI syllabus' : 'Open the Police Constable syllabus','syllabus-category.html?exam=tnusrb#'+exam.syllabus,'button')}</div>`
       : civilServices ? `<p>See the shared Civil Services syllabus for Prelims, Mains and the interview.</p><div class="actions">${link('Open the Civil Services syllabus','syllabus-category.html?exam=upsc#upsc-civil-services','button')}</div>`
       : sscExam ? `<p>Review the Tier I and Tier II topics for SSC ${sscExam}. Use the latest SSC notice for the applicable examination scheme.</p><div class="actions">${link('Read the tier-wise syllabus',sscSyllabus,'button')}</div>`
+      : rail ? `<p>Start with the syllabus overview. The relevant RRB notice controls the exact scheme and post-specific requirements.</p><div class="actions">${link('Read the syllabus overview',railSyllabus,'button')}${link('Official recruitment notices ↗',rail.official)}</div>`
       : `<p>${exam.syllabus ? 'Read the syllabus for this examination, organised by stage and subject.' : 'The exact syllabus depends on the current recruitment notice. Use the official source below.'}</p><div class="actions">${link(exam.syllabus ? 'Read this exam’s syllabus' : 'Official syllabus / notice ↗', syllabusURL(exam), 'button')}</div>`;
 
     const group4QuickStart = group4 ? `
@@ -138,10 +155,11 @@
       : police ? `<p>No dedicated full-length mock series is listed here. For a timed run, use an original paper with a separate timer and follow that paper’s official instructions. Treat provisional practice marks as a guide, not an official score.</p><div class="actions">${link('Choose a past paper','#papers','button')}</div>`
       : civilServices ? `<p>No dedicated full-length Civil Services mock series is listed here. Use the official Prelims papers with a separate timer. The Mains tool provides a timer and word count for individual answers, not an exam score.</p><div class="actions">${link('Official Prelims papers ↗',upscPrelims,'button')}${link('Open Mains answer writing','answer-writing.html')}</div>`
       : sscExam ? `<p>There is no dedicated full-length ${sscExam} mock listed here. For timed practice, select a paper from the references and use the timing in the relevant SSC notice. The daily SSC quiz is shared topic practice, not a ${sscExam} mock.</p><div class="actions">${link('Open '+sscExam+' paper references',pyqURL,'button')}${link('Open shared SSC daily quiz',quizURL)}</div>`
+      : rail ? `<p>No dedicated full-length ${rail.name} mock is listed here. Use the timing in the relevant notice. The shared Railway quiz is general-topic practice, not a simulation or a JE technical test.</p><div class="actions">${rail.index ? link('Open '+rail.index+' paper references',pyqURL,'button') : link('Check official JE notices ↗',rail.official,'button')}${link('Try shared Railway practice',quizURL)}</div>`
       : `<p>A dedicated full-length ${escape(exam.title)} mock-test series is not yet published on ClearExams. Until it is added, use this sequence:</p><ol><li>Finish one full syllabus revision.</li><li>Complete topic quizzes without notes.</li><li>Solve an official previous-year paper under the real time limit.</li><li>Record score, weak topics and time lost.</li><li>Revise only the weak areas and repeat another paper.</li></ol><div class="actions">${link('Practise Daily Quiz',quizURL,'button')}${link('Go to PYQs',pyqURL)}</div><p class="source">Dedicated exam-wise mock tests are coming soon.</p>`;
 
     host.innerHTML = `
-      ${group4QuickStart || examQuickStart || policeQuickStart || upscQuickStart || sscQuickStart}
+      ${group4QuickStart || examQuickStart || policeQuickStart || upscQuickStart || sscQuickStart || railQuickStart}
       <section class="panel" aria-labelledby="path-title"><p class="eyebrow">Your study roadmap</p><h2 id="path-title">6-step preparation path</h2><div class="grid">
         ${pathCard('1','Syllabus','Know exactly what to study.','#syllabus')}
         ${pathCard('2','Study materials','Build concepts topic by topic.','#notes')}
@@ -159,9 +177,9 @@
 
       <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${examStudyResource}${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Read daily current affairs and revise with MCQs.</p>${link('Open Current Affairs','current-affairs/text/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
 
-      <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>${civilServices ? 'Prelims topic practice' : sscExam ? 'Shared SSC topic practice' : 'Topic quiz'}</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${group1 ? link('Open Group I topic quizzes','tnpsc-group1-topic-practice.html','button') : group2 ? link('Open Group II / IIA GS and Aptitude practice',group2Practice,'button') : police ? link(policePaperLabel,policePaper,'button') : civilServices ? link('Start UPSC daily practice',quizURL,'button') : link('Start Daily 10-question Quiz',quizURL,'button')}${civilServices ? link('Official GS and CSAT papers ↗',upscPrelims) : sscExam ? link(sscExam+' past-paper references',pyqURL) : group1 || group2 || police ? '' : extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
+      <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>${civilServices ? 'Prelims topic practice' : sscExam ? 'Shared SSC topic practice' : rail ? 'Shared Railway topic practice' : 'Topic quiz'}</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${group1 ? link('Open Group I topic quizzes','tnpsc-group1-topic-practice.html','button') : group2 ? link('Open Group II / IIA GS and Aptitude practice',group2Practice,'button') : police ? link(policePaperLabel,policePaper,'button') : civilServices ? link('Start UPSC daily practice',quizURL,'button') : link('Start Daily 10-question Quiz',quizURL,'button')}${civilServices ? link('Official GS and CSAT papers ↗',upscPrelims) : sscExam ? link(sscExam+' past-paper references',pyqURL) : rail ? (rail.index ? link(rail.index+' paper references',pyqURL) : link('Official JE notices ↗',rail.official)) : group1 || group2 || police ? '' : extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
 
-      <section class="panel" id="papers"><p class="eyebrow">Step 4</p><h2>Previous-year questions (PYQs)</h2>${papers(exam,pyqURL,policeSI,policePC,sscExam,sscAnswerKeys)}</section>
+      <section class="panel" id="papers"><p class="eyebrow">Step 4</p><h2>Previous-year questions (PYQs)</h2>${papers(exam,pyqURL,policeSI,policePC,sscExam,sscAnswerKeys,rail)}</section>
 
       <section class="panel" id="mocks"><p class="eyebrow">Step 5</p><h2>${group4 ? 'TNPSC Group IV mock tests' : civilServices ? 'Timed practice for Prelims and Mains' : 'Mock-test readiness'}</h2>${mockBlock}</section>
 
@@ -182,7 +200,19 @@
 
   function pathCard(number,title,text,href) {return `<article class="resource"><span class="status-tag open">Step ${number}</span><h3>${escape(title)}</h3><p>${escape(text)}</p><div class="actions"><a class="button secondary" href="${href}">Open step</a></div></article>`;}
 
-  function papers(exam,pyqURL,policeSI,policePC,sscExam,sscAnswerKeys) {
+  function railwayPath(id) {
+    const rrb = 'https://www.rrbcdg.gov.in/';
+    if (id==='rrb-ntpc-graduate') return {name:'NTPC Graduate',syllabus:'rrb-ntpc',index:'NTPC',official:rrb,switchTo:'rrb-ntpc-undergraduate',switchName:'Undergraduate'};
+    if (id==='rrb-ntpc-undergraduate') return {name:'NTPC Undergraduate',syllabus:'rrb-ntpc',index:'NTPC',official:rrb,switchTo:'rrb-ntpc-graduate',switchName:'Graduate'};
+    if (id==='rrc-level-1') return {name:'Group D (Level 1)',syllabus:'rrb-group-d',index:'Group D',official:rrb+'2025-09-level1.php'};
+    if (id==='rrb-je') return {name:'Junior Engineer',syllabus:'rrb-je',official:'https://www.rrbbbs.gov.in/cen.php?prmt=TkRJPQ%3D%3D'};
+    return null;
+  }
+
+  function papers(exam,pyqURL,policeSI,policePC,sscExam,sscAnswerKeys,rail) {
+    if (rail) return rail.index
+      ? '<p>The index is a set of year-wise references, not scored quizzes. Official response sheets may require candidate login and be available only during a limited window.</p><div class="actions">'+link('View '+rail.index+' paper references',pyqURL,'button')+link('Official RRB notices ↗',rail.official)+'</div>'
+      : '<p>A dedicated JE past-paper collection is not listed here. Check the official JE notices for available question papers, response sheets and keys.</p>'+link('Open official JE notices ↗',rail.official,'button');
     if (sscExam) return '<p>Use the '+sscExam+' index for year-wise references. Third-party shift archives are labelled separately, and official SSC response sheets may require candidate login during a limited access window.</p><div class="actions">' + link('View '+sscExam+' paper references',pyqURL,'button') + link('Official SSC answer-key notices ↗',sscAnswerKeys) + '</div>';
     if (policeSI) return '<p>Choose the SI year and booklet series. The 2020 Series C score is provisional; read the source notes before comparing marks.</p><div class="actions">' + link('2020 · General Candidates, Series C','tnusrb-si-2020-quiz.html','button') + link('2015 · Open Quota','tnusrb-si-2015-quiz.html') + link('2010 · Type A','tnusrb-si-2010-quiz.html') + link('TNUSRB paper archive',pyqURL) + '</div>';
     if (policePC) return '<p>Open the Tamil study reader and select the available 2019, 2020 or 2022 common-recruitment paper. Scoring availability varies by year; items with unverified figures are left ungraded.</p><div class="actions">' + link('Open Police Constable papers','tnusrb-pc-quiz.html','button') + link('TNUSRB paper archive',pyqURL) + '</div>';
