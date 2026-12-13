@@ -157,7 +157,9 @@ const missing22=q22.filter(q=>q.textStatus==='incomplete_user_transcription' ||
  ['A','B','C','D','E'].some(l=>/\[(?:not legible|not shown|missing)/i.test(q.options?.[l]||'')));
 match('tnpsc-g4-2022',key22.answers.flatMap((x,i)=>x==='ALL'?[i+1]:[]),missing22.map(q=>q.number));
 const repaired22=q22.find(q=>q.number===19);
-assert.equal(repaired22.textStatus,'secondary_source_text_cross_checked');
+assert.equal(repaired22.textStatus,'official_specimen_text_reviewed');
+assert.equal(repaired22.sourceReview,'official_specimen_and_version_a_key_compared');
+assert.equal(repaired22.sourcePage,7,'Q19 numerals checked against specimen page 7');
 assert.match(repaired22.question,/௩௬௯/);
 assert.match(repaired22.question,/௩௨௧/);
 assert.match(repaired22.question,/௫௪௩/);
