@@ -26,12 +26,15 @@
     const policePC = id === 'tnusrb-police-constable';
     const police = policeSI || policePC;
     const civilServices = exam.category === 'upsc' && exam.syllabus === 'upsc-civil-services';
+    const sscExam = id === 'ssc-cgl' ? 'CGL' : id === 'ssc-chsl' ? 'CHSL' : '';
+    const sscSyllabus = sscExam ? 'syllabus-category.html?exam=ssc#'+exam.syllabus : '';
+    const sscAnswerKeys = 'https://ssc.gov.in/home/answer-key';
     const policePaper = policeSI ? 'tnusrb-si-2020-quiz.html' : 'tnusrb-pc-quiz.html';
     const policePaperLabel = policeSI ? 'Open SI 2020 · Series C practice' : 'Open Police Constable past papers';
     const group1Preview = 'tnpsc-g1-2026-source-quiz.html';
     const group2Practice = 'pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-gs-ccse2-2at-reviewed';
     const quizURL = 'daily-quiz.html?exam=' + encodeURIComponent(route.quizExam || body.name);
-    const pyqURL = route.pyqRoute || '#papers';
+    const pyqURL = sscExam ? 'pyq-hub.html?exam=ssc&paperExam='+encodeURIComponent(sscExam)+'#filterHeading' : route.pyqRoute || '#papers';
     const upscQuickStart = civilServices ? `
       <section class="panel" aria-labelledby="upsc-quick-start">
         <p class="eyebrow">UPSC Civil Services study dashboard</p>
@@ -43,6 +46,20 @@
           ${link('Read the syllabus','#syllabus')}
           ${link('Study materials','#notes')}
           ${link('Official past papers','#papers')}
+        </div>
+      </section>` : '';
+    const sscQuickStart = sscExam ? `
+      <section class="panel" aria-labelledby="ssc-quick-start">
+        <p class="eyebrow">SSC ${sscExam} study dashboard</p>
+        <h2 id="ssc-quick-start">Prepare for Tier I and Tier II</h2>
+        <p>Use the tier-wise syllabus to plan your study, then review ${sscExam} paper references or try short SSC topic quizzes.</p>
+        <div class="actions">
+          ${link('Open '+sscExam+' syllabus',sscSyllabus,'button')}
+          ${link('Browse '+sscExam+' paper references',pyqURL)}
+          ${link('SSC topic practice','#practice')}
+          ${link('Study materials','#notes')}
+          ${link('Timed practice options','#mocks')}
+          ${link('Switch to '+(sscExam==='CGL'?'CHSL':'CGL'),'exam-preparation.html?exam='+(sscExam==='CGL'?'ssc-chsl':'ssc-cgl'))}
         </div>
       </section>` : '';
     const quizSubjects = !group1 && !group2 && !police && Array.isArray(route.quizSubjects) ? route.quizSubjects : [];
@@ -65,6 +82,7 @@
       : group2 ? `<p>Open the shared preliminary syllabus and Group IIA main syllabus. For Group II main papers, follow the applicable official notification.</p><div class="actions">${link('Open Group II / IIA syllabus','syllabus-category.html?exam=tnpsc#tnpsc-group-2-2a','button')}</div>`
       : police ? `<p>${policeSI ? 'Read the SI syllabus for Tamil eligibility, General Knowledge and Psychology. Check the notification for the rules that apply to your quota and post.' : 'Read the common recruitment syllabus for the Police Constable written stages. Check the applicable notification for eligibility and physical standards.'}</p><div class="actions">${link(policeSI ? 'Open the SI syllabus' : 'Open the Police Constable syllabus','syllabus-category.html?exam=tnusrb#'+exam.syllabus,'button')}</div>`
       : civilServices ? `<p>See the shared Civil Services syllabus for Prelims, Mains and the interview.</p><div class="actions">${link('Open the Civil Services syllabus','syllabus-category.html?exam=upsc#upsc-civil-services','button')}</div>`
+      : sscExam ? `<p>Review the Tier I and Tier II topics for SSC ${sscExam}. Use the latest SSC notice for the applicable examination scheme.</p><div class="actions">${link('Read the tier-wise syllabus',sscSyllabus,'button')}</div>`
       : `<p>${exam.syllabus ? 'Read the syllabus for this examination, organised by stage and subject.' : 'The exact syllabus depends on the current recruitment notice. Use the official source below.'}</p><div class="actions">${link(exam.syllabus ? 'Read this exam’s syllabus' : 'Official syllabus / notice ↗', syllabusURL(exam), 'button')}</div>`;
 
     const group4QuickStart = group4 ? `
@@ -119,10 +137,11 @@
       : group2 ? `<p>No dedicated Group II / IIA full-length mock series is listed here. Use a separate timer with the official prelims booklet and answer key, or open the numbered GS and Aptitude reader for section practice.</p><div class="actions">${link('Open official paper links','#papers','button')}${link('Open 2025 GS and Aptitude reader',group2Practice)}</div>`
       : police ? `<p>No dedicated full-length mock series is listed here. For a timed run, use an original paper with a separate timer and follow that paper’s official instructions. Treat provisional practice marks as a guide, not an official score.</p><div class="actions">${link('Choose a past paper','#papers','button')}</div>`
       : civilServices ? `<p>No dedicated full-length Civil Services mock series is listed here. Use the official Prelims papers with a separate timer. The Mains tool provides a timer and word count for individual answers, not an exam score.</p><div class="actions">${link('Official Prelims papers ↗',upscPrelims,'button')}${link('Open Mains answer writing','answer-writing.html')}</div>`
+      : sscExam ? `<p>There is no dedicated full-length ${sscExam} mock listed here. For timed practice, select a paper from the references and use the timing in the relevant SSC notice. The daily SSC quiz is shared topic practice, not a ${sscExam} mock.</p><div class="actions">${link('Open '+sscExam+' paper references',pyqURL,'button')}${link('Open shared SSC daily quiz',quizURL)}</div>`
       : `<p>A dedicated full-length ${escape(exam.title)} mock-test series is not yet published on ClearExams. Until it is added, use this sequence:</p><ol><li>Finish one full syllabus revision.</li><li>Complete topic quizzes without notes.</li><li>Solve an official previous-year paper under the real time limit.</li><li>Record score, weak topics and time lost.</li><li>Revise only the weak areas and repeat another paper.</li></ol><div class="actions">${link('Practise Daily Quiz',quizURL,'button')}${link('Go to PYQs',pyqURL)}</div><p class="source">Dedicated exam-wise mock tests are coming soon.</p>`;
 
     host.innerHTML = `
-      ${group4QuickStart || examQuickStart || policeQuickStart || upscQuickStart}
+      ${group4QuickStart || examQuickStart || policeQuickStart || upscQuickStart || sscQuickStart}
       <section class="panel" aria-labelledby="path-title"><p class="eyebrow">Your study roadmap</p><h2 id="path-title">6-step preparation path</h2><div class="grid">
         ${pathCard('1','Syllabus','Know exactly what to study.','#syllabus')}
         ${pathCard('2','Study materials','Build concepts topic by topic.','#notes')}
@@ -140,9 +159,9 @@
 
       <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${examStudyResource}${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Read daily current affairs and revise with MCQs.</p>${link('Open Current Affairs','current-affairs/text/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
 
-      <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>${civilServices ? 'Prelims topic practice' : 'Topic quiz'}</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${group1 ? link('Open Group I topic quizzes','tnpsc-group1-topic-practice.html','button') : group2 ? link('Open Group II / IIA GS and Aptitude practice',group2Practice,'button') : police ? link(policePaperLabel,policePaper,'button') : civilServices ? link('Start UPSC daily practice',quizURL,'button') : link('Start Daily 10-question Quiz',quizURL,'button')}${civilServices ? link('Official GS and CSAT papers ↗',upscPrelims) : group1 || group2 || police ? '' : extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
+      <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>${civilServices ? 'Prelims topic practice' : sscExam ? 'Shared SSC topic practice' : 'Topic quiz'}</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${group1 ? link('Open Group I topic quizzes','tnpsc-group1-topic-practice.html','button') : group2 ? link('Open Group II / IIA GS and Aptitude practice',group2Practice,'button') : police ? link(policePaperLabel,policePaper,'button') : civilServices ? link('Start UPSC daily practice',quizURL,'button') : link('Start Daily 10-question Quiz',quizURL,'button')}${civilServices ? link('Official GS and CSAT papers ↗',upscPrelims) : sscExam ? link(sscExam+' past-paper references',pyqURL) : group1 || group2 || police ? '' : extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
 
-      <section class="panel" id="papers"><p class="eyebrow">Step 4</p><h2>Previous-year questions (PYQs)</h2>${papers(exam,pyqURL,policeSI,policePC)}</section>
+      <section class="panel" id="papers"><p class="eyebrow">Step 4</p><h2>Previous-year questions (PYQs)</h2>${papers(exam,pyqURL,policeSI,policePC,sscExam,sscAnswerKeys)}</section>
 
       <section class="panel" id="mocks"><p class="eyebrow">Step 5</p><h2>${group4 ? 'TNPSC Group IV mock tests' : civilServices ? 'Timed practice for Prelims and Mains' : 'Mock-test readiness'}</h2>${mockBlock}</section>
 
@@ -163,7 +182,8 @@
 
   function pathCard(number,title,text,href) {return `<article class="resource"><span class="status-tag open">Step ${number}</span><h3>${escape(title)}</h3><p>${escape(text)}</p><div class="actions"><a class="button secondary" href="${href}">Open step</a></div></article>`;}
 
-  function papers(exam,pyqURL,policeSI,policePC) {
+  function papers(exam,pyqURL,policeSI,policePC,sscExam,sscAnswerKeys) {
+    if (sscExam) return '<p>Use the '+sscExam+' index for year-wise references. Third-party shift archives are labelled separately, and official SSC response sheets may require candidate login during a limited access window.</p><div class="actions">' + link('View '+sscExam+' paper references',pyqURL,'button') + link('Official SSC answer-key notices ↗',sscAnswerKeys) + '</div>';
     if (policeSI) return '<p>Choose the SI year and booklet series. The 2020 Series C score is provisional; read the source notes before comparing marks.</p><div class="actions">' + link('2020 · General Candidates, Series C','tnusrb-si-2020-quiz.html','button') + link('2015 · Open Quota','tnusrb-si-2015-quiz.html') + link('2010 · Type A','tnusrb-si-2010-quiz.html') + link('TNUSRB paper archive',pyqURL) + '</div>';
     if (policePC) return '<p>Open the Tamil study reader and select the available 2019, 2020 or 2022 common-recruitment paper. Scoring availability varies by year; items with unverified figures are left ungraded.</p><div class="actions">' + link('Open Police Constable papers','tnusrb-pc-quiz.html','button') + link('TNUSRB paper archive',pyqURL) + '</div>';
     if (exam.id === 'tnpsc-group-4') return '<p>Practise online without selecting your exam again. The 2022 text quiz is an editorial draft; not all wording has been verified against the source.</p><div class="actions">' + link('2024 full-length diagnostic','group4-diagnostic.html','button') + link('2022 text quiz · draft','tnpsc-g4-2022-quiz.html') + '</div><h3>Official papers and keys</h3><div class="actions">' + link('2025 Tamil + General Studies paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEAL_TAMIL_GS.pdf') + link('2025 permitted English + GS paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEARAL_ENGLISH_GS.pdf') + link('2025 final answer key ↗','https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/07_2025_CCSE_IV_FINAL_ANSWER_KEY.pdf') + link('TNPSC archive ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx') + '</div>';
