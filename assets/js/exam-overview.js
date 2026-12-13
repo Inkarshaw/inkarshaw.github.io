@@ -55,6 +55,22 @@ const resourceOptions={
   ['Current affairs','Daily competitive-exam current affairs text.','current-affairs/text/']
  ]
 };
+const preparationProfiles={
+ 'upsc-capf':{
+  title:'CAPF Assistant Commandant Preparation',
+  coverage:'Official papers linked · No CAPF scoring',
+  summary:'Plan for Paper I and Paper II separately, then practise with the original UPSC question papers.',
+  intro:'Paper I is objective. For Paper II, practise essay writing, comprehension and précis. UPSC permits Hindi or English for the essay, but the comprehension and language components are in English.',
+  main:['Open the CAPF syllabus overview','syllabus-category.html?exam=capf#capf'],
+  resources:[
+   ['Paper I · General Ability and Intelligence','Use the syllabus to organise reasoning, general studies and current affairs. The daily digest is a shared revision resource, not a CAPF quiz.','current-affairs/text/','Read daily current affairs'],
+   ['Paper II · Essay and Comprehension','Use the shared UPSC writing timer for short descriptive practice. It does not grade CAPF essays, précis or comprehension.','answer-writing.html','Open shared answer writing'],
+   ['Original UPSC papers','Browse Paper I and Paper II by exam year. These are official paper links, not typed or scored ClearExams tests.','https://cms.upsc.gov.in/previous-exam-details/?q=Central+Armed+Police+Forces+%28ACs%29+Examination','Open official CAPF paper archive ↗']
+  ],
+  missing:['A source-verified, interactive CAPF past-paper bank','CAPF answer-key matched scoring and explanations','Dedicated full-length CAPF mocks'],
+  official:[['UPSC CAPF 2026 examination page ↗','https://www.upsc.gov.in/active-examinations/central-armed-police-forces-acs-examination-2026/'],['2026 written scheme and syllabus (PDF) ↗','https://www.upsc.gov.in/uploads/2026/07/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf#page=13']]
+ }
+};
 function showError(message){
  status.setAttribute('role','alert');status.textContent=message;
  const p=node(status,'p','Browse the exam directory to choose another examination.');
@@ -75,43 +91,49 @@ fetch('data/exams/all-exams-directory.json',{cache:'no-store'}).then(r=>{
   if(match){exam=match;category=group;break}
  }
  if(!exam||!category){showError('This examination is not in the current directory.');return}
- const href=localHref(exam.href);
+ const profile=Object.hasOwn(preparationProfiles,id)?preparationProfiles[id]:null;
+ const href=localHref(profile?profile.main[1]:exam.href);
  if(!href)throw Error('The linked study resource is not a valid ClearExams page');
- document.title=exam.name+' Resources | ClearExams';
+ document.title=(profile?profile.title:exam.name+' Resources')+' | ClearExams';
  $('breadExam').textContent=exam.name;
  $('examCategory').textContent=category.title;
  $('examName').textContent=exam.name;
- $('examCoverage').textContent=support[exam.level]||'Resource coverage under review';
- $('examSummary').textContent=exam.note||'Shared material available. Dedicated exam-specific material is not published.';
- $('availableIntro').textContent=exam.level==='foundation'
+ $('examCoverage').textContent=profile?.coverage||support[exam.level]||'Resource coverage under review';
+ $('examSummary').textContent=profile?.summary||exam.note||'Shared material available. Dedicated exam-specific material is not published.';
+ $('availableIntro').textContent=profile?.intro||(exam.level==='foundation'
   ?'The available links support general preparation. They are not official '+exam.name+' questions or a complete syllabus.'
-  :'ClearExams publishes the linked resource. Check its source labels and scoring limitations.';
+  :'ClearExams publishes the linked resource. Check its source labels and scoring limitations.');
  const main=$('mainResource');main.href=href;
- main.textContent=exam.level==='foundation'?'Open shared study resource':'Open published exam resource';
+ main.textContent=profile?profile.main[0]:exam.level==='foundation'?'Open shared study resource':'Open published exam resource';
  const cards=$('resourceCards');
- for(const [title,description,url] of resourceOptions[category.id]||[
+ for(const [title,description,url,label] of profile?.resources||resourceOptions[category.id]||[
   ['General practice','Questions shared across available competitive exams.','practice.html'],
   ['NCERT foundations','Foundation chapters, not dedicated exam questions.','ncert-school-book-quiz.html']
  ]){
   const div=node(cards,'article','','resource');
   node(div,'h3',title);node(div,'p',description);
-  const a=node(div,'a',url.startsWith('https:')?'Open official paper archive':'Open shared resource');
+  const a=node(div,'a',label||(url.startsWith('https:')?'Open official paper archive':'Open shared resource'));
   a.href=url;
   if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
  }
  const missing=$('missingItems');
- const absent=[
+ const absent=profile?.missing||[
   'A fully source-verified original '+exam.name+' question bank',
   'Official answer-key matched scoring and detailed solutions',
   'A dedicated full-length '+exam.name+' mock test',
   'An independently verified, up-to-date '+exam.name+' syllabus and recruitment notice'
  ];
- if(exam.level==='practice')absent.splice(2,1);
- if(exam.level==='guide')absent.splice(3,1);
- if(exam.level==='pyq')absent.splice(0,1);
+ if(!profile&&exam.level==='practice')absent.splice(2,1);
+ if(!profile&&exam.level==='guide')absent.splice(3,1);
+ if(!profile&&exam.level==='pyq')absent.splice(0,1);
  for(const item of absent)node(missing,'li',item);
  const official=officialHref(exam.officialUrl);
- if(official){
+ if(profile){
+  for(const [label,url] of profile.official){
+   const verified=officialHref(url);if(!verified)continue;
+   const a=node($('officialArea'),'a',label);a.href=verified;a.target='_blank';a.rel='noopener noreferrer';
+  }
+ }else if(official){
   const a=node($('officialArea'),'a',exam.officialLabel||'Official examination portal');
   a.href=official;a.target='_blank';a.rel='noopener noreferrer';
  }else{
