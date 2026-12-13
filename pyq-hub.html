@@ -304,6 +304,9 @@ $("clearFilters").addEventListener("click",()=>{visibleLimit=12;filters.search.v
   try{const r=await fetch("data/quizzes/verified-pyqs.json",{cache:"no-store"});if(r.ok){const list=await r.json();quizzes=Array.isArray(list)?list:[]}}catch(error){console.warn("Quiz counts unavailable",error)}
   const requestedBoard=[...new Set(catalog.map(x=>x.category))].find(x=>x.toLowerCase()===(initial.get("exam")||"").toLowerCase())||"";
    fillSelector(filters.family,[...new Set(catalog.map(x=>x.category))].sort(),"All boards",requestedBoard);updateChoices();
+  const requestedPaper=(initial.get("paperExam")||"").toLowerCase();
+  const matchingPaper=[...filters.exam.options].find(o=>o.value&&o.value.toLowerCase()===requestedPaper);
+  if(matchingPaper){filters.exam.value=matchingPaper.value;updateChoices();}
   if(initial.has("year"))filters.year.value=initial.get("year");render();
  }catch(error){$("pyqItems").textContent="Year-wise catalog could not load. Use the TNPSC, TNUSRB and UPSC official links below.";const block=document.createElement("p");block.className="pyq-links";for(const [name,url] of [["TNPSC","https://tnpsc.gov.in/english/answerkeys.aspx"],["TNUSRB","https://www.tnusrb.tn.gov.in/archivesquestionpapers-tnusrb.php"],["UPSC","https://www.upsc.gov.in/examinations/previous-question-papers"]]){const a=document.createElement("a");a.href=url;a.textContent=name+" official papers ↗";block.append(a)}$("pyqItems").append(block);$("catalogStats").textContent="Official archives remain available; the ClearExams index could not be loaded."}
 })();
