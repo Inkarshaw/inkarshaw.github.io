@@ -65,8 +65,22 @@ assert.equal(paper2024.firstQuestionPdfPage,3,'First original question is on PDF
 assert.equal(paper2024.annotatedSource,true,'Annotated source scans warn candidates about visible ticks');
 const keyManifest=JSON.parse(read('data/quizzes/original-final-keys.json'));
 assert.equal(keyManifest.schemaVersion,1);
-assert.equal(keyManifest.papers.length,5,'2015 Group I plus existing 2011/2022/2024/2025 keys');
-assert.deepEqual(keyManifest.papers.map(p=>p.id.match(/20\d{2}/)?.[0]).sort(),['2011','2015','2022','2024','2025']);
+// Match exact paper identities, not years: 2024 has separate Group I and Group IV keys.
+assert.deepEqual(keyManifest.papers.map(p=>p.id).sort(),[
+ 'tnpsc-group-i-2011-preliminary-general-knowledge-d',
+ 'tnpsc-group-i-2015-preliminary-general-studies',
+ 'tnpsc-group-i-2024-preliminary-general-studies',
+ 'tnpsc-group-iv-2022-general-tamil-general-studies',
+ 'tnpsc-group-iv-2024-general-tamil-general-studies',
+ 'tnpsc-group-iv-2025-general-tamil-general-studies',
+]);
+const groupI2024=newGroupIPapers.find(p=>p.year===2024);
+const groupI2024Key=keyManifest.papers.find(p=>p.id===groupI2024.id);
+assert.equal(groupI2024.answerKeyStatus,'official-final-key-mapped-subject-003');
+assert.equal(groupI2024Key.paperVersion,groupI2024.paperVersion);
+assert.equal(new URL(groupI2024Key.sourceUrl).pathname,new URL(groupI2024.answerKeyUrl).pathname);
+assert.equal(groupI2024Key.answers.length,groupI2024.questionCount);
+assert.equal(groupI2024Key.answers.filter(k=>k!=='ALL').length,194);
 const officialKey=keyManifest.papers.find(p=>p.id===paper2024.id);
 assert.equal(officialKey.id,paper2024.id);
 assert.equal(officialKey.paperVersion,paper2024.paperVersion);
@@ -230,4 +244,4 @@ assert.match(adapted,/Previous Year Question Quiz/);
 assert.match(adapted,/not verbatim full-paper transcriptions/);
 assert.match(read('sitemap.xml'),/pyq-original-paper\.html/);
 new vm.Script(js,{filename:'assets/js/pyq-original-paper.js'});
-console.log('Four official source-PDF sessions; Group I 2011 Series D plus Group IV 2024/2025 final keys verified by manifest; 2022 awaits scoring.');
+console.log('Original PDF sessions, exact final-key mappings and scoring safeguards passed.');
