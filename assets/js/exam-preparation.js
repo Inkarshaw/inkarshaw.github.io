@@ -17,6 +17,11 @@
     const body = catalog[exam.category], route = routes[exam.category] || {};
     try { localStorage.setItem('clearexamsTargetExamV1', exam.category); } catch { /* The preparation page does not require storage. */ }
     const group4 = id === 'tnpsc-group-4';
+    const group1 = id === 'tnpsc-group-1';
+    const group2 = id === 'tnpsc-group-2' || id === 'tnpsc-group-2a';
+    const group2a = id === 'tnpsc-group-2a';
+    const group1Preview = 'tnpsc-g1-2026-source-quiz.html';
+    const group2Practice = 'pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-gs-ccse2-2at-reviewed';
     const quizURL = 'daily-quiz.html?exam=' + encodeURIComponent(route.quizExam || body.name);
     const pyqURL = route.pyqRoute || '#papers';
     const quizSubjects = Array.isArray(route.quizSubjects) ? route.quizSubjects : [];
@@ -35,6 +40,8 @@
 
     const syllabusBlock = group4
       ? '<div id="group4Reader"></div>'
+      : group1 ? `<p>See the unit-wise syllabus, separated into Preliminary and Main examination papers.</p><div class="actions">${link('Open Group I unit-wise syllabus','tnpsc-group1-syllabus.html','button')}</div>`
+      : group2 ? `<p>Open the shared preliminary syllabus and Group IIA main syllabus. For Group II main papers, follow the applicable official notification.</p><div class="actions">${link('Open Group II / IIA syllabus','syllabus-category.html?exam=tnpsc#tnpsc-group-2-2a','button')}</div>`
       : `<p>${exam.syllabus ? 'Read the syllabus for this examination, organised by stage and subject.' : 'The exact syllabus depends on the current recruitment notice. Use the official source below.'}</p><div class="actions">${link(exam.syllabus ? 'Read this exam’s syllabus' : 'Official syllabus / notice ↗', syllabusURL(exam), 'button')}</div>`;
 
     const group4QuickStart = group4 ? `
@@ -52,12 +59,31 @@
         <p class="source">Diagnostic: 200 questions, 3 hours, official scanned paper, no sign-in.</p>
       </section>` : '';
 
+    const examQuickStart = group1 || group2 ? `
+      <section class="panel" aria-labelledby="tnpsc-quick-start">
+        <p class="eyebrow">${group1 ? 'Group I' : group2a ? 'Group IIA' : 'Group II'} study dashboard</p>
+        <h2 id="tnpsc-quick-start">What do you want to work on today?</h2>
+        <p>${group1 ? 'Use the unit-wise syllabus and practise with the 2026 bilingual paper. The 2026 preview does not award marks.' : 'Open the shared syllabus, bilingual topic notes and numbered 2025 prelims practice from here.'}</p>
+        <div class="actions">
+          ${link(group1 ? 'Open 2026 bilingual preview' : 'Practise 2025 prelims · GS and Aptitude',group1 ? group1Preview : group2Practice,'button')}
+          ${link('Read the syllabus','#syllabus')}
+          ${link('Study materials','#notes')}
+          ${link('Previous-year questions','#papers')}
+          ${link('Timed practice options','#mocks')}
+          ${group2 ? link(group2a ? 'Switch to Group II' : 'Switch to Group IIA','exam-preparation.html?exam='+(group2a?'tnpsc-group-2':'tnpsc-group-2a')) : ''}
+        </div>
+      </section>` : '';
+    const examStudyResource = group1 ? `<article class="resource"><h3>Group I topic practice</h3><p>Pick a topic from the Group I syllabus and revise with focused quizzes.</p>${link('Open Group I topic practice','tnpsc-group1-topic-practice.html')}</article>`
+      : group2 ? `<article class="resource"><h3>Group II / IIA topic notes</h3><p>Find syllabus-linked school-book and government-reference notes. Tamil is available on selected topics.</p>${link('Open topic notes','tn-school-notes.html')}</article>` : '';
+
     const mockBlock = group4
       ? `<p>Four TNPSC Group IV practice mocks are available. Each has 25 questions, a 30-minute timer, a question palette, mark-for-review, results and explanations.</p><div class="grid"><article class="resource"><h3>Mock Test 1</h3><p>Mixed General Studies, Aptitude and Tamil practice.</p>${link('Start Mock Test 1','tnpsc-group4-mock-1.html','button')}</article><article class="resource"><h3>Mock Test 2</h3><p>Polity, History, Geography, Science, Aptitude, Tamil and Tamil Nadu practice.</p>${link('Start Mock Test 2','tnpsc-group4-mock-2.html','button')}</article><article class="resource"><h3>Mock Test 3</h3><p>Another mixed set covering core Group IV preparation areas.</p>${link('Start Mock Test 3','tnpsc-group4-mock-3.html','button')}</article><article class="resource"><h3>Mock Test 4</h3><p>Aptitude and reasoning practice with worked solutions and topic-wise results.</p>${link('Start Mock Test 4','tnpsc-group4-mock-4.html','button')}</article></div><div class="actions">${link('View mock series & saved scores','tnpsc-group4-mocks.html')}</div><p class="source">These are shorter ClearExams practice mocks. Use the ${link('free full-length diagnostic','group4-diagnostic.html','')} for a 3-hour session with an official past paper. Mock progress and best scores are saved in this browser.</p>`
+      : group1 ? `<p>Use the optional 180-minute timer in the 2026 bilingual preview for a timed run. It saves selections but does not calculate a score. No dedicated Group I mock series is listed here.</p><div class="actions">${link('Open timed 2026 preview',group1Preview,'button')}${link('Browse Group I past papers','tnpsc-group1-pyq.html')}</div>`
+      : group2 ? `<p>No dedicated Group II / IIA full-length mock series is listed here. Use a separate timer with the official prelims booklet and answer key, or open the numbered GS and Aptitude reader for section practice.</p><div class="actions">${link('Open official paper links','#papers','button')}${link('Open 2025 GS and Aptitude reader',group2Practice)}</div>`
       : `<p>A dedicated full-length ${escape(exam.title)} mock-test series is not yet published on ClearExams. Until it is added, use this sequence:</p><ol><li>Finish one full syllabus revision.</li><li>Complete topic quizzes without notes.</li><li>Solve an official previous-year paper under the real time limit.</li><li>Record score, weak topics and time lost.</li><li>Revise only the weak areas and repeat another paper.</li></ol><div class="actions">${link('Practise Daily Quiz',quizURL,'button')}${link('Go to PYQs',pyqURL)}</div><p class="source">Dedicated exam-wise mock tests are coming soon.</p>`;
 
     host.innerHTML = `
-      ${group4QuickStart}
+      ${group4QuickStart || examQuickStart}
       <section class="panel" aria-labelledby="path-title"><p class="eyebrow">Your study roadmap</p><h2 id="path-title">6-step preparation path</h2><div class="grid">
         ${pathCard('1','Syllabus','Know exactly what to study.','#syllabus')}
         ${pathCard('2','Study materials','Build concepts topic by topic.','#notes')}
@@ -73,7 +99,7 @@
 
       <section class="panel" id="syllabus"><p class="eyebrow">Step 1</p><h2>${escape(exam.title)} syllabus</h2>${group4 ? '<div class="stats"><div class="stat"><strong>75</strong><span>General Studies</span></div><div class="stat"><strong>25</strong><span>Aptitude</span></div><div class="stat"><strong>100</strong><span>Language</span></div></div><p class="muted">Single paper at SSLC standard · syllabus code 496.</p>' : ''}${syllabusBlock}</section>
 
-      <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Read daily current affairs and revise with MCQs.</p>${link('Open Current Affairs','current-affairs/text/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
+      <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${examStudyResource}${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Read daily current affairs and revise with MCQs.</p>${link('Open Current Affairs','current-affairs/text/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
 
       <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>Topic quiz</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${link('Start Daily 10-question Quiz',quizURL,'button')}${extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
 
@@ -100,6 +126,8 @@
 
   function papers(exam,pyqURL) {
     if (exam.id === 'tnpsc-group-4') return '<p>Practise online without selecting your exam again. The 2022 text quiz is an editorial draft; not all wording has been verified against the source.</p><div class="actions">' + link('2024 full-length diagnostic','group4-diagnostic.html','button') + link('2022 text quiz · draft','tnpsc-g4-2022-quiz.html') + '</div><h3>Official papers and keys</h3><div class="actions">' + link('2025 Tamil + General Studies paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEAL_TAMIL_GS.pdf') + link('2025 permitted English + GS paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEARAL_ENGLISH_GS.pdf') + link('2025 final answer key ↗','https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/07_2025_CCSE_IV_FINAL_ANSWER_KEY.pdf') + link('TNPSC archive ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx') + '</div>';
+    if (exam.id === 'tnpsc-group-1') return '<p>Browse original papers by year, or open the ungraded 2026 bilingual preview.</p><div class="actions">' + link('Group I PYQs by year','tnpsc-group1-pyq.html','button') + link('2026 bilingual preview · ungraded','tnpsc-g1-2026-source-quiz.html') + '</div>';
+    if (exam.id === 'tnpsc-group-2' || exam.id === 'tnpsc-group-2a') return '<p>Study the 2025 common preliminary paper in numbered sections. Use the official source for the complete booklet and answer keys.</p><div class="actions">' + link('2025 GS and Aptitude · Q101–200','pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-gs-ccse2-2at-reviewed','button') + link('2025 General Tamil · Q1–100','pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-general-tamil-ccse2-2at-reviewed') + link('2025 General English · Q1–100','pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-general-english-ccse2-2ae-reviewed') + link('Official TNPSC papers and keys ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx') + '</div>';
     if (exam.category === 'tnpsc') return '<p>Select the exact group, stage and year in TNPSC’s official question-paper archive.</p>' + link('TNPSC question-paper archive ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx');
     if (exam.category === 'upsc') return '<p>Select the relevant examination and year from UPSC’s official previous-question-paper collection.</p>' + link('UPSC previous question papers ↗','https://upsc.gov.in/examinations/previous-question-papers');
     if (exam.category === 'tnusrb') return '<p>Choose the recruitment and year. Police Constable and SI papers have different patterns.</p>' + link('TNUSRB PYQ collection',pyqURL) + ' ' + link('TNUSRB official notices ↗',exam.official);
