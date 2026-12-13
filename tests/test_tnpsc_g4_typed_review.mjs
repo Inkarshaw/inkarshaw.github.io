@@ -389,3 +389,78 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  assert.match(get('answerReview').children[100].children[0].textContent,/final key ALL/);
  console.log('PASS Group IV 2019 full-paper flow: four choices, 200 positions, resume, 187 scored, 13 excluded');
 }
+
+{
+ const year=2018,d=JSON.parse(read('data/quizzes/tnpsc-g4-2018-typed-review.json'));
+ const official=[
+  'B A D B B B C C D C B C A C B A A A C D C A C B C A B B C D C A B D C B C D D A/D',
+  'C C D A C D D B B A B B B C D B B/C B C D B C C C B C B C C C C C A B B C C A B A',
+  'D A B A A D D C B A B D B A A B B/C A C A B C A ALL D C C B C C D B ALL B C B B D D C',
+  'B D A C C D B D A A B B A B B C A ALL B ALL B C A A A B B B ALL B B B C D ALL B D D B A',
+  'B D B A C A C B B C D C B C D B D B C C B C A D A B B/C ALL C C B A C B C D C A B B',
+ ].join(' ').split(' ');
+ const all=[104,113,138,140,149,155,188],cautions=[1,67];
+ assert.equal(official.length,200);
+ assert.deepEqual(d.questions.map(q=>q.keyToken),official);
+ assert.equal(d.practiceAudit.subjectCode,'001');
+ assert.equal(d.practiceAudit.finalKeyPdfPage,1);
+ assert.equal(d.practiceAudit.keyVersion,'A');
+ assert.equal(d.practiceAudit.verbatimCertified,false);
+ assert.equal(d.verifiedQuestionCount,0);
+ assert.equal(d.gradedQuestionCount,191);
+ assert.deepEqual(d.questions.filter(q=>q.keyToken==='ALL').map(q=>q.number),all);
+ assert.deepEqual(d.questions.filter(q=>q.scoringCaution).map(q=>q.number),cautions);
+ assert.equal(d.questions[85].text,'தமிழெண்களைக் கூட்டுக: ௫௮ + ௬௮ = ?');
+ assert.equal(d.questions[85].options.D,'௧௨௬');
+ for(const [i,q] of d.questions.entries()){
+  assert.equal(q.number,i+1);
+  assert.equal(q.language,i<100?'ta':'en');
+  assert.ok(q.sourcePdfPage>1&&q.text.trim());
+  assert.deepEqual(Object.keys(q.options),['A','B','C','D']);
+  assert.ok(Object.values(q.options).every(o=>o.trim()));
+  assert.deepEqual(q.accepted,[...all,...cautions].includes(i+1)?[]:official[i].split('/'));
+ }
+ for(const n of [40,57,97,187])assert.equal(d.questions[n-1].accepted.length,2);
+
+ const ids={},saved={};
+ class El {
+  constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
+  setAttribute(){} append(...v){this.children.push(...v);}
+  replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
+ }
+ const get=id=>ids[id]??=new El();
+ async function boot(){
+  vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
+   localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},
+   document:{getElementById:get,createElement:()=>new El()},confirm:()=>true,window:{scrollTo(){}},
+   fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
+  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false);
+ }
+ await boot();
+ for(let n=1;n<=200;n++){
+  get('palette').children[n-1].events.click();
+  assert.match(get('qMeta').textContent,new RegExp('Original question '+n+' / 200'));
+  assert.equal(get('pageLink').href,(n<=100?d.sourceTamilPaperUrl:d.sourcePaperUrl)+'#page='+d.questions[n-1].sourcePdfPage);
+  assert.equal(get('options').children.length,5);
+  const letter=official[n-1]==='ALL'?'A':official[n-1].split('/').at(-1);
+  get('options').children['ABCD'.indexOf(letter)+1].children[0].events.change();
+ }
+ await boot();
+ assert.match(get('qMeta').textContent,/Original question 200/);
+ assert.match(get('answered').textContent,/200 \/ 200/);
+ get('submit').events.click();
+ assert.equal(get('score').textContent,'191 / 191');
+ assert.match(get('resultInfo').textContent,/286\.5 \/ 286\.5 marks, 0 incorrect, 0 blank, 9 ungraded/);
+ assert.match(get('answerReview').children[0].children[0].textContent,/source caution/);
+ assert.match(get('answerReview').children[103].children[0].textContent,/final key ALL/);
+ get('backToQuiz').events.click();
+ for(const n of [40,57,97,187]){
+  get('palette').children[n-1].events.click();
+  const first=d.questions[n-1].accepted[0];
+  get('options').children['ABCD'.indexOf(first)+1].children[0].events.change();
+ }
+ get('submit').events.click();
+ assert.equal(get('score').textContent,'191 / 191');
+
+ console.log('PASS Group IV 2018 full-paper flow: four choices, 200 positions, resume, 191 scored, 9 excluded');
+}
