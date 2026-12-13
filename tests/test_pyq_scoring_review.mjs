@@ -39,7 +39,58 @@ const sourceIndex=json(draftRoot+'index.json');
 const editorialIndex=json(draftRoot+'editorial-source-pages/index.json');
 const sourceById=new Map(sourceIndex.entries.map(e=>[e.id,e]));
 const editorialById=new Map(editorialIndex.entries.map(e=>[e.id,e]));
+const archive=json('data/quizzes/pyq-yearwise-catalog.json').entries;
+const groupIV=cat.entries.filter(e=>e.exam==='TNPSC'&&e.paper.startsWith('Group IV'));
+assert.deepEqual(groupIV.map(e=>e.year).sort(),[2012,2013,2014,2016,2018,2019,2022,2024,2025]);
+for(const entry of groupIV){
+ const row=archive.find(e=>e.category==='TNPSC'&&e.exam==='Group IV'&&e.year===entry.year);
+ assert.equal(row.textQuiz,entry.link);
+ assert.equal(row.scorable,entry.scorable);
+ assert.equal(entry.typed,200);
+ assert.equal(entry.total,200);
+}
 for(const entry of newTyped){
+ if(/^tnpsc-g4-201[234689]$/.test(entry.id)){
+  const year=entry.year;
+  const d=json('data/quizzes/'+entry.id+'-typed-review.json');
+  assert.equal(entry.link,'tnpsc-g4-typed-review.html?year='+year);
+  assert.equal(entry.scorable,d.gradedQuestionCount);
+  assert.equal(d.year,year);
+  assert.equal(d.practiceAudit.verbatimCertified,false);
+  assert.equal(d.questions.filter(q=>q.accepted.length).length,entry.scorable);
+  assert.deepEqual(d.questions.map(q=>q.number),Array.from({length:200},(_,i)=>i+1));
+  if(year===2012){
+   assert.equal(entry.keyStatus,'tentative-only');
+   assert.equal(d.answerKeyUrl,null);
+   assert.equal(entry.scorable,0);
+   assert.ok(d.questions.every(q=>q.keyToken===null));
+  }else{
+   assert.equal(entry.keyStatus,'official-key-mapped-provisional');
+   assert.equal(d.practiceAudit.finalKeyQuestionCount,200);
+   assert.match(d.answerKeyUrl,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\/Document\/Answerkeyfinalresult\//i);
+   for(const q of d.questions){
+    assert.match(q.keyToken,/^(?:ALL|[ABCD](?:\/[ABCD])*)$/);
+    assert.deepEqual(q.accepted,q.keyToken==='ALL'||q.scoringCaution?[]:q.keyToken.split('/'));
+   }
+  }
+  // Continue to check the earlier subset URLs even after merging their catalogue cards.
+  if([2014,2016,2019].includes(year))for(const section of ['gt','gs']){
+   const bank=json('data/quizzes/tnpsc-group4-'+year+'-'+section+'-scored.json');
+   const draft=json(bank.sourceDraftPath);
+   assert.equal(draft.id,bank.sourceDraft);
+   assert.equal(bank.sourcePdf,draft.sourcePdf);
+   assert.deepEqual([...bank.excludedNumbers,...bank.questions.map(q=>q.number)].sort((a,b)=>a-b),
+    draft.questionCandidates.map(q=>q.number));
+   for(const q of bank.questions){
+    const source=draft.questionCandidates.find(item=>item.number===q.number);
+    assert.equal(q.text,source.text);
+    assert.ok(q.options[q.answer]&&d.questions[q.number-1].accepted.includes(q.answer),year+' Q'+q.number);
+   }
+   assert.ok(read('pyq-group4-'+year+'-'+section+'-scored.html').includes(entry.link));
+  }
+  continue;
+ }
+
  if(entry.id==='tnpsc-group-ii-iia-2024-general-english-ccse2e-reviewed'){
   const draft=json(draftRoot+entry.id+'.json');
   const scored=json('data/quizzes/tnpsc-group2-2024-ge-scored.json');

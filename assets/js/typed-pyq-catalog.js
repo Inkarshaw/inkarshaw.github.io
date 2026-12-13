@@ -156,7 +156,7 @@ Promise.allSettled([
  if(d.schemaVersion===1&&Array.isArray(d.entries)&&!d.entries.some(e=>
  !Number.isInteger(e.total)||!Number.isInteger(e.typed)||e.typed<0||e.typed>e.total||
  !Number.isInteger(e.scorable)||e.scorable<0||e.scorable>e.typed||!expectedLink.test(e.link)))
- entries=d.entries;catalogEntries=d.entries;
+ {entries=[...d.entries];catalogEntries=d.entries;}
  }
  if(results[1].status==='fulfilled'){
  try{adapted=collectAdapted(results[1].value)}catch{}
@@ -198,7 +198,8 @@ Promise.allSettled([
    typeof e.id==='string'&&/^[a-z0-9-]{10,120}$/.test(e.id)&&
    e.file===e.id+'.json'&&typeof e.paperName==='string'&&
    Number.isInteger(e.textPages)&&e.textPages>0&&
-   e.ungraded===true&&!entries.some(paper=>paper.id===e.id)&&!unique.has(e.id)&&unique.add(e.id));
+   e.ungraded===true&&!entries.some(paper=>paper.id===e.id||
+     (e.exam==='TNPSC Group IV'&&!/english/i.test(e.paperName)&&paper.id==='tnpsc-g4-'+e.year&&paper.typed===200&&paper.year===e.year))&&!unique.has(e.id)&&unique.add(e.id));
  }
 }
 if(results[6].status==='fulfilled'){

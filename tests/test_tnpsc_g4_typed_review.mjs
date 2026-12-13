@@ -543,3 +543,114 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
 
  console.log('PASS Group IV 2016 full-paper flow: four choices, 200 positions, resume, 191 scored, 9 excluded');
 }
+
+// Page 5 of each TNPSC Tamil Series A final key, in printed columns of 50.
+// ABCD entries are represented by ALL and remain outside the denominator.
+const historicalKeys={
+ 2013:[
+  'C B C B C C B A D B C C B D C D D B B B C C C A C D A A D D D B C D A C A D C C C A C B C C C C A C',
+  'D C B B C B A A D B A/B/C D A C C C C B C A D A B A C B A B C D C A B A B C B C A C C D B D B A ALL C D A',
+  'D C A D C A D D B C C D B B A B ALL A A D D B A D B B D C A B B C C D A ALL D C C B B A A ALL C C A B/C/D B B',
+  'A B A B A B A D C A/D D B B C B C C C B C B A C A B C C A C A B A B A B C A B C A D D B A C B B B C A',
+ ].join(' ').split(' '),
+ 2014:[
+  'C A A B D B C C B C C ALL C B A B C C A A B B B D A B B D A B D B ALL B B A B A B A A C B B D C C C B B',
+  'B ALL C B C D C A D B D D D B/D C ALL A ALL A C A B A C D D D A A B A C D A A A B B A D B C B B A B C A B B',
+  'A C C D D D B A C A A B C B A C D C D A ALL B A C ALL D B A B A/C C C C C C C B/C B C A C/D C D C A/B C D D C D',
+  'B A B D D B D D D A A B D C D B B D B D B C B B C D C A D B/D D C B B A B B B C C C D B C C A ALL B B A',
+ ].join(' ').split(' ')
+};
+const cases=[
+ {year:2012,code:'SGSY',score:0,figures:[51],pages:[29,51],cautions:[]},
+ {year:2013,code:'JTST3',score:186,figures:[103,128,130,135,164,177,183],pages:[21,49],
+  cautions:[62,79,80,110,113,150,160,192,198,200]},
+ {year:2014,code:'JSTT3',score:185,figures:[115,119,126,166,171,176],pages:[25,51],
+  cautions:[16,83,86,146,154,156,165]}
+];
+const savedAnswers=new Map();
+for(const {year,code,score,figures,pages,cautions} of cases){
+ const data=JSON.parse(read('data/quizzes/tnpsc-g4-'+year+'-typed-review.json'));
+ const official=historicalKeys[year]||Array(200).fill(null);
+ assert.equal(data.practiceAudit.subjectCode,code);
+ assert.equal(data.practiceAudit.finalKeyPdfPage,score?5:null);
+ assert.equal(data.practiceAudit.keyVersion,score?'A':null);
+ assert.equal(data.verifiedQuestionCount,0);
+ assert.equal(data.gradedQuestionCount,score);
+ assert.equal(data.typedPlayableCount,200);
+ assert.equal(data.questions.length,200);
+ assert.deepEqual(data.questions.map(q=>q.keyToken),official);
+ assert.deepEqual(data.questions.filter(q=>q.scoringCaution).map(q=>q.number),cautions);
+ assert.deepEqual(data.questions.filter(q=>q.sourceFigure).map(q=>q.number),figures);
+ if(year===2014){
+  assert.equal(data.questions[44].keyToken,'D');
+  assert.equal(data.questions[44].options.D,'க. சச்சிதானந்தன்');
+  assert.deepEqual(data.questions.slice(145,147).map(q=>q.sourcePdfPage),[24,24]);
+ }
+ if(score)assert.ok(data.answerKeyUrl.endsWith('.pdf#page=5'));
+ assert.ok(html.includes('id="year'+year+'"'));
+ assert.ok(read('pyq-hub.html').includes('tnpsc-g4-typed-review.html?year='+year));
+ const elements={};
+ class Element {
+  constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
+  setAttribute(){} append(...v){this.children.push(...v);}
+  replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
+ }
+ const get=id=>elements[id]??=new Element();
+ async function boot(){
+  vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
+   localStorage:{getItem:k=>savedAnswers.get(k),setItem:(k,v)=>savedAnswers.set(k,v)},
+   document:{getElementById:get,createElement:()=>new Element()},confirm:()=>true,window:{scrollTo(){}},
+   fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
+  await new Promise(done=>setImmediate(done));
+  assert.equal(get('quiz').hidden,false,get('loadStatus').textContent);
+ }
+ await boot();
+ assert.equal(get('keyLink').hidden,!score);
+ assert.match(get('answered').textContent,/^0 \/ 200/,'No answers from other years');
+ const visit=n=>get('palette').children[n-1].events.click();
+ const select=k=>get('options').children['ABCD'.indexOf(k)+1].children[0].events.change();
+ for(const q of data.questions){
+  const n=q.number,ta=year===2012?n>100:n<=100;
+  assert.equal(q.language,ta?'ta':'en');
+  assert.ok(q.sourcePdfPage>0&&q.sourcePdfPage<=pages[ta?0:1]);
+  assert.ok(q.text.trim()&&!/read original|consult the original|PDF-இல்/i.test(q.text));
+  assert.deepEqual(Object.keys(q.options),['A','B','C','D']);
+  assert.equal(new Set(Object.values(q.options)).size,4);
+  assert.ok(Object.values(q.options).every(v=>v.trim()&&!/read original/i.test(v)));
+  const token=official[n-1];
+  assert.deepEqual(q.accepted,!token||token==='ALL'||cautions.includes(n)?[]:token.split('/'));
+  visit(n);
+  assert.equal(get('stem').textContent,q.text);
+  assert.equal(get('options').children.length,5);
+  assert.equal(get('pageLink').href,(ta?data.sourceTamilPaperUrl:data.sourcePaperUrl)+'#page='+q.sourcePdfPage);
+  assert.equal(get('sourceFigure').hidden,!figures.includes(n));
+  if(q.sourceFigure){
+   assert.equal(get('sourceFigure').children[0].src,q.sourceFigure.src);
+   assert.ok(q.sourceFigure.alt.trim());
+   assert.equal(readFileSync(new URL('../'+q.sourceFigure.src,import.meta.url)).readUInt32BE(0),0x89504e47);
+  }
+  select(q.accepted.at(-1)||'A');
+ }
+ await boot();
+ assert.match(get('qMeta').textContent,/question 200 /);
+ assert.match(get('answered').textContent,/^200 \/ 200/);
+ get('submit').events.click();
+ assert.equal(get('answerReview').children.length,200);
+ assert.equal(get('score').textContent,score?score+' / '+score:'200 / 200 answered');
+ if(score){
+  assert.ok(get('resultInfo').textContent.includes('0 incorrect, 0 blank, '+(200-score)+' ungraded'));
+  get('backToQuiz').events.click();
+  for(const q of data.questions.filter(q=>q.accepted.length>1)){
+   visit(q.number);select(q.accepted[0]);
+  }
+  get('submit').events.click();assert.equal(get('score').textContent,score+' / '+score);
+  get('backToQuiz').events.click();visit(1);select('A');visit(2);get('clearAnswer').events.click();
+  get('submit').events.click();
+  assert.equal(get('score').textContent,(score-2)+' / '+score);
+  assert.match(get('resultInfo').textContent,/1 incorrect, 1 blank/);
+ }else{
+  assert.match(get('resultInfo').textContent,/No marks/);
+  assert.ok(get('answerReview').children.every(el=>el.children[0].textContent.includes('ungraded')&&!el.children.some(c=>/Official final key/.test(c.textContent||''))));
+ }
+ console.log('PASS Group IV '+year+': 200 questions, '+score+' scored, '+figures.length+' source figures and per-year resume');
+}
