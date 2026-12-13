@@ -214,9 +214,9 @@ if(year===2025){
   const q=d.questions[n-1];
   if(n===151){
    assert.ok(q.text&&q.options&&q.textTamil&&q.optionsTamil,'Adapted dice figure text is now available');
-   assert.equal(q.diagramPracticeMode,'dice-figure-text-equivalent');
-   assert.equal(q.diagramReviewStatus,'source-image-visual-comparison-required');
-   assert.match(q.figureProvenance,/not extracted\/verbatim original diagram/);
+   assert.equal(q.diagramPracticeMode,'source-scan-and-text-equivalent');
+   assert.equal(q.diagramReviewStatus,'source-image-checked');
+   assert.match(q.figureProvenance,/official TNPSC CCSEIVGT\/2025 specimen booklet/);
    assert.equal(q.options.A,'4');
    assert.match(q.text,/\{2, 3, 5\}/);
    assert.match(q.text,/\{1, 2, 3\}/);
@@ -232,6 +232,21 @@ if(year===2025){
   assert.equal(q.referenceReadingURL,'https://www.tnpscguide.com/exams/group-4/papers/group-4-2025-question-paper/'+srcPage);
 }
 if(year===2025){
+ assert.equal(d.practiceAudit.finalKeyQuestionCount,200);
+ assert.equal(d.practiceAudit.bookletQuestionCount,200);
+ assert.equal(d.practiceAudit.verbatimCertified,false);
+ assert.equal(d.practiceAudit.subjectCode,'496');
+ assert.equal(d.practiceAudit.finalKeyPdfPage,2);
+ assert.deepEqual(d.questions.map(q=>q.keyToken),sourceKeys.answers);
+ for(const q of d.questions) assert.deepEqual(q.accepted,q.keyToken==='ALL'?[]:q.keyToken.split('/'));
+ for(const n of [151,189]){
+  const fig=d.questions[n-1].sourceFigure;
+  assert.equal(fig.src,'assets/pyq-original/tnpsc-g4-2025-q'+n+'.png');
+  assert.equal(fig.sourcePdfPage,d.questions[n-1].sourcePdfPage);
+  assert.ok(fig.alt);
+  assert.ok(readFileSync(new URL('../'+fig.src,import.meta.url)).subarray(1,4).equals(Buffer.from('PNG')));
+ }
+ for(const n of [90,91,92]) assert.match(d.questions[n-1].passageTamil,/சுதேசி நாவாய்ச் சங்கத்தைப் பதிவு/);
  const keyedAll=d.questions.filter(q=>q.keyToken==='ALL').map(q=>q.number);
  assert.deepEqual(keyedAll,[6,56,74,107,112,138,161,162],'All eight special final-key ALL positions');
  assert.ok(d.questions.slice(100).every(q=>q.textTamil&&q.optionsTamil),'Every 2025 GS / Aptitude position should have a Tamil study translation');
@@ -246,8 +261,8 @@ if(year===2025){
   assert.equal(q.referenceReadingURL,'https://www.tnpscguide.com/exams/group-4/papers/group-4-2025-question-paper/'+page);
  }
  const fig=d.questions[188];
- assert.equal(fig.diagramPracticeMode,'field-book-figure-text-equivalent');
- assert.equal(fig.diagramReviewStatus,'source-image-visual-comparison-required');
+ assert.equal(fig.diagramPracticeMode,'source-scan-and-text-equivalent');
+ assert.equal(fig.diagramReviewStatus,'source-image-checked');
  assert.equal(fig.keyToken,'A');
  assert.equal(fig.options.A,'6550 m²');
  assert.equal((30/2)*50+((30+20)/2)*70+(20/2)*30+(50/2)*80+(50/2)*70,6550,'Field-book numeric text equivalence matches official key');
@@ -307,3 +322,4 @@ assert.match(read('pyq-hub.html'),/tnpsc-g4-typed-review\.html\?year=2024/);
 assert.match(read('pyq-hub.html'),/tnpsc-g4-typed-review\.html\?year=2025/);
 assert.match(read('sitemap.xml'),/tnpsc-g4-typed-review\.html/);
 console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 draft questions, 200 externally readable original slots each, key-mapped without fabricated local text.');
+

@@ -14,7 +14,7 @@ const externalSource=n=>readers?.years?.[year]?.pages?.find(p=>n>=p.start&&n<=p.
 const available=q=>q.sourceStatus==='typed-review-needed'&&q.textStatus==='editorial-draft-requires-source-proof'&&typeof q.text==='string'&&q.text.trim()&&q.options&&LETTERS.every(c=>typeof q.options[c]==='string'&&q.options[c].trim());
 const sourceMissing=q=>q.sourceStatus==='source-pdf-required';
 const get=n=>paper.questions[n-1];
-const audited=d=>year==='2024'&&d?.practiceAudit?.bookletQuestionCount===200&&d?.practiceAudit?.finalKeyQuestionCount===200&&d?.practiceAudit?.verbatimCertified===false;
+const audited=d=>d?.practiceAudit?.bookletQuestionCount===200&&d?.practiceAudit?.finalKeyQuestionCount===200&&d?.practiceAudit?.verbatimCertified===false;
 const auditText='Compared with the official booklet and final key; this is edited practice wording, not a verbatim reproduction.';
 const chooseNumber=()=>paper.questions.filter(available).map(q=>q.number);
 function loadSaved(){try{const s=JSON.parse(localStorage.getItem(storage)||'null');if(s&&typeof s.answers==='object'){answers=Object.fromEntries(Object.entries(s.answers).filter(([n,v])=>Number.isInteger(+n)&&+n>=1&&+n<=200&&LETTERS.includes(v)));current=Math.min(200,Math.max(1,+s.current||1));onlyTyped=s.onlyTyped!==false;allowPdfAnswers=s.allowPdfAnswers===true;}}catch(_){}}
@@ -35,7 +35,13 @@ $('stem').lang=ready&&q.language==='ta'?'ta':'en';
 const bilingual=ready&&typeof q.textTamil==='string'&&q.textTamil.trim()&&q.optionsTamil&&LETTERS.every(k=>typeof q.optionsTamil[k]==='string'&&q.optionsTamil[k].trim());
 $('stemTamil').hidden=!bilingual;
 $('stemTamil').textContent=bilingual?q.textTamil:'';
-$('sourceFlag').textContent=ready?((audited(paper)?auditText+' ':q.diagramPracticeMode?'Original figure replaced by editorial text-only equivalent; scanned diagram has NOT been visually checked. ':q.primaryTextLayerReviewed===true?'Official TNPSC PDF text layer checked · editorial wording / Tamil translation still need visual proofreading. ':q.sourceReviewStatus==='source-pdf-visual-proof-pending'?'Editorially adapted study text and choices · not verbatim; exact primary-PDF comparison still pending. ':'English/Tamil OCR or user draft · pending human comparison with original PDF. ')+(q.keyToken==='ALL'?'Final key marks ALL; special entry excluded from scored total.':'Official answer-key option mapping available.')):sourceMissing(q)?(q.sourceIssue||'Question '+q.number+' is image-only, incomplete OCR or otherwise not sufficiently reviewed to display as typed MCQ.'):'Question '+q.number+' needs editorial source verification before it can be played.';
+const passage=ready&&q.passageTamil;
+$('passageTamil').textContent=passage||'';
+$('passageTamil').hidden=!passage;
+const figure=$('sourceFigure'), originalFigure=ready&&year==='2025'&&[151,189].includes(q.number)&&q.sourceFigure?.src==='assets/pyq-original/tnpsc-g4-2025-q'+q.number+'.png';
+figure.replaceChildren(); figure.hidden=!originalFigure;
+if(originalFigure){const img=document.createElement('img');img.src=q.sourceFigure.src;img.alt=q.sourceFigure.alt;img.decoding='async';figure.append(img);}
+$('sourceFlag').textContent=ready?((audited(paper)?auditText+(originalFigure?' Original TNPSC figure shown. ':' '):q.diagramPracticeMode?'Original figure replaced by editorial text-only equivalent; scanned diagram has NOT been visually checked. ':q.primaryTextLayerReviewed===true?'Official TNPSC PDF text layer checked · editorial wording / Tamil translation still need visual proofreading. ':q.sourceReviewStatus==='source-pdf-visual-proof-pending'?'Editorially adapted study text and choices · not verbatim; exact primary-PDF comparison still pending. ':'English/Tamil OCR or user draft · pending human comparison with original PDF. ')+(q.keyToken==='ALL'?'Final key marks ALL; special entry excluded from scored total.':'Official answer-key option mapping available.')):sourceMissing(q)?(q.sourceIssue||'Question '+q.number+' is image-only, incomplete OCR or otherwise not sufficiently reviewed to display as typed MCQ.'):'Question '+q.number+' needs editorial source verification before it can be played.';
 $('unavailable').hidden=ready;
 const external=externalSource(q.number);$('externalTextLink').hidden=!external;if(external){$('externalTextLink').href=external;$('externalTextLink').textContent='Independent typed text · Q'+q.number;}
 $('pageLink').href=src(q);$('pageLink').textContent=q.sourcePdfPage?'Official PDF · page '+q.sourcePdfPage:'Read official PDF';
@@ -75,7 +81,8 @@ $('year'+year).setAttribute('aria-current','page');
 $('paperLink').href=d.sourcePaperUrl;$('keyLink').href=d.answerKeyUrl;
 const companion='pyq-original-paper.html?paper='+encodeURIComponent(d.paperId);
 $('companionLink').href=companion;$('fullPaper').href=companion;
-$('loadStatus').textContent=audited(d)?'Full 200-question practice paper reviewed. Four official ALL entries are excluded from indicative scoring. Open the PDF for exact wording.':typed.length+' / 200 numbered study texts available; '+(200-typed.length)+' without local readable practice text. All draft wording still requires original-PDF visual proof.'+(year==='2025'?' Q151 and Q189 use labelled text-only representations of figures; 200/200 means practice coverage, not verbatim certification.':'')+' The official-PDF answer-sheet companion remains available.';
+$('loadStatus').textContent=audited(d)?'Full 200-question practice paper reviewed. '+(d.originalQuestionCount-d.gradedQuestionCount)+' official ALL entries are excluded from indicative scoring. Open the PDF for exact wording.':typed.length+' / 200 numbered study texts available; '+(200-typed.length)+' without local readable practice text. All draft wording still requires original-PDF visual proof.'+(year==='2025'?' Q151 and Q189 use labelled text-only representations of figures; 200/200 means practice coverage, not verbatim certification.':'')+' The official-PDF answer-sheet companion remains available.';
 $('quiz').hidden=false;render();
 }).catch(e=>{$('loadStatus').textContent='Could not load source-checked question data: '+e.message;});
 })();
+
