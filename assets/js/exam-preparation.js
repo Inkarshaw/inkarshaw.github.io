@@ -15,7 +15,7 @@
     }
 
     const body = catalog[exam.category], route = routes[exam.category] || {};
-    localStorage.setItem('clearexamsTargetExamV1', exam.category);
+    try { localStorage.setItem('clearexamsTargetExamV1', exam.category); } catch { /* The preparation page does not require storage. */ }
     const group4 = id === 'tnpsc-group-4';
     const quizURL = 'daily-quiz.html?exam=' + encodeURIComponent(route.quizExam || body.name);
     const pyqURL = route.pyqRoute || '#papers';
@@ -37,11 +37,27 @@
       ? '<div id="group4Reader"></div>'
       : `<p>${exam.syllabus ? 'Read the syllabus for this examination, organised by stage and subject.' : 'The exact syllabus depends on the current recruitment notice. Use the official source below.'}</p><div class="actions">${link(exam.syllabus ? 'Read this exam’s syllabus' : 'Official syllabus / notice ↗', syllabusURL(exam), 'button')}</div>`;
 
+    const group4QuickStart = group4 ? `
+      <section class="panel" aria-labelledby="group4-quick-start">
+        <p class="eyebrow">Group IV study dashboard</p>
+        <h2 id="group4-quick-start">What do you want to work on today?</h2>
+        <p>Start with the free 2024 diagnostic to see where you stand, or go straight to the resource you need.</p>
+        <div class="actions">
+          ${link('Open free diagnostic','group4-diagnostic.html','button')}
+          ${link('Read the syllabus','#syllabus')}
+          ${link('Study materials','#notes')}
+          ${link('Previous-year questions','#papers')}
+          ${link('Timed practice mocks','#mocks')}
+        </div>
+        <p class="source">Diagnostic: 200 questions, 3 hours, official scanned paper, no sign-in.</p>
+      </section>` : '';
+
     const mockBlock = group4
-      ? `<p>Four TNPSC Group IV practice mocks are available. Each has 25 questions, a 30-minute timer, a question palette, mark-for-review, results and explanations.</p><div class="grid"><article class="resource"><h3>Mock Test 1</h3><p>Mixed General Studies, Aptitude and Tamil practice.</p>${link('Start Mock Test 1','tnpsc-group4-mock-1.html','button')}</article><article class="resource"><h3>Mock Test 2</h3><p>Polity, History, Geography, Science, Aptitude, Tamil and Tamil Nadu practice.</p>${link('Start Mock Test 2','tnpsc-group4-mock-2.html','button')}</article><article class="resource"><h3>Mock Test 3</h3><p>Another mixed set covering core Group IV preparation areas.</p>${link('Start Mock Test 3','tnpsc-group4-mock-3.html','button')}</article><article class="resource"><h3>Mock Test 4</h3><p>Aptitude and reasoning practice with worked solutions and topic-wise results.</p>${link('Start Mock Test 4','tnpsc-group4-mock-4.html','button')}</article></div><div class="actions">${link('View mock series & saved scores','tnpsc-group4-mocks.html')}</div><p class="source">These are shorter ClearExams practice mocks. A full-length simulation is planned. Completion status and best scores are saved in the browser and device used to take the tests.</p>`
+      ? `<p>Four TNPSC Group IV practice mocks are available. Each has 25 questions, a 30-minute timer, a question palette, mark-for-review, results and explanations.</p><div class="grid"><article class="resource"><h3>Mock Test 1</h3><p>Mixed General Studies, Aptitude and Tamil practice.</p>${link('Start Mock Test 1','tnpsc-group4-mock-1.html','button')}</article><article class="resource"><h3>Mock Test 2</h3><p>Polity, History, Geography, Science, Aptitude, Tamil and Tamil Nadu practice.</p>${link('Start Mock Test 2','tnpsc-group4-mock-2.html','button')}</article><article class="resource"><h3>Mock Test 3</h3><p>Another mixed set covering core Group IV preparation areas.</p>${link('Start Mock Test 3','tnpsc-group4-mock-3.html','button')}</article><article class="resource"><h3>Mock Test 4</h3><p>Aptitude and reasoning practice with worked solutions and topic-wise results.</p>${link('Start Mock Test 4','tnpsc-group4-mock-4.html','button')}</article></div><div class="actions">${link('View mock series & saved scores','tnpsc-group4-mocks.html')}</div><p class="source">These are shorter ClearExams practice mocks. Use the ${link('free full-length diagnostic','group4-diagnostic.html','')} for a 3-hour session with an official past paper. Mock progress and best scores are saved in this browser.</p>`
       : `<p>A dedicated full-length ${escape(exam.title)} mock-test series is not yet published on ClearExams. Until it is added, use this sequence:</p><ol><li>Finish one full syllabus revision.</li><li>Complete topic quizzes without notes.</li><li>Solve an official previous-year paper under the real time limit.</li><li>Record score, weak topics and time lost.</li><li>Revise only the weak areas and repeat another paper.</li></ol><div class="actions">${link('Practise Daily Quiz',quizURL,'button')}${link('Go to PYQs',pyqURL)}</div><p class="source">Dedicated exam-wise mock tests are coming soon.</p>`;
 
     host.innerHTML = `
+      ${group4QuickStart}
       <section class="panel" aria-labelledby="path-title"><p class="eyebrow">Your study roadmap</p><h2 id="path-title">6-step preparation path</h2><div class="grid">
         ${pathCard('1','Syllabus','Know exactly what to study.','#syllabus')}
         ${pathCard('2','Study materials','Build concepts topic by topic.','#notes')}
@@ -57,7 +73,7 @@
 
       <section class="panel" id="syllabus"><p class="eyebrow">Step 1</p><h2>${escape(exam.title)} syllabus</h2>${group4 ? '<div class="stats"><div class="stat"><strong>75</strong><span>General Studies</span></div><div class="stat"><strong>25</strong><span>Aptitude</span></div><div class="stat"><strong>100</strong><span>Language</span></div></div><p class="muted">Single paper at SSLC standard · syllabus code 496.</p>' : ''}${syllabusBlock}</section>
 
-      <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Daily exam-ready PDF revision material.</p>${link('Open Current Affairs','current-affairs/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
+      <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Read daily current affairs and revise with MCQs.</p>${link('Open Current Affairs','current-affairs/text/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
 
       <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>Topic quiz</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${link('Start Daily 10-question Quiz',quizURL,'button')}${extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
 
@@ -83,7 +99,7 @@
   function pathCard(number,title,text,href) {return `<article class="resource"><span class="status-tag open">Step ${number}</span><h3>${escape(title)}</h3><p>${escape(text)}</p><div class="actions"><a class="button secondary" href="${href}">Open step</a></div></article>`;}
 
   function papers(exam,pyqURL) {
-    if (exam.id === 'tnpsc-group-4') return '<p>Use official TNPSC papers and final answer keys to learn the real question style.</p><div class="actions">' + link('2025 Tamil + General Studies paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEAL_TAMIL_GS.pdf') + link('2025 permitted English + GS paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEARAL_ENGLISH_GS.pdf') + link('2025 final answer key ↗','https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/07_2025_CCSE_IV_FINAL_ANSWER_KEY.pdf') + link('TNPSC archive ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx') + '</div>';
+    if (exam.id === 'tnpsc-group-4') return '<p>Practise online without selecting your exam again. The 2022 text quiz is an editorial draft; not all wording has been verified against the source.</p><div class="actions">' + link('2024 full-length diagnostic','group4-diagnostic.html','button') + link('2022 text quiz · draft','tnpsc-g4-2022-quiz.html') + '</div><h3>Official papers and keys</h3><div class="actions">' + link('2025 Tamil + General Studies paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEAL_TAMIL_GS.pdf') + link('2025 permitted English + GS paper ↗','https://www.tnpsc.gov.in/Tentative/Document/07_2025_GENEARAL_ENGLISH_GS.pdf') + link('2025 final answer key ↗','https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/07_2025_CCSE_IV_FINAL_ANSWER_KEY.pdf') + link('TNPSC archive ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx') + '</div>';
     if (exam.category === 'tnpsc') return '<p>Select the exact group, stage and year in TNPSC’s official question-paper archive.</p>' + link('TNPSC question-paper archive ↗','https://www.tnpsc.gov.in/English/answerkeys.aspx');
     if (exam.category === 'upsc') return '<p>Select the relevant examination and year from UPSC’s official previous-question-paper collection.</p>' + link('UPSC previous question papers ↗','https://upsc.gov.in/examinations/previous-question-papers');
     if (exam.category === 'tnusrb') return '<p>Choose the recruitment and year. Police Constable and SI papers have different patterns.</p>' + link('TNUSRB PYQ collection',pyqURL) + ' ' + link('TNUSRB official notices ↗',exam.official);
