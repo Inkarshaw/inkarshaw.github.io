@@ -24,7 +24,7 @@
     const group2Practice = 'pyq-bulk-reader.html?paper=tnpsc-group-ii-iia-2025-gs-ccse2-2at-reviewed';
     const quizURL = 'daily-quiz.html?exam=' + encodeURIComponent(route.quizExam || body.name);
     const pyqURL = route.pyqRoute || '#papers';
-    const quizSubjects = Array.isArray(route.quizSubjects) ? route.quizSubjects : [];
+    const quizSubjects = !group1 && !group2 && Array.isArray(route.quizSubjects) ? route.quizSubjects : [];
     const subjectQuizLinks = quizSubjects.length
       ? '<div class="actions">' + quizSubjects.map(subject => link(subject, quizURL + '&subject=' + encodeURIComponent(subject))).join('') + '</div>'
       : '';
@@ -63,7 +63,7 @@
       <section class="panel" aria-labelledby="tnpsc-quick-start">
         <p class="eyebrow">${group1 ? 'Group I' : group2a ? 'Group IIA' : 'Group II'} study dashboard</p>
         <h2 id="tnpsc-quick-start">What do you want to work on today?</h2>
-        <p>${group1 ? 'Use the unit-wise syllabus and practise with the 2026 bilingual paper. The 2026 preview does not award marks.' : 'Open the shared syllabus, bilingual topic notes and numbered 2025 prelims practice from here.'}</p>
+        <p>${group1 ? 'Use the unit-wise syllabus and practise with the 2026 bilingual paper. The 2026 preview does not award marks.' : 'Open the shared syllabus, topic notes and numbered 2025 prelims practice from here.'}</p>
         <div class="actions">
           ${link(group1 ? 'Open 2026 bilingual preview' : 'Practise 2025 prelims · GS and Aptitude',group1 ? group1Preview : group2Practice,'button')}
           ${link('Read the syllabus','#syllabus')}
@@ -101,7 +101,7 @@
 
       <section class="panel" id="notes"><p class="eyebrow">Step 2</p><h2>Study materials & revision</h2><p>Study the syllabus topic by topic. Keep one revision page for every topic and add mistakes from practice sessions.</p><div class="grid">${examStudyResource}${primaryStudyResource}<article class="resource"><h3>Current Affairs</h3><p>Read daily current affairs and revise with MCQs.</p>${link('Open Current Affairs','current-affairs/text/')}</article><article class="resource"><h3>NCERT foundation</h3><p>Use official school textbooks for science, social science and mathematics fundamentals.</p>${link('Official NCERT textbooks ↗','https://ncert.nic.in/textbook.php')}</article><article class="resource"><h3>Revision method</h3><p>Write definitions, formulas, dates and one worked example per syllabus topic. Revisit errors before starting the next set.</p></article></div></section>
 
-      <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>Topic quiz</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${link('Start Daily 10-question Quiz',quizURL,'button')}${extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
+      <section class="panel" id="practice"><p class="eyebrow">Step 3</p><h2>Topic quiz</h2><p>Use short topic-wise quizzes for active recall. Every answer should teach you why the correct option is right and the other options are wrong.</p><div class="actions">${group1 ? link('Open Group I topic quizzes','tnpsc-group1-topic-practice.html','button') : group2 ? link('Open Group II / IIA GS and Aptitude practice',group2Practice,'button') : link('Start Daily 10-question Quiz',quizURL,'button')}${group1 || group2 ? '' : extraPracticeLinks}</div>${quizSubjects.length ? '<h3>Quick subject practice</h3><p class="source">Open a complete 10-question subject bank for this exam.</p>'+subjectQuizLinks : ''}</section>
 
       <section class="panel" id="papers"><p class="eyebrow">Step 4</p><h2>Previous-year questions (PYQs)</h2>${papers(exam,pyqURL)}</section>
 
