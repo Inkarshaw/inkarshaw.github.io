@@ -20,6 +20,11 @@ assert.match(catalog.mainsArchiveUrl,/tnpsc\.gov\.in\/English\/descriptive-quest
 const keyByYear=new Map(catalog.entries.map(e=>[e.year,e]));
 const practice=new Map(companions.papers.filter(p=>p.exam==='Group I'||p.year===2011).map(p=>[p.id,p]));
 assert.equal(practice.size,9);
+const companionKeyStatus=new Map([
+ [2024,'official-final-key-mapped-subject-003'],
+ [2015,'official-final-key-GS0811-omega'],
+ [2011,'official-final-key-series-d'],
+]);
 for(const year of [2026,2025,2024,2022,2021,2019,2017,2015,2011]){
  const e=keyByYear.get(year),p=practice.get(e.practicePaperId);
  assert.ok(p,'Missing 200-answer paper '+year);
@@ -29,7 +34,7 @@ for(const year of [2026,2025,2024,2022,2021,2019,2017,2015,2011]){
  assert.equal(p.transcriptionStatus,'not-transcribed');
  assert.match(p.paperUrl,/^https:\/\/(?:www\.)?tnpsc\.gov\.in\//i);
  assert.equal(e.paperUrl,p.paperUrl);
- assert.equal(p.answerKeyStatus,year===2015?'official-final-key-GS0811-omega':year===2011?'official-final-key-series-d':'official-pdf-only','Only separately checked matching booklet keys enable PDF companion scoring');
+ assert.equal(p.answerKeyStatus,companionKeyStatus.get(year)??'official-pdf-only','Matching booklet key status: '+year);
 }
 assert.equal(catalog.entries.filter(x=>x.typedUrl).length,years.length,'Every indexed prelims year has a typed reader');
 const typedStarterCounts=new Map([[2015,200],[2017,200],[2019,200],[2021,200],[2022,200],[2024,200],[2025,200]]);
