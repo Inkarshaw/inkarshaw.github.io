@@ -101,9 +101,21 @@ const title=element('h2','',e.paper);card.append(title);
 const metrics=element('div','metrics');const large=element('strong','',String(e.typed));const small=element('span','', 'of '+e.total+' question positions available as text');metrics.append(large,small);card.append(metrics);
 const track=element('div','track');track.setAttribute('aria-label',e.typed+' of '+e.total+' positions typed');
 const fill=element('span');fill.style.width=(100*e.typed/e.total).toFixed(1)+'%';track.append(fill);card.append(track);
-card.append(element('div','status',e.level+' · '+(e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified')));
+const preview=e.id==='tnpsc-g1-2026'&&e.bilingualSourceTypedUrl==='tnpsc-g1-2026-source-quiz.html';
+const practiceOnly=e.id==='tnpsc-g1-2022'&&e.practiceOnlyScorable===190;
+const scoring=practiceOnly?'190 practice only · booklet match pending':e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified';
+card.append(element('div','status',e.level+' · '+scoring));
 card.append(element('p','',e.sourceStatus));
-if(expectedLink.test(e.link)){const a=element('a','play',e.ungradedLink?'Practise '+e.scorable+' scored items':e.typed===e.total?'Start full text quiz':'Open available text');a.href=e.link;card.append(a)}
+const primary=preview?e.bilingualSourceTypedUrl:e.link;
+const alternate=preview?e.link:e.alternateLink;
+if(expectedLink.test(primary)){
+ const a=element('a','play',e.ungradedLink?'Practise '+e.scorable+' scored items':alternate?'Start bilingual quiz':e.typed===e.total?'Start full text quiz':'Open available text');
+ a.href=primary;card.append(a);
+}
+if(alternate&&expectedLink.test(alternate)){
+ const a=element('a','official-link',preview?'Earlier study set':'English study set · ungraded');
+ a.href=alternate;card.append(a);
+}
 if(e.ungradedLink&&expectedLink.test(e.ungradedLink)){const a=element('a','official-link','Read all '+e.typed+' items (remaining ungraded)');a.href=e.ungradedLink;card.append(a)}
 cards.append(card);
 }

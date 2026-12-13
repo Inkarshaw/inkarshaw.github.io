@@ -183,7 +183,13 @@ for(const entry of newTyped){
  assert.match(entry.id,/^tnpsc-g1-\d{4}$/, 'Unknown typed paper must gain explicit scoring checks');
  const matching=group1Years.entries.find(x=>x.year===entry.year);
  assert.ok(matching&&matching.typedQuestionCount===entry.typed);
- assert.equal(matching.provisionallyScorable,entry.scorable,'Newly listed typed year gets its separately maintained key status');
+ if(matching.bilingualSourceTypedUrl){
+  assert.equal(entry.link,matching.bilingualSourceTypedUrl);
+  assert.equal(entry.alternateLink,matching.typedUrl);
+  assert.equal(matching.provisionallyScorable,0,'The earlier English set stays ungraded');
+  assert.equal(matching.bilingualSourceTypedIndicativeScorable,entry.scorable);
+  assert.equal(matching.bilingualSourcePracticeOnly,entry.practiceOnlyScorable);
+ }else assert.equal(matching.provisionallyScorable,entry.scorable,'Indexed year matches its own key status');
 }
 const g26=json('data/quizzes/tnpsc-group-i-2026-prelims-text.json');
 assert.equal(g26.keyedAnswerCount,0,'Do not invent unmapped 2026 keys');

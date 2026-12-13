@@ -73,8 +73,27 @@ for(const y of [2014,2013,2010,2009,2007]){
 assert.match(page,/data\/quizzes\/tnpsc-group1-all-years\.json/);
 assert.match(page,/tnpsc-group1-syllabus\.html/);
 assert.match(page,/descriptive-questions\.html/);
-assert.match(page,/not a digitized text quiz/i);
-assert.match(page,/Full 200-position original-number-aligned typed practice/i);
+assert.match(page,/PDF answer sheet opens the source beside a separate set of answer buttons/i);
+assert.match(page,/all 200 questions/i);
+assert.match(page,/Each paper follows the original question numbers/i);
+assert.match(page,/x\.bilingualSourceTypedUrl,true/);
+const hub=read('pyq-hub.html');
+const merge=hub.slice(hub.indexOf('function mergeGroupI('),hub.indexOf('let visibleLimit='));
+const indexYearRows=JSON.parse(read('data/quizzes/pyq-yearwise-catalog.json')).entries;
+const mergeGroupI=vm.runInNewContext(merge+';mergeGroupI');
+const merged=mergeGroupI(indexYearRows,catalog);
+const cards=merged.filter(e=>e.category==='TNPSC'&&e.exam==='Group I');
+assert.deepEqual(Array.from(cards,e=>e.year).sort(),[...years].sort());
+assert.equal(merged.length-cards.length,indexYearRows.filter(e=>e.category!=='TNPSC'||e.exam!=='Group I').length);
+for(const row of cards){
+ const e=keyByYear.get(row.year);
+ assert.equal(row.groupIQuiz,e.bilingualSourceTypedUrl||e.typedUrl);
+ assert.equal(row.scorable,e.bilingualSourceTypedIndicativeScorable??e.provisionallyScorable);
+ assert.equal(row.practiceOnly,row.year===2022?190:undefined);
+ assert.ok(existsSync(new URL('../'+row.groupIQuiz.split('?')[0],import.meta.url)));
+}
+const badIndex={schemaVersion:1,entries:[{...keyByYear.get(2024),typedUrl:'invalid',bilingualSourceTypedUrl:'invalid'}]};
+assert.equal(mergeGroupI([],badIndex).length,0);
 assert.match(page,/2015 text set now has all 200 original-numbered English adaptations/i);
 assert.match(page,/Source gaps/);
 assert.match(read('pyq-hub.html'),/href="tnpsc-group1-pyq\.html"/);

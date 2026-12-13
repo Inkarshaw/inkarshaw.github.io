@@ -12,7 +12,53 @@ assert.ok(cat.entries.reduce((n,e)=>n+e.typed,0)>=3300);
 assert.ok(cat.entries.filter(e=>e.typed===e.total).length>=20,'Retain the original numbered text sets');
 const by=id=>{const e=cat.entries.find(x=>x.id===id);assert.ok(e,'Missing catalogue '+id);return e;};
 for(const e of cat.entries){assert.ok(['TNPSC','TNUSRB','UPSC'].includes(e.exam));assert.ok(Number.isInteger(e.total)&&Number.isInteger(e.typed)&&Number.isInteger(e.scorable));assert.ok(e.typed<=e.total&&e.scorable<=e.typed);assert.ok(e.sourceStatus.length>16);assert.ok(existsSync(new URL('../'+e.link.split('?')[0],import.meta.url)),'Quiz route missing: '+e.link);}
-for(const year of [2015,2017,2019,2021,2022,2024,2025]){const entry=by('tnpsc-g1-'+year);assert.equal(entry.typed,200);assert.equal(entry.scorable,year===2015?192:year===2017?189:0);assert.equal(entry.link,'tnpsc-group1-typed-years.html?year='+year);}
+for(const year of [2015,2017,2019,2021,2022,2024,2025]){
+ const entry=by('tnpsc-g1-'+year);
+ assert.equal(entry.typed,200);
+ assert.equal(entry.scorable,({2015:192,2017:189,2024:194})[year]??0);
+ assert.equal([2022,2024].includes(year)?entry.alternateLink:entry.link,'tnpsc-group1-typed-years.html?year='+year);
+}
+const allGroupI=json('data/quizzes/tnpsc-group1-all-years.json').entries;
+for(const year of [2022,2024,2026]){
+ const entry=by('tnpsc-g1-'+year),source=json('data/quizzes/tnpsc-group1-'+year+'-source-transcription.json');
+ const listing=allGroupI.find(e=>e.year===year),url='tnpsc-g1-'+year+'-source-quiz.html';
+ assert.equal(listing.bilingualSourceTypedUrl,url);
+ assert.equal(listing.bilingualSourceTypedQuestionCount,200);
+ assert.equal(listing.bilingualSourceTypedIndicativeScorable,entry.scorable);
+ assert.equal(year===2026?entry.bilingualSourceTypedUrl:entry.link,url);
+ const loader=year===2026?'assets/js/tnpsc-g1-2026-source-quiz.js':url;
+ if(loader!==url)assert.ok(read(url).includes(loader));
+ assert.ok(read(loader).includes('tnpsc-group1-'+year+'-source-transcription.json'));
+ assert.equal(source.year,year);
+ assert.deepEqual(source.questions.map(q=>q.number),Array.from({length:200},(_,i)=>i+1));
+ for(const q of source.questions){
+  assert.ok(q.text.trim()&&q.tamilText.trim());
+  assert.ok([q.options,q.tamilOptions].every(o=>o.length===5&&o.every(x=>x.trim())));
+ }
+ assert.equal(source.questions.filter(q=>q.accepted.length).length,entry.scorable);
+ if(year===2026){
+  assert.equal(entry.link,'tnpsc-g1-2026-quiz.html','Preserve earlier study attempts');
+  assert.equal(entry.scorable,0);
+  assert.equal(source.coverage.finalScorable,0);
+  continue;
+ }
+ const key=year===2022?json('data/quizzes/tnpsc-group1-2022-final-key-source.json'):
+  json('data/quizzes/original-final-keys.json').papers.find(p=>p.id==='tnpsc-group-i-2024-preliminary-general-studies');
+ assert.equal(key.answers.length,200);
+ if(year===2022){
+  assert.equal(key.printedKeyVersion,'A');
+  assert.equal(key.paperSeries,'β');
+  assert.equal(source.provisionalScoring.approvedOfficial,false);
+  assert.equal(entry.scorable,0);
+  assert.equal(entry.practiceOnlyScorable,190);
+  assert.equal(entry.practiceOnlyScorable,listing.bilingualSourcePracticeOnly);
+  assert.equal(source.questions.filter(q=>q.provisionalAccepted.length).length,entry.practiceOnlyScorable);
+ }
+ for(const q of source.questions){
+  const token=key.answers[q.number-1];
+  assert.deepEqual(year===2022?q.provisionalAccepted:q.accepted,token==='ALL'?[]:token.split('/'));
+ }
+}
 const g2011=json('data/quizzes/tnpsc-g1-2011-series-d-typed.json');
 assert.equal(by('tnpsc-g1-2011').typed,g2011.questionCountInTypedSet);
 assert.equal(by('tnpsc-g1-2011').scorable,g2011.scorableQuestionCount);
