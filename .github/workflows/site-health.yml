@@ -140,8 +140,12 @@ jobs:
                       raise SystemExit(f"{family}.quizSubjects entry {subject} has only {count} valid questions; need 10")
           catalog = json.loads(pathlib.Path("data/exams/exam-catalog.json").read_text(encoding="utf-8"))
           catalog_ids = {item["id"] for body in catalog.values() for item in body.get("items", [])}
-          syllabus_text = pathlib.Path("syllabus.html").read_text(encoding="utf-8")
+          # Syllabus pages share their examination definitions through this script.
+          syllabus_text = pathlib.Path("assets/js/syllabus-hub.js").read_text(encoding="utf-8")
           syllabus_ids = set(re.findall(r"""\bid\s*:\s*['"]([^'"]+)['"]""", syllabus_text))
+
+          if not syllabus_ids:
+              raise SystemExit("No syllabus examination IDs found in assets/js/syllabus-hub.js")
 
           if set(routes) - set(catalog):
               raise SystemExit("exam-routes.json contains unknown exam families: " + ", ".join(sorted(set(routes) - set(catalog))))
@@ -184,6 +188,7 @@ jobs:
           node --check assets/js/exam-common.js
           node --check assets/js/exam-preparation.js
           node --check assets/js/exam-posts.js
+          node --check assets/js/syllabus-hub.js
           node --check assets/js/pwa.js
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
