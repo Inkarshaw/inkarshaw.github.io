@@ -13,30 +13,9 @@
   "mirroredFinalKeyVisuallyChecked": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 96,
-  "withheld": [
-    {
-      "number": 25,
-      "secondaryAnswer": "B",
-      "reason": "Secondary provisional key B (2:1). Mixing by equal weight units instead gives D (6:5): 6 units of X contain 2 gold and 4 silver; 5 units of Y contain 2 gold and 3 silver. The meaning of 'parts' is ambiguous."
-    },
-    {
-      "number": 47,
-      "secondaryAnswer": "B",
-      "reason": "Stored options A and C are duplicated. The calculated ratio 3/2 agrees with B, but original options require visual verification."
-    },
-    {
-      "number": 56,
-      "secondaryAnswer": "D",
-      "reason": "For the stored wording, letting each third of BC have length t gives 81−36=3t², hence t²=15, AB²=21, AC²=156, and AC=2√39 (B), conflicting with transcribed key D. Original stem and option order need visual review."
-    },
-    {
-      "number": 63,
-      "secondaryAnswer": "D",
-      "reason": "Stored AD=7.2 cm conflicts with indexed source reading 7√2 cm; both statements also imply the former. Although D follows from altitude theorem, the original numerical wording requires verification."
-    }
-  ],
-  "answerLetters": "BAACCDCCBDDCCAACDBCCDDAAXCDDBADAACCBCDAADCADCBXABCDBCBAXBDBCDCXDBAACCBBABBABCCBBBBACCABCBDBCBCBADBDC",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "BAACCDCCBDDCCAACDBCCDDAADCDDBADAACCBCDAADCADCBBABCDBCBADBDBCDCDDBAACCBBABBABCCBBBBACCABCBDBCBCBADBDC",
   "sourceUrls": [
     "https://upscmocktest.in/papers/combined-defence-services-2026-elementary-mathematics-examination-2",
     "https://www.wishwas.in/cds/papers/2026-ii-maths",
@@ -44,10 +23,13 @@
     "https://www.wishwas.in/cds/papers/2026-ii-maths/3",
     "https://www.wishwas.in/cds/papers/2026-ii-maths/4",
     "https://upsc.gov.in/uploads/2026/09/QP-CDSE-II-26-ELEMENTARY-MATHEMATICS-140926.pdf",
-    "https://www.karmasandhan.com/upsc-cds-2-answer-key-2026"
+    "https://www.karmasandhan.com/upsc-cds-2-answer-key-2026",
+    "https://cdn.testbook.com/1789559583249-cds%202%20maths%20answer%20key.pdf/1789559583.pdf",
+    "https://www.cavalier.in/cds-pyq/2026-ii-maths"
   ],
   "sourceAnswerTables": {
-    "secondaryProvisional": "BAACCDCCBDDCCAACDBCCDDAABCDDBADAACCBCDAADCADCBBABCDBCBADBDBCDCDDBAACCBBABBABCCBBBBACCABCBDBCBCBADBDC"
+    "secondaryProvisional": "BAACCDCCBDDCCAACDBCCDDAABCDDBADAACCBCDAADCADCBBABCDBCBADBDBCDCDDBAACCBBABBABCCBBBBACCABCBDBCBCBADBDC",
+    "mirroredProvisionalText": "BAACCDCCBDDCCAACDBCCDDAABCDDBADAACCBCDAADCADCBBABCDBCBADBDBCDCDDBAACCBBABBABCCBBBBACCABCBDBCBCBADBDC"
   },
   "notes": [
     {
@@ -55,5 +37,67 @@
       "reason": "Let t=sin x; given cos²x+cos⁴x=1 implies t²+t=1. Thus (t+t²)²=1, confirming D despite prior review flag."
     }
   ],
-  "verification": "Transcribed all 100 positions from the publicly visible Series A table on UPSC Mock Test. Compared stored stems and option text, independently checked mathematical issues and WishWas Q25 discrepancy. Official landing page redirects to search; official booklet PDF retrieval failed. Four exclusions are local, not confirmed official drops. Validated sequential numbering and nonempty choices. JavaScript syntax and isolated scoring test passed; live browser and verbatim audit pending."
+  "verification": "Read the complete Series A table from the retrieved Testbook-hosted provisional-key PDF text, confirming 100 scoring positions and no provisional drops. Screenshot retrieval failed for both key and original booklet; no visual authentication claimed. Independently reviewed all 100 stored stems/options and compared selected indexed official text and Cavalier worked solutions by question wording. Corrected erroneous prior Q56 review rationale; Q25 editorial D differs from mirrored B. Q63 altitude transcription discrepancy does not affect data sufficiency. All 100 sequential questions and nonempty choices, JavaScript syntax and isolated scoring tests validated. Full original-text/figure audit, final key and live browser testing pending.",
+  "mirroredProvisionalKeyTextChecked": true,
+  "mirroredProvisionalKeyVisuallyChecked": false,
+  "mirroredProvisionalKeyScoringPositions": 100,
+  "mirroredProvisionalKeyDroppedQuestions": [],
+  "editorialKeyOverrides": {
+    "25": {
+      "mirrored": "B",
+      "practice": "D",
+      "reason": "For equal-weight units, the gold fractions of X, Y and Z are 1/3, 2/5 and 4/11. Alligation gives X:Y=(2/5−4/11):(4/11−1/3)=6:5. The mirrored provisional table says B (2:1); that can describe two three-unit recipe batches of X to one five-unit batch of Y, not the ratio of alloy weights. ClearExams uses D for the standard weight interpretation."
+    }
+  },
+  "revalidation": {
+    "previousScorable": 96,
+    "restored": [
+      {
+        "number": 25,
+        "answer": "D",
+        "reason": "For equal-weight units, the gold fractions of X, Y and Z are 1/3, 2/5 and 4/11. Alligation gives X:Y=(2/5−4/11):(4/11−1/3)=6:5. The mirrored provisional table says B (2:1); that can describe two three-unit recipe batches of X to one five-unit batch of Y, not the ratio of alloy weights. ClearExams uses D for the standard weight interpretation."
+      },
+      {
+        "number": 47,
+        "answer": "B",
+        "reason": "sin²x ranges from 0 to 1, so the maximum and minimum of sin²x+2 are 3 and 2. The answer is 3/2. Indexed booklet text also repeats A and C as 2; neither duplicate is correct. Original image remains unverified."
+      },
+      {
+        "number": 56,
+        "answer": "D",
+        "reason": "The stored question is the well excavation problem, not the unrelated triangle problem described in the old review report. Excavated volume is π(1.75)²×16=49π m³. Cone volume is π×7²×h/3, giving h=3 m. D matches the mirrored provisional key."
+      },
+      {
+        "number": 63,
+        "answer": "D",
+        "reason": "The altitude theorem gives BD×CD=AD² directly; neither extra statement is needed. The stored AD=7.2 cm and indexed English extraction AD=7√2 cm disagree, but the sufficiency answer D holds for either reading. Original page image is still needed for numerical transcription."
+      }
+    ],
+    "scope": "All 100 stored stems/options reviewed mathematically; four previously withheld positions restored. Full mirror-text table compared with earlier secondary transcription.",
+    "mirrorVsEarlier": [],
+    "changes": [
+      {
+        "number": 25,
+        "previous": "X",
+        "now": "D"
+      },
+      {
+        "number": 47,
+        "previous": "X",
+        "now": "B"
+      },
+      {
+        "number": 56,
+        "previous": "X",
+        "now": "D"
+      },
+      {
+        "number": 63,
+        "previous": "X",
+        "now": "D"
+      }
+    ],
+    "originalScreenshotRetrieved": false,
+    "provisionalKeyScreenshotRetrieved": false
+  }
 }
