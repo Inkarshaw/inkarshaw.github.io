@@ -1,0 +1,33 @@
+/* Group II/IIA 2025: tentative specimen-key practice, not final-key certification. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),variant=document.body.dataset.variant, isTamil=variant==='ta';
+if(!['ta','en'].includes(variant))return;
+const ids={ta:'tnpsc-group-ii-iia-2025-general-tamil-ccse2-2at-reviewed',en:'tnpsc-group-ii-iia-2025-general-english-ccse2-2ae-reviewed',gs:'tnpsc-group-ii-iia-2025-gs-ccse2-2at-reviewed'};
+const store='clearexams-group2-2025-'+variant+'-v1', letters=['A','B','C','D','E'];
+let questions=[],state,timer;
+const fresh=()=>({answers:Array(200).fill(null),flags:Array(200).fill(false),index:0,deadline:null,submitted:false});
+const valid=s=>s&&Array.isArray(s.answers)&&s.answers.length===200&&s.answers.every(a=>a===null||letters.includes(a))&&Array.isArray(s.flags)&&s.flags.length===200&&s.flags.every(x=>typeof x==='boolean')&&Number.isInteger(s.index)&&s.index>=0&&s.index<200&&(s.deadline===null||Number.isFinite(s.deadline))&&typeof s.submitted==='boolean';
+function save(){try{localStorage.setItem(store,JSON.stringify(state))}catch{}}
+function grade(q,a){return q.key===null?'ungraded':a===null?'blank':a===q.key?'correct':'incorrect'}
+function stats(){const r={correct:0,incorrect:0,blank:0,ungraded:0};questions.forEach((q,i)=>r[grade(q,state.answers[i])]++);return r}
+function tick(){if(!state||state.deadline===null){$('timer').textContent='Not started';return}if(state.submitted){$('timer').textContent='Submitted';return}const n=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$('timer').textContent=Math.floor(n/3600)+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n)finish(true)}
+function finish(expired=false){if(state.submitted)return;if(!expired&&!confirm('Submit and view tentative practice marks?'))return;state.submitted=true;save();render();tick()}
+function go(i){state.index=Math.max(0,Math.min(199,i));save();render()}
+function render(){const q=questions[state.index],a=state.answers[state.index],i=state.index,n=state.answers.filter(Boolean).length;
+$('position').textContent='Question '+q.number+' / 200 · '+(q.number<=100?(isTamil?'General Tamil':'General English'):'General Studies & Aptitude');
+$('progress').value=n;$('count').textContent=n+' / 200 answered';$('stem').textContent=q.text;$('stem').lang=q.number<=100&&isTamil?'ta':'en';
+$('source').href=q.pdf+'#page='+q.sourcePdfPage;$('source').textContent='Original booklet · PDF page '+q.sourcePdfPage+(q.number>100&&!isTamil?' (Tamil-version GS source)':'');
+$('caution').textContent=q.key===null?'Expert committee review pending: no marks assigned.':(q.issues||[]).join(' ');
+$('caution').hidden=!$('caution').textContent;
+$('options').replaceChildren();for(const l of letters){const b=document.createElement('button');b.type='button';b.className='option'+(a===l?' chosen':'')+(state.submitted&&q.key===l?' correct':'')+(state.submitted&&a===l&&q.key!==null&&q.key!==l?' incorrect':'');b.textContent=l+'. '+q.options[l];b.disabled=state.submitted;b.setAttribute('aria-pressed',String(a===l));b.onclick=()=>{if(state.submitted)return;state.answers[i]=l;save();render()};$('options').append(b)}
+$('feedback').textContent=state.submitted?(q.key===null?'No tentative answer published; ungraded.':'Recorded tentative answer: '+q.key+' · '+grade(q,a)+'. Not a final key or independent factual endorsement.'):'';
+$('prev').disabled=i===0;$('next').disabled=i===199;$('clear').disabled=state.submitted||a===null;$('flag').disabled=state.submitted;$('flag').textContent=state.flags[i]?'Remove review flag':'Mark for review';$('submit').disabled=state.submitted;
+$('palette').replaceChildren();questions.forEach((v,j)=>{const b=document.createElement('button');b.textContent=v.number;b.className=(state.answers[j]?'answered ':'')+(state.flags[j]?'flagged ':'')+(j===i?'current ':'')+(v.key===null?'ungraded':'');b.setAttribute('aria-label','Question '+v.number+(state.flags[j]?', marked':'')+(state.answers[j]?', answered':''));b.onclick=()=>go(j);$('palette').append(b)});
+const r=stats();$('result').textContent=state.submitted?'Tentative practice score: '+(r.correct*1.5).toFixed(1)+' / '+((200-r.ungraded)*1.5).toFixed(1)+' · '+r.correct+' correct · '+r.incorrect+' incorrect · '+r.blank+' unanswered · '+r.ungraded+' ungraded. No negative marking.':'';
+}
+function begin(){if(state.deadline===null&&!state.submitted){state.deadline=Date.now()+180*60000;save()}$('setup').hidden=true;$('quiz').hidden=false;render();tick()}
+$('start').onclick=begin;$('prev').onclick=()=>go(state.index-1);$('next').onclick=()=>go(state.index+1);$('clear').onclick=()=>{if(!state.submitted){state.answers[state.index]=null;save();render()}};$('flag').onclick=()=>{if(!state.submitted){state.flags[state.index]=!state.flags[state.index];save();render()}};$('submit').onclick=()=>finish();$('reset').onclick=()=>{if(confirm('Discard saved responses and restart this paper?')){state=fresh();save();$('setup').hidden=false;$('quiz').hidden=true;$('timer').textContent='Not started'}};
+async function load(id,start){const r=await fetch('data/quizzes/pyq-reader-drafts/'+id+'.json',{cache:'no-store'});if(!r.ok)throw Error('Source unavailable');const d=await r.json(),a=d.questionCandidates,k=d.tentativeKeyReview?.entries;if(d.id!==id||d.year!==2025||d.tentativeKeyReview?.officialFinalKeyVerified!==false||!k||a?.length!==100||!a.every((q,i)=>q.number===start+i&&q.text?.trim()&&letters.every(l=>q.options[l]?.trim())&&Number.isInteger(q.sourcePdfPage)&&q.sourcePdfPage>0&&Object.hasOwn(k,q.number)&&(k[q.number]===null||/^[ABCD]$/.test(k[q.number]))))throw Error('Source/key validation failed');if(!/^https:\/\/tnpsc\.gov\.in\/Tentative\/Document\//.test(d.sourcePdf))throw Error('Unexpected source URL');return a.map(q=>({...q,key:k[q.number],pdf:d.sourcePdf}))}
+Promise.all([load(ids[variant],1),load(ids.gs,101)]).then(([a,b])=>{questions=[...a,...b];const excluded=questions.filter(q=>q.key===null).map(q=>q.number).join(',');if(excluded!==(isTamil?'101':'93,101'))throw Error('Unexpected expert-committee exceptions');try{const prior=JSON.parse(localStorage.getItem(store));state=valid(prior)?prior:fresh()}catch{state=fresh()}$('status').textContent='200 questions · '+(isTamil?199:198)+' tentative-key grades · '+(isTamil?1:2)+' ungraded. '+(state.deadline!==null?'Saved attempt available.':'');$('start').disabled=false;$('start').textContent=state.deadline!==null?'Resume / review saved attempt':'Start 180-minute practice';timer=setInterval(()=>{if(!$('quiz').hidden)tick()},1000)}).catch(e=>{$('status').textContent='Cannot load paper: '+e.message});
+})();
