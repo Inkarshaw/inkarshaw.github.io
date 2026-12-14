@@ -105,7 +105,7 @@ const preview=e.id==='tnpsc-g1-2026'&&e.bilingualSourceTypedUrl==='tnpsc-g1-2026
 const practiceOnly=e.id==='tnpsc-g1-2022'&&e.practiceOnlyScorable===190;
 const tentative2012=e.id==='tnpsc-g4-2012'&&Number.isInteger(e.practiceOnlyScorable)&&e.practiceOnlyScorable>0&&e.practiceOnlyScorable<=e.typed;
 const historical=Number.isInteger(e.historicalKeyScorable)&&e.historicalKeyScorable>e.scorable&&e.historicalKeyScorable<=e.typed;
-const scoring=historical?e.historicalKeyScorable+' historical-key scorable · '+e.scorable+' source-cautious':tentative2012?e.practiceOnlyScorable+' tentative practice grades · no final key':practiceOnly?'190 practice only · booklet match pending':e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified';
+const scoring=historical?e.historicalKeyScorable+' exam-key practice grades · '+e.scorable+' ordinary source-cautious grades'+(e.allOptionPracticeScorable?' · '+e.allOptionPracticeScorable+' ALL credits':''):tentative2012?e.practiceOnlyScorable+' tentative practice grades · no final key':practiceOnly?'190 practice only · booklet match pending':e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified';
 card.append(element('div','status',e.level+' · '+scoring));
 card.append(element('p','',e.sourceStatus));
 const primary=preview?e.bilingualSourceTypedUrl:e.link;
