@@ -10,6 +10,10 @@ const year=['2012','2013','2014','2016','2018','2019','2024','2025'].includes(re
 const splitBooklet=Number(year)<2022;
 const ungradedPaper=year==='2012';
 const mirrored=year==='2013'||year==='2014';
+// Compared to TNPSC Series/Version A final-key page images on 2026-12-14.
+const historicalKeys=({"2013":{"62":"D","79":"C","80":"D","110":"C","113":"B","150":"B","160":"A/D","192":"D","198":"B","200":"A"},"2014":{"16":"B","83":"D","86":"A","146":"C","154":"D","156":"B","165":"D"},"2016":{"76":"B","106":"B/C","169":"A","188":"A"},"2018":{"1":"B","67":"B"},"2019":{"27":"A","75":"C","107":"B","151":"B","181":"B"}})[year]||{};
+const hasHistoricalKeys=Object.keys(historicalKeys).length>0;
+let examKeyMode=hasHistoricalKeys;
 const LETTERS=splitBooklet?['A','B','C','D']:['A','B','C','D','E'];
 const file='data/quizzes/tnpsc-g4-'+year+'-typed-review.json';
 const storage='clearexams-tnpsc-g4-'+year+'-typed-review-v1';
@@ -17,7 +21,8 @@ let paper=null,readers=null,current=1,answers={},onlyTyped=true,allowPdfAnswers=
 const src=q=>(splitBooklet&&q?.language==='ta'?paper.sourceTamilPaperUrl:paper.sourcePaperUrl)+(q?.sourcePdfPage?'#page='+q.sourcePdfPage:'');
 const externalSource=n=>readers?.years?.[year]?.pages?.find(p=>n>=p.start&&n<=p.end)?.url||null;
 const available=q=>q.sourceStatus==='typed-review-needed'&&q.textStatus==='editorial-draft-requires-source-proof'&&typeof q.text==='string'&&q.text.trim()&&q.options&&LETTERS.every(c=>typeof q.options[c]==='string'&&q.options[c].trim());
-const practiceAccepted=q=>ungradedPaper?(q.tentativeCaution?[]:[q.tentativeAnswer]):q.accepted;
+const historicalGrade=q=>examKeyMode&&q.scoringCaution&&historicalKeys[q.number]===q.keyToken;
+const practiceAccepted=q=>ungradedPaper?(q.tentativeCaution?[]:[q.tentativeAnswer]):historicalGrade(q)?q.keyToken.split('/'):q.accepted;
 const sourceMissing=q=>q.sourceStatus==='source-pdf-required';
 const get=n=>paper.questions[n-1];
 const audited=d=>d?.practiceAudit?.bookletQuestionCount===200&&d?.practiceAudit?.finalKeyQuestionCount===200&&d?.practiceAudit?.verbatimCertified===false;
@@ -32,8 +37,8 @@ function addFigure(parent,q,loading){
  return true;
 }
 const chooseNumber=()=>paper.questions.filter(available).map(q=>q.number);
-function loadSaved(){try{const s=JSON.parse(localStorage.getItem(storage)||'null');if(s&&typeof s.answers==='object'){answers=Object.fromEntries(Object.entries(s.answers).filter(([n,v])=>Number.isInteger(+n)&&+n>=1&&+n<=200&&LETTERS.includes(v)));current=Number.isInteger(s.current)&&s.current>=1&&s.current<=200?s.current:1;onlyTyped=s.onlyTyped!==false;allowPdfAnswers=s.allowPdfAnswers===true;}}catch(_){}}
-function save(){try{localStorage.setItem(storage,JSON.stringify({current,answers,onlyTyped,allowPdfAnswers}))}catch(_){}}
+function loadSaved(){try{const s=JSON.parse(localStorage.getItem(storage)||'null');if(s&&typeof s.answers==='object'){answers=Object.fromEntries(Object.entries(s.answers).filter(([n,v])=>Number.isInteger(+n)&&+n>=1&&+n<=200&&LETTERS.includes(v)));current=Number.isInteger(s.current)&&s.current>=1&&s.current<=200?s.current:1;onlyTyped=s.onlyTyped!==false;allowPdfAnswers=s.allowPdfAnswers===true;if(hasHistoricalKeys&&typeof s.examKeyMode==='boolean')examKeyMode=s.examKeyMode;}}catch(_){}}
+function save(){try{localStorage.setItem(storage,JSON.stringify({current,answers,onlyTyped,allowPdfAnswers,examKeyMode}))}catch(_){}}
 function goto(n){
  current=Math.min(200,Math.max(1,n));save();render();
  if(window.matchMedia?.('(max-width:790px)').matches)$('qMeta').scrollIntoView({block:'start'});
@@ -62,7 +67,7 @@ const figure=$('sourceFigure');
 figure.replaceChildren();
 figure.hidden=!ready||!addFigure(figure,q,'eager');
 $('sourceFlag').textContent=ready?
- (ungradedPaper?(q.tentativeCaution?'Ungraded · Disputed tentative answer':'Tentative-key practice · Not a final-key score'):q.keyToken==='ALL'?'Ungraded · TNPSC accepted all options':q.scoringCaution?'Ungraded · See the source note in answer review':''):
+ (ungradedPaper?(q.tentativeCaution?'Ungraded · Disputed tentative answer':'Tentative-key practice · Not a final-key score'):q.keyToken==='ALL'?'Ungraded · TNPSC accepted all options':q.scoringCaution?(historicalGrade(q)?'Historical exam-key scoring only · '+q.scoringCaution+' Read the original PDF; the keyed answer is not necessarily factually correct.':'Ungraded · '+q.scoringCaution):''):
  q.sourceIssue||'Read the original question in the linked PDF.';
 if(ready&&figure.hidden&&q.diagramPracticeMode)$('sourceFlag').textContent+=' The original figure is described in words. See the source PDF for the diagram.';
 $('sourceFlag').hidden=!$('sourceFlag').textContent;
@@ -77,7 +82,7 @@ function review(){
 const el=$('answerReview');el.replaceChildren();
 const typed=paper.questions.filter(q=>available(q)||allowPdfAnswers);let right=0,wrong=0,blank=0,ungraded=0,graded=0;
 for(const q of typed){const a=answers[q.number]||null,accepted=practiceAccepted(q),score=accepted.length>0,correct=score&&accepted.includes(a);if(score)graded++;else ungraded++;if(score){if(!a)blank++;else if(correct)right++;else wrong++;}
-const d=document.createElement('details');d.className='review';const sum=document.createElement('summary');sum.textContent='Q'+q.number+' · '+(score?(correct?'Correct':a?'Incorrect':'Unanswered'):ungradedPaper?'Ungraded · disputed tentative answer':q.keyToken==='ALL'?'Ungraded · final key ALL':'Ungraded · source caution');d.append(sum);
+const d=document.createElement('details');d.className='review';const sum=document.createElement('summary');sum.textContent='Q'+q.number+' · '+(score?(correct?'Correct':a?'Incorrect':'Unanswered')+(historicalGrade(q)?' · historical key only':''):ungradedPaper?'Ungraded · disputed tentative answer':q.keyToken==='ALL'?'Ungraded · final key ALL':'Ungraded · source caution');d.append(sum);
 const stem=document.createElement('p');stem.textContent=available(q)?q.text:'PDF / external text needed: original question '+q.number;d.append(stem);
 if(q.passageTamil){const passage=document.createElement('p');passage.lang='ta';passage.textContent=q.passageTamil;d.append(passage);}
 if(q.textTamil){const translation=document.createElement('p');translation.lang='ta';translation.textContent=q.textTamil;d.append(translation);}
@@ -89,11 +94,11 @@ if(ungradedPaper){
 }else{
  const key=document.createElement('p');
  const label=score&&available(q)?q.accepted.map(k=>k+' — '+q.options[k]+(q.optionsTamil?.[k]?' / '+q.optionsTamil[k]:'')).join('\n'):q.keyToken;
- key.textContent='Official final key ('+year+'): '+label;
+ key.textContent='Official final key ('+year+'): '+(historicalGrade(q)?q.keyToken+' (historical exam answer, not a factual endorsement)':label);
  d.append(key);
 }
 if(q.scoringCaution){const excluded=document.createElement('p');excluded.textContent=q.scoringCaution;d.append(excluded);if(['https://www.unep.org/en/events/unep-event/world-environment-day-2019','https://asi.nic.in/admin/publications/ePublicationReportsDetails/download/1#page=143'].includes(q.scoringEvidenceUrl)){const e=document.createElement('a');e.href=q.scoringEvidenceUrl;e.textContent='Check the source';e.target='_blank';e.rel='noopener noreferrer';d.append(e);}}
-if(q.explanation&&score){const note=document.createElement('p');note.textContent=q.explanation;d.append(note);}
+if(q.explanation&&score&&!historicalGrade(q)){const note=document.createElement('p');note.textContent=q.explanation;d.append(note);}
 if(!available(q)){
  const caution=document.createElement('p');caution.className='mini';
  caution.textContent='You used the source PDF for this question.';d.append(caution);
@@ -102,7 +107,7 @@ const url=document.createElement('a');url.href=src(q);url.textContent='Check thi
 $('score').textContent=right+' / '+graded;
 $('resultInfo').textContent=ungradedPaper?
  'Tentative practice score: '+(right*1.5)+' / '+(graded*1.5)+' marks, '+wrong+' incorrect, '+blank+' blank, '+ungraded+' disputed items ungraded. Not an official final-key score. '+auditText:
- 'Indicative score of '+(right*1.5)+' / '+(graded*1.5)+' marks, '+wrong+' incorrect, '+blank+' blank, '+ungraded+' ungraded. '+auditText;
+ (examKeyMode?'Historical exam-key score: ':'Source-cautious study score: ')+(right*1.5)+' / '+(graded*1.5)+' marks, '+wrong+' incorrect, '+blank+' blank, '+ungraded+' ungraded. '+(examKeyMode?'Includes disputed historical keyed answers; see the cautions. ':'')+auditText;
 showResult(true);
 }
 $('prev').addEventListener('click',()=>goto(neighbor(-1,onlyTyped)));
@@ -136,6 +141,7 @@ if(ungradedPaper){
 if(splitBooklet&&(!d.sourceTamilPaperUrl||d.questions.some(q=>
  q.language!==((q.number<=100)!==ungradedPaper?'ta':'en')||!Number.isInteger(q.sourcePdfPage)||q.sourcePdfPage<1
 )))throw Error('Missing source section or page.');
+if(hasHistoricalKeys&&Object.entries(historicalKeys).some(([n,key])=>{const q=d.questions[Number(n)-1];return !q||q.keyToken!==key||!q.scoringCaution||!available(q)||!key.split('/').every(k=>LETTERS.includes(k));}))throw Error('Historical key audit failed.');
 paper=d;loadSaved();
 const navTyped=chooseNumber();
 if(onlyTyped&&!available(get(current))&&navTyped.length)current=navTyped[0];
@@ -143,9 +149,13 @@ $('viewOptions').hidden=$('nextTyped').hidden=typed.length===200;
 $('title').textContent='Group IV '+year+' · Full Text Quiz';
 document.title='TNPSC Group IV '+year+' · 200 questions | ClearExams';
 $('stats').replaceChildren();
-for(const label of [typed.length+' questions',ungradedPaper?d.tentativePractice.scorableCount+' tentative practice grades':d.gradedQuestionCount+' scorable',ungradedPaper?'General Knowledge + Tamil':'Final key · Series A']){
+function updateScoreLabels(){ $('stats').replaceChildren(); const count=typed.filter(q=>practiceAccepted(q).length).length;
+for(const label of [typed.length+' questions',ungradedPaper?d.tentativePractice.scorableCount+' tentative practice grades':count+(examKeyMode?' historical-key scorable':' scorable'),ungradedPaper?'General Knowledge + Tamil':'Final key · Series A']){
  const span=document.createElement('span');span.textContent=label;$('stats').append(span);
 }
+}
+updateScoreLabels();
+if(hasHistoricalKeys){const label=document.createElement('label');label.className='small';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=examKeyMode;label.append(toggle,document.createTextNode(' Historical exam-key scoring (includes '+Object.keys(historicalKeys).length+' disputed questions; uncheck for source-cautious study scoring)'));$('loadStatus').after(label);toggle.addEventListener('change',()=>{examKeyMode=toggle.checked;save();updateScoreLabels();render();if(!$('results').hidden)review();});}
 $('year'+year).setAttribute('aria-current','page');
 $('paperLink').href=d.sourcePaperUrl;
 $('keyLink').hidden=false;
@@ -155,7 +165,7 @@ $('companionLink').href=companion;$('fullPaper').href=companion;
 if(splitBooklet){$('paperLink').textContent=ungradedPaper?'General Knowledge PDF':'General Studies PDF';$('companionLink').textContent='General Tamil PDF';$('fullPaper').textContent='Open General Tamil PDF';}
 $('loadStatus').textContent=ungradedPaper?
  'Q1–100 General Knowledge · Q101–200 General Tamil. Tentative practice scoring only: '+d.tentativePractice.scorableCount+' items, '+(200-d.tentativePractice.scorableCount)+' disputed items ungraded. No final key; independently transcribed answer letters are spot-checked, not fully verified.':
- (mirrored?'Booklet scan from a third-party mirror. ':'')+(200-d.gradedQuestionCount)+' ungraded questions. Scored answers follow the official TNPSC final key.';
+ (mirrored?'Booklet scan from a third-party mirror. ':'')+(hasHistoricalKeys?'Choose historical exam-key scoring or source-cautious study scoring. Disputed items retain factual/source cautions. ALL entries remain ungraded.':(200-d.gradedQuestionCount)+' ungraded questions. Scored answers follow the official TNPSC final key.');
 $('quiz').hidden=false;render();
 }).catch(e=>{$('loadStatus').textContent='Could not load source-checked question data: '+e.message;});
 })();
