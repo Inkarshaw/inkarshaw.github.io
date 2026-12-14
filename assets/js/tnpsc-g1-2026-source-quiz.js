@@ -1,4 +1,4 @@
-/* TNPSC Group I 2026 source-booklet bilingual preview; no grading. Original question positions are transcribed, not independently certified. */
+/* TNPSC Group I 2026: provisional practice from recorded uploaded-booklet marks, not official final-key scoring. */
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
@@ -10,16 +10,16 @@ const answered=()=>attempt?attempt.answers.filter(Boolean).length:0;
 const flagged=()=>attempt?attempt.flagged.filter(Boolean).length:0;
 
 function validate(data){
- if(!data||data.year!==2026||data.booklet!=='CCSEI-P26'||data.questionCount!==200||!Array.isArray(data.questions)||data.questions.length!==200||data.coverage?.finalScorable!==0)throw Error('The ungraded source bank is invalid');
+ if(!data||data.year!==2026||data.booklet!=='CCSEI-P26'||data.questionCount!==200||!Array.isArray(data.questions)||data.questions.length!==200||data.coverage?.finalScorable!==0)throw Error('The source bank is invalid');
  return data.questions.map((q,i)=>{
-  if(q.number!==i+1||!q.text?.trim()||!q.tamilText?.trim()||!Array.isArray(q.options)||!Array.isArray(q.tamilOptions)||q.options.length!==5||q.tamilOptions.length!==5||[...q.options,...q.tamilOptions].some(x=>typeof x!=='string'||!x.trim())||!Array.isArray(q.accepted)||q.accepted.length||!Number.isInteger(q.sourcePdfPage)||q.sourcePdfPage<3||q.sourcePdfPage>171)throw Error('Invalid source record Q'+(i+1));
+  if(q.number!==i+1||!q.text?.trim()||!q.tamilText?.trim()||!Array.isArray(q.options)||!Array.isArray(q.tamilOptions)||q.options.length!==5||q.tamilOptions.length!==5||[...q.options,...q.tamilOptions].some(x=>typeof x!=='string'||!x.trim())||!Array.isArray(q.accepted)||q.accepted.length||!['A','B','C','D'].includes(q.observedBookletMark)||!Number.isInteger(q.sourcePdfPage)||q.sourcePdfPage<3||q.sourcePdfPage>171)throw Error('Invalid source record Q'+(i+1));
   let visual=null;
   if([98,200].includes(q.number)){
    const asset='assets/pyq-original/tnpsc-g1-2026-q'+String(q.number).padStart(3,'0')+'-source.svg';
    if(q.sourceFigure?.assetPath!==asset||q.sourceFigure.assetValidation?.width!==420)throw Error('Original figure missing at Q'+q.number);
    visual={src:asset,alt:q.sourceFigure.alt,caption:'Scan cropped from uploaded original booklet, page '+q.sourcePdfPage+'. Answer markings omitted. Contrast and layout adjusted for readability.',sourceUrl:'https://www.tnpsc.gov.in/Tentative/Document/05_2026_CCSEI-GS.pdf#page='+q.sourcePdfPage};
   }else if(q.figureRequired)throw Error('Unexpected source diagram');
-  return {number:q.number,id:'tnpsc-g1-2026-source-q'+String(q.number).padStart(3,'0'),question:q.text,questionTamil:q.tamilText,options:Object.fromEntries(LETTERS.map((l,k)=>[l,q.options[k]])),optionsTamil:Object.fromEntries(LETTERS.map((l,k)=>[l,q.tamilOptions[k]])),sourcePage:q.sourcePdfPage,sourceStatus:q.secondVisualReview?'source-second-visual-pass':'needs_source_review',sourceIssue:q.secondVisualReview?'Second visual pass completed; independent proofreading and final-key validation pending.':'First-pass source transcription; second-pass proofreading pending.',visual,answer:null};
+  return {number:q.number,id:'tnpsc-g1-2026-source-q'+String(q.number).padStart(3,'0'),question:q.text,questionTamil:q.tamilText,options:Object.fromEntries(LETTERS.map((l,k)=>[l,q.options[k]])),optionsTamil:Object.fromEntries(LETTERS.map((l,k)=>[l,q.tamilOptions[k]])),sourcePage:q.sourcePdfPage,sourceStatus:q.secondVisualReview?'source-second-visual-pass':'needs_source_review',sourceIssue:q.secondVisualReview?'Second visual pass completed; independent proofreading and final-key validation pending.':'First-pass source transcription; second-pass proofreading pending.',visual,answer:q.observedBookletMark};
  });
 }
 function read(){
@@ -46,6 +46,7 @@ function fresh(){
   createdAt:new Date().toISOString()};
 }
 function updateTimer(){
+ if(attempt?.finished){$('timer').textContent='Submitted · read-only review';return}
  if(!attempt||!attempt.timed){$('timer').textContent='Untimed';return}
  const left=Math.max(0,Math.ceil((attempt.deadline-Date.now())/1000));
  $('timer').textContent='Time left: '+Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
@@ -101,7 +102,8 @@ function render(){
  const options=$('options');options.replaceChildren();
  for(const letter of LETTERS){
   const b=document.createElement('button');b.type='button';
-  b.className='answer'+(attempt.answers[i]===letter?' selected':'');
+  b.className='answer'+(attempt.answers[i]===letter?' selected':'')+(attempt.finished&&q.answer===letter?' correct':'')+(attempt.finished&&attempt.answers[i]===letter&&q.answer!==letter?' incorrect':'');
+  b.disabled=attempt.finished;
   b.setAttribute('aria-pressed',String(attempt.answers[i]===letter));
   const symbol=document.createElement('span');symbol.className='letter';symbol.textContent=letter;
   const body=document.createElement('span');body.className=q.optionsTamil?'bilingual-answer':'';
@@ -113,15 +115,16 @@ function render(){
   }
   b.append(symbol,body);
   b.addEventListener('click',()=>{
-    attempt.answers[i]=letter;write();render();
+    if(attempt.finished)return;attempt.answers[i]=letter;write();render();
   });
   options.append(b);
  }
  $('selectedFeedback').textContent=attempt.answers[i]?
-    'Response '+attempt.answers[i]+' recorded. No correct answer is shown until the source key is reliably mapped.':
+    'Response '+attempt.answers[i]+' recorded.':
     'Select one answer, or leave this question blank.';
+ if(attempt.finished)$('selectedFeedback').textContent='Recorded booklet mark: '+q.answer+' · '+(attempt.answers[i]===q.answer?'Matched':attempt.answers[i]?'Not matched':'Unanswered')+'. Provisional only.';
  $('previous').disabled=i===0;$('next').disabled=i===199;
- $('clear').disabled=!attempt.answers[i];$('flag').textContent=attempt.flagged[i]?'⚑ Flagged · remove flag':'⚐ Flag for review';
+ $('clear').disabled=attempt.finished||!attempt.answers[i];$('flag').disabled=attempt.finished;$('finish').textContent=attempt.finished?'Return to results':'Finish and review answers';$('flag').textContent=attempt.flagged[i]?'⚑ Flagged · remove flag':'⚐ Flag for review';
  drawPalette();updateTimer();
 }
 function showQuiz(){
@@ -133,19 +136,21 @@ function showSetup(){
  setModeControls();
 }
 function finish(expired=false){
- if(!attempt||attempt.finished)return;
+ if(!attempt)return;if(attempt.finished){showResults();return}
  const blank=200-answered();
  if(!expired&&blank&&!window.confirm(blank+' questions remain unanswered. Finish and review your recorded responses?'))return;
  attempt.finished=true;attempt.deadline=0;write();stopTimer();
  $('resultHeading').textContent=expired?'Time expired · recorded answer review':'Your 2026 Group I answer review';
  showResults();
 }
+function practiceScore(){const matched=questions.filter((q,i)=>attempt.answers[i]===q.answer).length;const reviewed=questions.filter(q=>q.sourceStatus==='source-second-visual-pass');const reviewedMatched=reviewed.filter(q=>attempt.answers[q.number-1]===q.answer).length;return {matched,unmatched:answered()-matched,blank:200-answered(),marks:matched*1.5,max:300,reviewedCount:reviewed.length,reviewedMatched,reviewedMarks:reviewedMatched*1.5};}
 function showResults(){
  if(!attempt)return;
  display('setup',false);display('quiz',false);display('result',true);
  $('answeredTotal').textContent=String(answered());
  $('blankTotal').textContent=String(200-answered());
  $('flagTotal').textContent=String(flagged());
+ const p=practiceScore();$('practiceScore').textContent=p.marks.toFixed(1)+' / 300';$('scoreBreakdown').textContent=p.matched+' matched · '+p.unmatched+' not matched · '+p.blank+' unanswered. Same-editor second-pass subset: '+p.reviewedMatched+'/'+p.reviewedCount+' matched ('+p.reviewedMarks.toFixed(1)+'/'+(p.reviewedCount*1.5).toFixed(1)+' marks). All remaining marks are first-pass records; not an official final-key result.';
  renderReview();
 }
 function renderReview(){
@@ -159,7 +164,7 @@ function renderReview(){
   const details=document.createElement('details');details.className='review-row';
   const summary=document.createElement('summary');
   summary.textContent='Q'+q.number+' · '+(answer?'Your answer: '+answer:'Unanswered')+(mark?' · flagged':'')+
-    (q.sourceStatus==='needs_source_review'?' · proofreading pending':'');
+    (q.sourceStatus==='needs_source_review'?' · proofreading pending':'')+' · booklet mark '+q.answer+' · '+(answer===q.answer?'Matched':answer?'Not matched':'Unanswered');
   details.append(summary);
   const stem=document.createElement('p');stem.textContent=q.question;details.append(stem);
   if(q.questionTamil){
@@ -172,7 +177,7 @@ function renderReview(){
   if(q.sourceIssue){const issue=document.createElement('p');issue.textContent='Source issue: '+q.sourceIssue;details.append(issue)}
   if(q.visual){
    const imageNote=document.createElement('p');
-   imageNote.textContent='Original scan crop is available when you reopen Q'+q.number+'. No official key or marks supplied.';
+   imageNote.textContent='Original scan crop is available when you reopen Q'+q.number+'. Practice grade follows the recorded uploaded-booklet mark, not a final key.';
    details.append(imageNote);
 
   }
@@ -183,7 +188,7 @@ function renderReview(){
 }
 function exportResponses(){
  const data={schemaVersion:1,exam:'TNPSC Group I preliminary examination — source preview',year:2026,questionBankId:bank.id,questionCount:200,
-  scoringStatus:'disabled-source-preview-final-key-not-authenticated',mode:attempt.mode,exportedAt:new Date().toISOString(),
+  scoringStatus:'provisional-uploaded-booklet-mark-not-final-key',practiceScore:practiceScore(),mode:attempt.mode,exportedAt:new Date().toISOString(),
   answers:questions.map((q,i)=>({number:q.number,choice:attempt.answers[i],flagged:attempt.flagged[i],
     sourceStatus:q.sourceStatus}))};
  const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});
@@ -206,11 +211,10 @@ $('newAttempt').addEventListener('click',()=>{
 });
 $('previous').addEventListener('click',()=>jump(attempt.index-1));
 $('next').addEventListener('click',()=>jump(attempt.index+1));
-$('clear').addEventListener('click',()=>{attempt.answers[attempt.index]=null;write();render()});
-$('flag').addEventListener('click',()=>{attempt.flagged[attempt.index]=!attempt.flagged[attempt.index];write();render()});
+$('clear').addEventListener('click',()=>{if(attempt.finished)return;attempt.answers[attempt.index]=null;write();render()});
+$('flag').addEventListener('click',()=>{if(attempt.finished)return;attempt.flagged[attempt.index]=!attempt.flagged[attempt.index];write();render()});
 $('finish').addEventListener('click',()=>finish(false));
 $('returnToQuiz').addEventListener('click',()=>{
- if(attempt?.finished){attempt.finished=false;write()}
  showQuiz();
 });
 $('reviewFilter').addEventListener('change',renderReview);
@@ -235,6 +239,6 @@ fetch('data/quizzes/tnpsc-group1-2026-source-transcription.json',{cache:'no-stor
   $('start').disabled=false;$('newAttempt').disabled=!saved;
   $('start').textContent=saved?(saved.finished?'Review saved 200-question attempt':'Resume 200-question attempt'):'Start all 200 questions';
   if(saved){$('mode').value=saved.mode;$('timerChoice').value=saved.timed?'180':'none'}
-  $('loadStatus').textContent='All 200 bilingual source questions loaded · original scan crops for Q98 and Q200 · preview only, no scoring.';
+  $('loadStatus').textContent='All 200 bilingual source questions loaded · original scan crops for Q98 and Q200 · 200 provisional booklet-mark practice grades; final key not published.';
  }).catch(e=>{$('loadStatus').textContent='Quiz cannot start: '+e.message;$('start').disabled=true});
 })();
