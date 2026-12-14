@@ -3,7 +3,7 @@
 'use strict';
 const $=id=>document.getElementById(id),variant=document.body.dataset.variant, isTamil=variant==='ta';
 if(!['ta','en'].includes(variant))return;
-const ids={ta:'tnpsc-group-ii-iia-2024-general-tamil-ccse2t-reviewed',en:'tnpsc-group-ii-iia-2024-general-english-ccse2e-reviewed',gs:'tnpsc-group-ii-iia-2024-gs-ccse2t-reviewed'};
+const ids={ta:'tnpsc-group-ii-iia-2024-general-tamil-ccse2t-reviewed',en:'tnpsc-group-ii-iia-2024-general-english-ccse2e-reviewed',gs:'tnpsc-group-ii-iia-2024-general-studies-ccse2t-reviewed'};
 const store='clearexams-group2-2024-'+variant+'-v1', letters=['A','B','C','D','E'];
 let questions=[],state,timer;
 const fresh=()=>({answers:Array(200).fill(null),flags:Array(200).fill(false),index:0,deadline:null,submitted:false});
