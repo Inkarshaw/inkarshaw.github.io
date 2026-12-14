@@ -15,23 +15,44 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 99,
-  "withheld": [
-    {
-      "number": 37,
-      "mirroredAnswer": "B",
-      "workedAnswer": "D",
-      "reason": "Original Series C printed page 15 confirms stored wording and options. In trapezium with AD parallel BC, AOB=COD=3, so BOC=8−3=5. AOD×BOC=AOB×COD=9, hence AOD=1.8 cm². Mirrored key B conflicts; secondary solution key D. Excluded from practice score."
-    }
-  ],
-  "answerLetters": "CCCCADDADACAACCADDBCCCACABBBCBBADCCBXABBBADBCCCBBACACCBADBAAABADDDBBACCAABCCCBCDCAAACABBABDCDBCDABDC",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "CCCCADDADACAACCADDBCCCACABBBCBBADCCBBABBBADBCCCBBACACCBADBAAABADDDBBACCAABCCCBCDCAAACABBABDCDBCDABDC",
   "sourceUrls": [
     "https://img.freejobalert.com/uploads/2020/11/Answer-Key-UPSC-CDS-II-2019-Elementary-Maths.pdf#page=3",
     "https://attemptlab.com/exams/cds/maths/pyq/2019-2/answer-key/",
-    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-13.pdf#page=15"
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-13.pdf#page=15",
+    "https://attemptlab.com/exams/cds/maths/pyq/2019-2/2/",
+    "https://examday.ai/en/cds/previous-year-papers/2019-ii/maths"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "CCCCADDADACAACCADDBCCCACABBBCBBADCCBBABBBADBCCCBBACACCBADBAAABADDDBBACCAABCCCBCDCAAACABBABDCDBCDABDC"
   },
-  "verification": "All 100 Series C entries transcribed from visually inspected mirrored final key page 3. Checked all 100 sequential records with nonempty A–D options, reviewed stored questions, and visually confirmed Q37 in official booklet. Full original wording and option-order audit not certified. Quiz JavaScript syntax checked; browser test pending."
+  "verification": "All 100 Series C entries transcribed from visually inspected mirrored final key page 3. Checked all 100 sequential records with nonempty A–D options, reviewed stored questions, and visually confirmed Q37 in official booklet. Full original wording and option-order audit not certified. Quiz JavaScript syntax checked; browser test pending. Revalidation: fresh comparison of complete mirrored final key and original Q37 page; Q37 restored with B/D local alternate acceptance.",
+  "acceptedAnswerOverrides": {
+    "37": [
+      "B",
+      "D"
+    ]
+  },
+  "revalidation": {
+    "previousScorable": 99,
+    "restored": [
+      {
+        "number": 37,
+        "answer": "B",
+        "acceptedAnswers": [
+          "B",
+          "D"
+        ],
+        "mathematicallyCorrect": "D",
+        "reason": "Official UPSC Series C booklet printed page 15 was visually rechecked, and the mirrored final key page 3 lists B, with 100 scoring positions and no drops. AD parallel BC gives equal areas AOB and COD = 3. Thus BOC=8−3=5. The two pairs of triangles share the same included angle or its supplement at O; area(AOD)×area(BOC)=area(AOB)×area(COD)=9. Therefore AOD=9/5=1.8 cm² (D); B is the area of BOC, not AOD. Accept D and mirrored B for local practice fairness, without claiming official alternate acceptance. Independent worked solutions corroborate D."
+      }
+    ],
+    "scope": "All 100 mirrored Series C letters compared with fresh visual transcription, 100 sequential stored question records and four nonempty options structurally validated, Q37 original booklet page visually rechecked and mathematically solved. Not a new full mathematical or verbatim audit.",
+    "originalQ37ScreenshotChecked": true,
+    "mirroredFinalKeyScreenshotChecked": true,
+    "officialFinalKeyAuthenticated": false,
+    "isolatedScoringChecks": "Passed mirrored-key all-correct, D alternate, incorrect and blank cases. Live browser not tested."
+  }
 }
