@@ -15,41 +15,53 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 95,
+  "scorable": 99,
   "withheld": [
-    {
-      "number": 9,
-      "mirroredAnswer": "A",
-      "reason": "Stored equation needs sign/domain restrictions; algebraic candidates obtained by squaring may be extraneous."
-    },
-    {
-      "number": 23,
-      "mirroredAnswer": "C",
-      "reason": "Stored wording does not distinguish the two possible passage times (15 or 105 seconds). Original source review needed."
-    },
-    {
-      "number": 91,
-      "mirroredAnswer": "A",
-      "reason": "Stored wording does not explicitly specify cylinder height equals cube side, so volume ratio is not uniquely determined."
-    },
     {
       "number": 92,
       "mirroredAnswer": "C",
-      "reason": "Same missing height condition as Q91; numerical ratio also assumes π≈22/7."
-    },
-    {
-      "number": 93,
-      "mirroredAnswer": "D",
-      "reason": "Same missing cylinder-height condition as Q91; original shared stem requires verification."
+      "reason": "For cube edge a and cylinder height h≤a, the volume ratio is 4a/(πh). Full height h=a with π≈22/7 gives the mirrored C (14:11), but the source only specifies touching the vertical faces and does not explicitly fix height. Other listed ratios are achievable at shorter heights. Do not grade until the assumption is resolved."
     }
   ],
-  "answerLetters": "DAADACCCXCCBCDBAADCCDDXDACCADDBCBDDCCADDDDCBBACBDCBCBBBCABACCCBCDDBAADCAABCAACCCBACDCBCDDCXXXABCDCAC",
+  "answerLetters": "DAADACCCACCBCDBAADCCDDCDACCADDBCBDDCCADDDDCBBACBDCBCBBBCABACCCBCDDBAADCAABCAACCCBACDCBCDDCAXDABCDCAC",
   "sourceUrls": [
     "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-i-2019-maths.pdf",
-    "https://attemptlab.com/exams/cds/maths/pyq/2019-1/answer-key/"
+    "https://attemptlab.com/exams/cds/maths/pyq/2019-1/answer-key/",
+    "https://attemptlab.com/exams/cds/maths/pyq/2019-1/1/",
+    "https://attemptlab.com/exams/cds/maths/pyq/2019-1/2/",
+    "https://attemptlab.com/exams/cds/maths/pyq/2019-1/5/",
+    "https://civilserviceaspirants.in/Defence/Question-Paper-with-Answer/Cds/Cds-exam-2019-i-maths-1.php"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "DAADACCCACCBCDBAADCCDDCDACCADDBCBDDCCADDDDCBBACBDCBCBBBCABACCCBCDDBAADCAABCAACCCBACDCBCDDCACDABCDCAC"
   },
-  "verification": "Visually read all 100 entries in Series A on page 1 of the mirrored UPSC key. Letter counts A22 B18 C36 D24 match secondary table counts; reviewed all stored stems with mapped answer text, checked numbered positions and four nonempty choices. Original booklet not independently authenticated; five questions excluded locally. Quiz JavaScript syntax checked; browser test pending."
+  "verification": "Visually rechecked mirrored Series A final-key page 1, confirming all five letters and no official drops. Compared secondary question transcriptions and independently derived solutions. Q9 scored for intended formal expression with explicit domain caveat; Q23 and Q91 scored as sole attainable listed choices despite missing assumptions; Q93 holds throughout the permissible height range. Q92 remains withheld. All 100 sequential records and nonempty choices validated; JavaScript syntax and isolated scoring tests passed. Original booklet not visually verified in this review; live browser test pending.",
+  "revalidation": {
+    "previousScorable": 95,
+    "restored": [
+      {
+        "number": 9,
+        "answer": "A",
+        "reason": "For nonzero p,q, squaring and clearing denominators gives 2x(2p−q−p²qx²)=0. Nonzero candidates are x=±(1/p)√((2p−q)/q), matching A. They satisfy the original real equation only when 1/2<p/q<1; the degenerate case p=q=0 gives every x. A is the intended formal expression, not an unconditional real solution set."
+      },
+      {
+        "number": 23,
+        "answer": "C",
+        "reason": "At uniform speed the angular separation in 30 seconds is 60°. Equal elevations at constant altitude imply positions symmetric about the near or far point on the diameter through P. The first overhead passage is after 15 or 105 seconds. Only 105 is listed, matching the mirrored key. The stem lacks a condition to distinguish the two possibilities."
+      },
+      {
+        "number": 91,
+        "answer": "A",
+        "reason": "Let the cube edge be a and the cylinder height h, with 0<h≤a. The sphere radius is √3 a/2, and the cone radius a/2. The volume ratio is 6√3 a/h, at least 6√3. Only option A can occur, when h=a. The source does not explicitly require full height."
+      },
+      {
+        "number": 93,
+        "answer": "D",
+        "reason": "For 0<h≤a, sphere area is 3πa²; √5 times the cone curved area is at most 5πa²/4, so statement 1 is false. Cube area is 6a², whereas cylinder curved area is πah≤πa²; statement 2 is false. D holds even without fixing the height."
+      }
+    ],
+    "scope": "Five previously withheld questions; previously graded positions unchanged.",
+    "mirroredFinalKeyPage1VisuallyRechecked": true,
+    "originalScanRetrieved": false
+  }
 }
