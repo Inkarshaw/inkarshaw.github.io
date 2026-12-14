@@ -1,7 +1,7 @@
 /* TNPSC Group IV 2022 text-draft practice.
    Source questions are user-supplied and NOT labelled as complete verbatim verification.
    Version A keys are mapped from the linked TNPSC final-key PDF.
-   Incomplete source questions and official ALL entries are excluded from indicative scoring. */
+   Incomplete source questions are excluded; ALL receives A–D practice credit only. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -30,19 +30,20 @@
     ['practice', 'exam'].includes(s.mode) && typeof s.submitted === 'boolean' &&
     (!s.timed || Number.isFinite(s.deadline));
   function setLoading(txt) { $('loading').textContent = txt; }
-  function eligible(q) { return !hasMissing(q) && !isSpecial(q); }
+  function eligible(q) { return !hasMissing(q); }
   function grade(q) {
     if (!eligible(q)) return 'ungraded';
     const answer = state.answers[q.number - 1];
     if (!answer) return 'unanswered';
-    return finalKey.answers[q.number - 1].split('/').includes(answer) ? 'correct' : 'incorrect';
+    return (isSpecial(q)?['A','B','C','D']:finalKey.answers[q.number - 1].split('/')).includes(answer) ? 'correct' : 'incorrect';
   }
   function summary() {
     const results = questions.map(grade);
     const count = k => results.filter(v => v === k).length;
     const correct = count('correct'), incorrect = count('incorrect'),
       unanswered = count('unanswered'), ungraded = count('ungraded');
-    return { correct, incorrect, unanswered, ungraded, maximum: (200 - ungraded) * 1.5, marks: correct * 1.5 };
+    const allMarks=questions.filter(q=>isSpecial(q)&&grade(q)==='correct').length*1.5;
+    return { correct, incorrect, unanswered, ungraded, allMarks, maximum: (200 - ungraded) * 1.5, marks: correct * 1.5 };
   }
   function filterQuestions() {
     const f = $('filter').value;
@@ -61,7 +62,7 @@
   function displayKey(q) {
     const token = finalKey.answers[q.number - 1];
     return token === 'ALL' ?
-      'TNPSC final key: ALL. This question is excluded from indicative scoring.' :
+      'TNPSC final key: ALL. Practice credit for A–D; E/blank receive zero. Official E/blank treatment is unconfirmed.' :
       'TNPSC final key: ' + token + '. ' +
       token.split('/').map(letter => letter + ') ' + q.options[letter]).join(' · ');
   }
@@ -175,7 +176,7 @@
     $('score').textContent = (expired ? 'Time expired. ' : '') +
       s.correct + ' correct, ' + s.incorrect + ' incorrect, ' +
       s.unanswered + ' unanswered in gradable questions; ' + s.ungraded +
-      ' ungraded. Indicative marks: ' + s.marks + ' / ' + s.maximum + '.';
+      ' ungraded. Indicative marks: ' + s.marks + ' / ' + s.maximum + '. ALL practice credit: '+s.allMarks+' marks. A–D credited; E/blank not credited (official treatment unconfirmed).';
     const box = $('review'); box.replaceChildren();
     questions.forEach(q => {
       const i = q.number - 1;
@@ -241,7 +242,7 @@
     const special = questions.filter(isSpecial).length;
     $('sourceStats').hidden = false;
     $('sourceStats').textContent = '200 numbered questions imported · ' + incomplete +
-      ' flagged incomplete · ' + special + ' official ALL-key exceptions · 1.5 marks each.';
+      ' flagged incomplete · ' + special + ' official ALL-key practice-credit entries · 1.5 marks each.';
     const previous = saved();
     setLoading(validState(previous) && !previous.submitted ?
       'Saved answers found. Resume your previous session or reset to start afresh.' :
