@@ -15,25 +15,40 @@
   "officialDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 99,
-  "withheld": [
-    {
-      "number": 28,
-      "mirroredAnswer": "A",
-      "workedAnswer": "C",
-      "reason": "LCM 481=13×37; y>1 alone leaves (481,13), (481,37), (37,13). Both statements together identify (37,13). Mirrored key A disagrees with secondary solution C; retain ungraded."
-    }
-  ],
-  "answerLetters": "BDACCBABACCABBBCCDCCCCBABACXBCDBCCCADCCDBDBACCDCDABABBACAADCBBCBDADBDABCCCACACACDCBADBDCBBBCABDADDDB",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "BDACCBABACCABBBCCDCCCCBABACABCDBCCCADCCDBDBACCDCDABABBACAADCBBCBDADBDABCCCACACACDCBADBDCBBBCABDADDDB",
   "sourceUrls": [
     "https://cdn-images.prepp.in/public/image/AnsKey_CDS_II_2022_MATHS_070723_956b433bd38a1eff153d4ac7e3a71538.pdf",
     "https://www.upsc.gov.in/sites/default/files/AnsKey-CDS-II-2022_MATHS-070723.pdf",
     "https://attemptlab.com/exams/cds/maths/pyq/2022-2/2/",
     "https://attemptlab.com/exams/cds/maths/pyq/2022-2/1/",
-    "https://attemptlab.com/exams/cds/maths/pyq/2022-2/4/"
+    "https://attemptlab.com/exams/cds/maths/pyq/2022-2/4/",
+    "https://testbook.com/question-answer/consider-the-question-and-two-statements-given-bel--6315e862c9eb97731746eec8/amp"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "BDACCBABACCABBBCCDCCCCBABACABCDBCCCADCCDBDBACCDCDABABBACAADCBBCBDADBDABCCCACACACDCBADBDCBBBCABDADDDB"
   },
-  "verification": "Visually checked page 1 of mirrored Series A final key against extracted table. Direct UPSC URL inaccessible. Validated 100 sequential records and nonempty A–D options; reviewed stored stems and keyed option text, sampled secondary worked solutions, including Q27–30 and Q65. No certified original audit or browser test. Q28 excluded."
+  "verification": "Visually checked page 1 of mirrored Series A final key against extracted table. Direct UPSC URL inaccessible. Validated 100 sequential records and nonempty A–D options; reviewed stored stems and keyed option text, sampled secondary worked solutions, including Q27–30 and Q65. No certified original audit or browser test. Q28 excluded. Revalidation: Q28 restored with local alternate acceptance A/C. Direct source authentication and full original audit remain pending.",
+  "acceptedAnswerOverrides": {
+    "28": [
+      "A",
+      "C"
+    ]
+  },
+  "revalidation": {
+    "previousScorable": 99,
+    "restored": [
+      {
+        "number": 28,
+        "answer": "A",
+        "acceptedAnswers": [
+          "A",
+          "C"
+        ],
+        "reason": "Mirrored Series A final-key image lists A, but LCM 481=13×37 permits (481,13), (481,37), (37,13) under statement 1 alone. Statement 2 alone permits (481,1), (37,13); together only (37,13) remains, giving 85. C is mathematically justified. Accept A and C for local practice fairness; not a claim of official alternate acceptance."
+      }
+    ],
+    "scope": "100 sequential question records and nonempty options validated; mirrored Series A key image re-inspected and disputed Q28 independently solved. Not a fresh full mathematical or original wording audit."
+  }
 }
