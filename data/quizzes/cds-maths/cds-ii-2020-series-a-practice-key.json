@@ -12,7 +12,7 @@
   "officialFinalKeyAuthenticated": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 99,
+  "scorable": 100,
   "agreementCount": 94,
   "editorialResolutions": [
     {
@@ -49,16 +49,20 @@
       "embibe": "C",
       "selectedAnswer": "A",
       "reason": "A: set C=(0,0), A=(a,0), B=(0,b), P=(p,0), Q=(0,q). Both sides of statement 1 equal a²+b²+p²+q²; statement 2 is not generally true."
-    }
-  ],
-  "withheld": [
+    },
     {
       "number": 26,
       "attemptlab": "D",
       "embibe": "B",
-      "reason": "Statement 1 depends on nondegenerate proportionality: x=±y makes x²−y² zero. Original conditions and official answer need review."
+      "selectedAnswer": "D",
+      "acceptedAnswers": [
+        "B",
+        "D"
+      ],
+      "reason": "Original UPSC Series A scan, printed page 11, confirms the three statements and choice order, with no restriction on k=x/y. For the standard positive nondegenerate domain, x=ky gives (x²+y²)/(x²−y²)=(k²+1)/(k²−1) when k²≠1; x/y²=k/y; the two radicals are equal for positive y. D is the conventional answer (AttemptLab). Statement 1 fails at k=±1, so B (Embibe) is defensible when the omitted restriction is not assumed. Local practice accepts B and D, with the standard real-root domain understood; no official alternate acceptance is claimed."
     }
   ],
+  "withheld": [],
   "notes": [
     {
       "number": 35,
@@ -69,15 +73,43 @@
       "reason": "Standard circular-segment formula assumes θ in radians."
     }
   ],
-  "answerLetters": "CBDCDABCAAACACCDBDBDBADCAXCBACDDCDDBBBBCBABDDBBDDCBBABDBBBBACBCACADDCADCDCABABDDCDBCBBABBCACDDBCBCDD",
+  "answerLetters": "CBDCDABCAAACACCDBDBDBADCADCBACDDCDDBBBBCBABDDBBDDCBBABDBBBBACBCACADDCADCDCABABDDCDBCBBABBCACDDBCBCDD",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2020-2/answer-key/",
-    "https://exams-assets.embibe.com/exams/wp-content/uploads/2020/11/10143117/CDS-2-2020-Exam-Answer-Key_-Mathematics-Set-A.pdf"
+    "https://exams-assets.embibe.com/exams/wp-content/uploads/2020/11/10143117/CDS-2-2020-Exam-Answer-Key_-Mathematics-Set-A.pdf",
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-11-1.pdf#page=11",
+    "https://attemptlab.com/exams/cds/maths/pyq/2020-2/2/",
+    "https://prepp.in/question/if-x-varies-as-y-then-which-of-the-following-is-ar-6448f620128ecdff9f525f35"
   ],
   "archivedOfficialKeyLink": "https://web.archive.org/web/20211005111634id_/https%3A/www.upsc.gov.in/sites/default/files/AnsKey-CDS-II-20-Math-041021.pdf",
   "sourceAnswerTables": {
     "attemptlab": "CBDCDABCAAACACCDBDBDBADCADCBACDDCDDBBBBCBABDDBBDDCBBABDBBBBACBCACADDCADCDCABABDDCDBCBBABBCACDDBCBCDD",
     "embibe": "CBDCDABCAAACAACDBDBDBADCABCBACDDCDDBBBBCBAADCBBDDCBBABDBABBACBCACADDCADCDCABABDDCDBCBBCBBCACDDBCBCDD"
   },
-  "verification": "Both pages of Embibe PDF visually inspected. AttemptLab counts verified A18 B31 C24 D27. Compared 100 numbered records and nonempty options, reviewed all stored stems and keyed choices, calculated five disputed answers explicitly. Q26 excluded. No official key authentication or full verbatim original audit. Quiz JavaScript syntax checked; browser test pending."
+  "verification": "Both pages of Embibe PDF visually inspected. AttemptLab counts verified A18 B31 C24 D27. Compared 100 numbered records and nonempty options, reviewed all stored stems and keyed choices, calculated five disputed answers explicitly. Q26 excluded. No official key authentication or full verbatim original audit. Quiz JavaScript syntax checked; browser test pending. Revalidation: both secondary tables reviewed and Q26 original page checked; Q26 restored with B/D local alternate acceptance. All 100 records structurally validated.",
+  "acceptedAnswerOverrides": {
+    "26": [
+      "B",
+      "D"
+    ]
+  },
+  "revalidation": {
+    "previousScorable": 99,
+    "restored": [
+      {
+        "number": 26,
+        "answer": "D",
+        "acceptedAnswers": [
+          "B",
+          "D"
+        ],
+        "reason": "Original UPSC Series A scan, printed page 11, confirms the three statements and choice order, with no restriction on k=x/y. For the standard positive nondegenerate domain, x=ky gives (x²+y²)/(x²−y²)=(k²+1)/(k²−1) when k²≠1; x/y²=k/y; the two radicals are equal for positive y. D is the conventional answer (AttemptLab). Statement 1 fails at k=±1, so B (Embibe) is defensible when the omitted restriction is not assumed. Local practice accepts B and D, with the standard real-root domain understood; no official alternate acceptance is claimed."
+      }
+    ],
+    "scope": "All 100 sequential records and four nonempty options checked structurally; both Embibe key pages visually checked against the existing source table, AttemptLab complete key checked, and original UPSC Q26 page visually verified. Independently resolved Q26; previous five editorial resolutions retained. Not a fresh full mathematical or verbatim audit.",
+    "originalQ26ScreenshotChecked": true,
+    "embibeKeyScreenshotsChecked": true,
+    "officialFinalKeyRetrieved": false,
+    "isolatedScoringChecks": "Passed all-correct, B alternate, wrong answer and all-blank scenarios; live browser not tested."
+  }
 }
