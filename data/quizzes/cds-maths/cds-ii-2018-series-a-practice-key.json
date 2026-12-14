@@ -15,7 +15,7 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 93,
+  "scorable": 95,
   "withheld": [
     {
       "number": 2,
@@ -26,11 +26,6 @@
       "number": 15,
       "mirroredAnswer": "B",
       "reason": "If a=b=c=1, the given equal powers and abc=1 permit arbitrary nonzero exponents."
-    },
-    {
-      "number": 19,
-      "mirroredAnswer": "D",
-      "reason": "Stored exponent layout and missing domain conditions flagged; original scan not retrieved."
     },
     {
       "number": 39,
@@ -46,18 +41,15 @@
       "number": 49,
       "mirroredAnswer": "A",
       "reason": "Stored 'single positive solution' does not clarify whether both coordinates must be positive or whether tangency is required; a=1 can also yield one strictly positive intersection on x=y."
-    },
-    {
-      "number": 89,
-      "mirroredAnswer": "B",
-      "reason": "Both strict inequality B and weak inequality D are true for nondegenerate right triangles."
     }
   ],
-  "answerLetters": "BXABCCCCCDBCCBXBBCXDBBBABCBDBCDBAACBBCXCCXBBDDBBXDCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBXADBBCBDDCDC",
+  "answerLetters": "BXABCCCCCDBCCBXBBCDDBBBABCBDBCDBAACBBCXCCXBBDDBBXDCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC",
   "sourceUrls": [
     "https://cdn-images.prepp.in/public/image/CDS_2_2018_MATHS_NOVEMBER_18_2018_PAPER_3_ANSWER_KEY_125d28696b30d6c9a4b0674d593db648.pdf",
     "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-ii-2018-maths.pdf",
-    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-15.pdf"
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-15.pdf",
+    "https://examvictor.com/cds-2018-maths-question-paper-2/",
+    "https://examday.ai/en/cds/previous-year-papers/2018-ii/maths"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "BAABCCCCCDBCCBBBBCDDBBBABCBDBCDBAACBBCCCCABBDDBBADCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC"
@@ -74,5 +66,35 @@
     99,
     100
   ],
-  "verification": "Both mirrored final-key page 1 screenshots visually compared. Original official booklet cover indexed as Series A; full PDF retrieval failed. Validated sequential 100 positions and nonempty A–D options. Reviewed stored stems and mathematical discrepancies; seven positions excluded locally. No full independent verbatim audit. JavaScript syntax checked; browser test pending."
+  "verification": "Rechecked Prepp mirrored Series A final key page 1 screenshot (100 scoring positions, nil drops). ExamVictor and Examday transcriptions corroborate Q19 exponent layout and Q89 option wording. Independently reviewed all seven withheld questions; restored Q19 and Q89. Q39 and Q42 source text still yields results absent from choices. Q2, Q15 and Q49 missing conditions remain. Validated all 100 sequential records and four nonempty choices. JavaScript syntax and isolated scoring tests including both Q89 answers passed. Original official booklet unavailable; live browser and full original audit pending.",
+  "acceptedAnswerOverrides": {
+    "89": [
+      "B",
+      "D"
+    ]
+  },
+  "revalidation": {
+    "previousScorable": 93,
+    "restored": [
+      {
+        "number": 19,
+        "answer": "D",
+        "reason": "The expression is not identically abc, xyz or zero: take p=q=r=1 and x=y=z=2. Then the expression is 1, while abc=xyz=8. D is the only general answer; both secondary transcriptions confirm the exponent layout."
+      },
+      {
+        "number": 89,
+        "answer": "B",
+        "reason": "Let a=AB, b=BC, c=AC. Since c>a,b and c²=a²+b², c³=ca²+cb²>a³+b³. B is the mirrored final-key answer. D is also true because strict inequality implies weak inequality; ClearExams accepts either for practice."
+      }
+    ],
+    "scope": "Seven previously withheld questions; previously graded positions unchanged.",
+    "mirroredFinalKeyPage1VisuallyRechecked": true,
+    "originalScanRetrieved": false,
+    "practiceAlternatives": {
+      "89": [
+        "B",
+        "D"
+      ]
+    }
+  }
 }
