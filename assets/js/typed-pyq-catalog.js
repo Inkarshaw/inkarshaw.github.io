@@ -102,12 +102,12 @@ const metrics=element('div','metrics');const large=element('strong','',String(e.
 const track=element('div','track');track.setAttribute('aria-label',e.typed+' of '+e.total+' positions typed');
 const fill=element('span');fill.style.width=(100*e.typed/e.total).toFixed(1)+'%';track.append(fill);card.append(track);
 const preview=e.id==='tnpsc-g1-2026'&&e.bilingualSourceTypedUrl==='tnpsc-g1-2026-source-quiz.html';
-const practiceOnly=e.id==='tnpsc-g1-2022'&&e.practiceOnlyScorable===190;
+const practiceOnly=e.id==='tnpsc-g1-2022'&&e.practiceOnlyScorable===200;
 const tentative2012=e.id==='tnpsc-g4-2012'&&Number.isInteger(e.practiceOnlyScorable)&&e.practiceOnlyScorable>0&&e.practiceOnlyScorable<=e.typed;
 const historical=Number.isInteger(e.historicalKeyScorable)&&e.historicalKeyScorable>e.scorable&&e.historicalKeyScorable<=e.typed;
 const group2Tentative=(/^tnpsc-group-ii-iia-(2025|2017)-/.test(e.id))&&Number.isInteger(e.practiceOnlyScorable)&&e.practiceOnlyScorable>0&&e.practiceOnlyScorable<=e.typed;
 const g1Tentative=e.id==='tnpsc-g1-2026'&&e.practiceOnlyScorable===200;
-const scoring=g1Tentative?'200 provisional booklet-mark grades · no final key':group2Tentative?e.practiceOnlyScorable+' practice grades · '+(e.secondaryScorable?e.secondaryScorable+' secondary-only · ':'')+'tentative key · full 200-question paper':historical?e.historicalKeyScorable+' exam-key practice grades · '+e.scorable+' ordinary source-cautious grades'+(e.allOptionPracticeScorable?' · '+e.allOptionPracticeScorable+' ALL credits':''):tentative2012?e.practiceOnlyScorable+' tentative practice grades · no final key':practiceOnly?'190 practice only · booklet match pending':e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified';
+const scoring=g1Tentative?'200 provisional booklet-mark grades · no final key':group2Tentative?e.practiceOnlyScorable+' practice grades · '+(e.secondaryScorable?e.secondaryScorable+' secondary-only · ':'')+'tentative key · full 200-question paper':historical?e.historicalKeyScorable+' exam-key practice grades · '+e.scorable+' ordinary source-cautious grades'+(e.allOptionPracticeScorable?' · '+e.allOptionPracticeScorable+' ALL credits':''):tentative2012?e.practiceOnlyScorable+' tentative practice grades · no final key':practiceOnly?'200 provisional practice grades · 10 ALL credits · formal booklet crosswalk pending':e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified';
 card.append(element('div','status',e.level+' · '+scoring));
 card.append(element('p','',e.sourceStatus));
 const primary=preview?e.bilingualSourceTypedUrl:e.link;
