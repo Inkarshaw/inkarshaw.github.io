@@ -16,15 +16,10 @@
     49,
     59
   ],
-  "status": "mirrored-key-mapped-indicative",
+  "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 95,
+  "scorable": 97,
   "withheld": [
-    {
-      "number": 22,
-      "mirroredAnswer": "B",
-      "reason": "The equation permits reciprocal roots; positive and negative values of x⁴−1/x⁴ are possible. Stored wording does not specify x>1."
-    },
     {
       "number": 49,
       "mirroredAnswer": "X",
@@ -38,23 +33,65 @@
     {
       "number": 81,
       "mirroredAnswer": "C",
-      "reason": "The stored question specifies a ratio rather than absolute side lengths, so the perimeter is not uniquely fixed without a scale."
-    },
-    {
-      "number": 91,
-      "mirroredAnswer": "B",
-      "reason": "The stored table gives E growth exactly 5%; 'at least 5%' includes E, making C correct rather than final-key B. Original wording/table needs review."
+      "reason": "Photographed Series C Q11 confirms the ratio wording. Pythagoras gives ratio 25:24:7, but the lengths can be multiplied by any positive factor; all four listed perimeters can occur. The mirrored final key C assumes unit scale, which the question does not specify."
     }
   ],
-  "answerLetters": "DBADDADBACBACBCDACADCXCBCDCABBBADCADBBCAAACDACBDXAAADDACCDXCBBCDCBCCBACBADBBBCDAXCDCCCCCDBXBBDBCBACC",
+  "answerLetters": "DBADDADBACBACBCDACADCBCBCDCABBBADCADBBCAAACDACBDXAAADDACCDXCBBCDCBCCBACBADBBBCDAXCDCCCCCDBCBBDBCBACC",
   "sourceUrls": [
     "https://cache.careers360.mobi/media/uploads/froala_editor/files/AnsKey-CDS-I-21-Ele-Math.pdf",
     "https://attemptlab.com/exams/cds/maths/pyq/2021-1/answer-key/",
     "https://exams-assets.embibe.com/exams/wp-content/uploads/2021/02/11035006/CDS-Answer-Key-2021-Maths-Cavalier.pdf",
-    "https://web.archive.org/web/20210415072135id_/https://upsc.gov.in/sites/default/files/CDS-I-21-Elem_Maths.pdf"
+    "https://web.archive.org/web/20210415072135id_/https://upsc.gov.in/sites/default/files/CDS-I-21-Elem_Maths.pdf",
+    "https://www.defenceguru.co.in/DF/Admin/pages/Gallery/CDS-1-2021-Maths-question-paper-set-c.pdf",
+    "https://attemptlab.com/exams/cds/maths/pyq/2021-1/5/",
+    "https://attemptlab.com/exams/cds/maths/pyq/2021-1/2/"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "DBADDADBACBACBCDACADCBCBCDCABBBADCADBBCAAACDACBDXAAADDACCDXCBBCDCBCCBACBADBBBCDACCDCCCCCDBBBBDBCBACC"
   },
-  "verification": "Read all Set A letters from page 1 of mirrored final-key screenshot. Compared with Cavalier key screenshots and sampled AttemptLab worked solutions. Archived original booklet screenshot retrieval failed. Validated 100 sequential records and nonempty A–D options. Two official drops and three local source-review positions excluded. No certified full original audit."
+  "verification": "Reviewed all five exclusions. Photographed Series C pages 1, 3, 12 visually compared against stored Series A questions 91, 81, 22 respectively. Q22 unique valid listed answer B; Q91 editorial C justified by exact threshold and table. Q81 scale ambiguity remains. Retained previous mirrored key drop records; direct final-key mirror retrieval failed this turn. JavaScript syntax, sequential question validation and isolated scoring tests passed. Live browser and full original Series A audit pending.",
+  "editorialKeyOverrides": {
+    "91": {
+      "mirrored": "B",
+      "practice": "C",
+      "reason": "Growth percentages are A=3/35×100≈8.57%, B=2/45×100≈4.44%, C=5/88×100≈5.68%, D=4/75×100≈5.33%, E=2.9/58×100=5%. At least 5% includes E, so C is mathematically correct. The previously stored mirrored final key says B; the practice score uses C, not B. A matching photographed Series C booklet confirms the table, threshold and options."
+    }
+  },
+  "revalidation": {
+    "previousScorable": 95,
+    "restored": [
+      {
+        "number": 22,
+        "answer": "B",
+        "reason": "The equation gives x=2 or x=1/2. The requested difference is respectively 255/16 or −255/16. Only the positive value is listed, so B is the unique attainable listed option and matches the mirrored final key. The missing restriction is acknowledged; the expression itself is not unique."
+      },
+      {
+        "number": 91,
+        "answer": "C",
+        "reason": "Growth percentages are A=3/35×100≈8.57%, B=2/45×100≈4.44%, C=5/88×100≈5.68%, D=4/75×100≈5.33%, E=2.9/58×100=5%. At least 5% includes E, so C is mathematically correct. The previously stored mirrored final key says B; the practice score uses C, not B. A matching photographed Series C booklet confirms the table, threshold and options."
+      }
+    ],
+    "scope": "Five prior withheld positions; previously scored questions unchanged.",
+    "crossSeriesScanCompared": [
+      {
+        "series": "C",
+        "pdfPage": 1,
+        "question": 1,
+        "mappedSeriesA": 91
+      },
+      {
+        "series": "C",
+        "pdfPage": 3,
+        "question": 11,
+        "mappedSeriesA": 81
+      },
+      {
+        "series": "C",
+        "pdfPage": 12,
+        "question": 72,
+        "mappedSeriesA": 22
+      }
+    ],
+    "finalKeyReRetrieved": false
+  }
 }
