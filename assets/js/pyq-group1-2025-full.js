@@ -1,4 +1,4 @@
-/* Group II/IIA 2015: official final-key practice; study text is editorial, ALL credit is a practice convention. */
+/* Group I 2025 beta: official final-key practice; study text is editorial, ALL credit is a practice convention. */
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
