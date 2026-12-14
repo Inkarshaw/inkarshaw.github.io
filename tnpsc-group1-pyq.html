@@ -36,12 +36,12 @@ footer{font-size:.82rem;color:#678096;padding:18px 0 34px}
 <section class="hero"><div class="wrap"><div class="eyebrow">TNPSC · Preliminary examination</div>
 <h1>Group I previous-year papers</h1>
 <p>Choose a year to practise all 200 questions. The 2022, 2024 and 2026 quizzes include both Tamil and English.</p>
-<div class="stats"><span id="years">Checking year index…</span><span id="papers">Official PDFs</span><span id="typed">Typed quizzes</span></div></div></section>
+<div class="stats"><span id="years">Checking year index…</span><span id="papers">Official PDFs</span><span id="typed">Typed quizzes</span><span id="fullPractice">Full-practice coverage</span></div></div></section>
 <main class="wrap">
 <details class="notice"><summary><strong>About the papers, answers and saved progress</strong></summary>
 <p>Each paper follows the original question numbers. A PDF answer sheet opens the source beside a separate set of answer buttons. Each quiz saves its own progress. Use the earlier study set to continue an attempt started there.</p>
-<p>2024 includes 194 scorable questions. For 2022, the Version A key and the β booklet still need confirmation. Its 190 practice scores are listed separately. The 2026 bilingual quiz is ungraded while proofreading continues.</p>
-<p>The 2015 text set now has all 200 original-numbered English adaptations. Its 192 scorable questions exclude eight exceptions. The separate PDF answer sheet scores 197 questions.</p>
+<p>All 14 years have full-practice editions. Final-key practice, provisional marking and editorial answers are distinct. Some editions use an A–D practice credit for ALL entries; official E/blank treatment may differ. The 2026 marks are provisional booklet marks, not an authenticated final key.</p>
+<p>The 2007, 2009 and 2010 full editorial practice editions include 41, 32 and 28 alternative or corrected exercises respectively. These are not recovered original PYQs. Earlier source-adapted and conservative scoring editions remain accessible.</p>
 <div class="actions"><a href="data/quizzes/tnpsc-group1-2015-typed-playable.json" download>2015 questions</a><a href="data/quizzes/tnpsc-group1-2015-coverage-audit.json" download>2015 review</a><a href="data/quizzes/tnpsc-group1-2015-unresolved.json" download>2015 exceptions</a></div>
 </details>
 <div class="filters" role="group" aria-label="Filter Group I years">
@@ -76,18 +76,23 @@ function card(x){
  const desc=document.createElement('p');desc.className='desc';desc.textContent=x.note;
  const actions=document.createElement('div');actions.className='actions';
  const bilingual=hasBilingual(x);
- if(bilingual)actions.append(link('Start 200 questions · English and Tamil',x.bilingualSourceTypedUrl,true));
- if(x.typedUrl&&/^(?:(?:tnpsc-g1-2011|tnpsc-g1-2026)-quiz\.html|tnpsc-group1-typed-years\.html\?year=20(?:13|14|15|17|19|21|22|24|25))$/.test(x.typedUrl))actions.append(link(bilingual?'Earlier study set · ungraded':'Start '+x.typedQuestionCount+' typed questions',x.typedUrl,!bilingual));
+ const fullPath=typeof x.fullPracticeUrl==='string'&&/^(?:pyq-group1-(?:2013|2014|2015|2017|2019|2021|2025)-full\.html|tnpsc-g1-(?:2011)-quiz\.html|tnpsc-g1-(?:2022|2024|2026)-source-quiz\.html|tnpsc-group1-(?:2007|2009|2010)-paper\.html(?:\?edition=practice)?)$/.test(x.fullPracticeUrl)?x.fullPracticeUrl:null;
+ const basisLabels={'provisional-booklet-marks':'Provisional booklet marks','provisional-final-key-mapping':'Provisional key mapping','matched-final-key-practice':'Final-key practice','editorial':'Editorial practice'};
+ if(fullPath&&x.fullPracticeScorable===200)actions.append(link('Start full practice · 200 questions',fullPath,true));
+ if(fullPath){const basis=document.createElement('p');basis.className='date';basis.textContent=(basisLabels[x.fullPracticeBasis]||'Practice')+(x.fullPracticeBasis==='editorial'?' · not official key':' · source review may remain');article.append(head,date,basis,desc,actions);}
+
+ if(bilingual&&x.bilingualSourceTypedUrl!==fullPath)actions.append(link('English and Tamil edition',x.bilingualSourceTypedUrl,!fullPath));
+ if(x.typedUrl&&x.typedUrl!==fullPath&&/^(?:(?:tnpsc-g1-2011|tnpsc-g1-2026)-quiz\.html|tnpsc-group1-typed-years\.html\?year=20(?:13|14|15|17|19|21|22|24|25))$/.test(x.typedUrl))actions.append(link('Earlier study edition · '+x.typedQuestionCount+' questions',x.typedUrl,!fullPath&&!bilingual));
  if(x.practicePaperId&&/^tnpsc-group-i-\d{4}-[a-z0-9-]+$/.test(x.practicePaperId))actions.append(link('PDF answer sheet','pyq-original-paper.html?paper='+encodeURIComponent(x.practicePaperId),!x.typedUrl));
- if(x.year===2010&&x.secondarySessionUrl==='tnpsc-group1-2010-paper.html')actions.append(link(x.typedQuestionCount===200?'Start 200 typed study questions · '+(x.editorialPracticeScorable||0)+' editorial grades':x.typedQuestionCount?'Start 200-answer practice · '+x.typedQuestionCount+' typed study items':'Start 200-answer PDF practice (ungraded)',x.secondarySessionUrl,true));
- if(x.year===2009&&x.secondarySessionUrl==='tnpsc-group1-2009-paper.html')actions.append(link(x.typedQuestionCount===200?'Start full adapted practice · '+(x.editorialPracticeScorable||0)+' editorial grades':x.typedQuestionCount?'Start partial practice · '+x.typedQuestionCount+' typed study items':'Start partial PDF practice (ungraded)',x.secondarySessionUrl,true));
- if(x.year===2009&&x.secondarySessionUrl)actions.append(link('Full editorial practice · 200 positions (32 alternatives)',x.secondarySessionUrl+'?edition=practice',true));
- if(x.year===2007&&x.secondarySessionUrl==='tnpsc-group1-2007-paper.html')actions.append(link(x.typedQuestionCount===200?'Start 200 typed study questions · '+(x.editorialPracticeScorable||0)+' editorial grades':'Start 200-answer practice · '+x.typedQuestionCount+' typed study items',x.secondarySessionUrl,true));
- if(x.year===2007&&x.secondarySessionUrl)actions.append(link('Full editorial practice · 200 positions (41 alternatives)',x.secondarySessionUrl+'?edition=practice',true));
+ if(x.year===2010&&x.secondarySessionUrl!==fullPath&&x.secondarySessionUrl==='tnpsc-group1-2010-paper.html')actions.append(link(x.typedQuestionCount===200?'Start 200 typed study questions · '+(x.editorialPracticeScorable||0)+' editorial grades':x.typedQuestionCount?'Start 200-answer practice · '+x.typedQuestionCount+' typed study items':'Start 200-answer PDF practice (ungraded)',x.secondarySessionUrl,!fullPath));
+ if(x.year===2009&&x.secondarySessionUrl==='tnpsc-group1-2009-paper.html')actions.append(link(x.typedQuestionCount===200?'Start full adapted practice · '+(x.editorialPracticeScorable||0)+' editorial grades':x.typedQuestionCount?'Start partial practice · '+x.typedQuestionCount+' typed study items':'Start partial PDF practice (ungraded)',x.secondarySessionUrl,!fullPath));
+
+ if(x.year===2007&&x.secondarySessionUrl==='tnpsc-group1-2007-paper.html')actions.append(link(x.typedQuestionCount===200?'Start 200 typed study questions · '+(x.editorialPracticeScorable||0)+' editorial grades':'Start 200-answer practice · '+x.typedQuestionCount+' typed study items',x.secondarySessionUrl,!fullPath));
+
  const paper=safeExternal(x.paperUrl);if(paper)actions.append(link('TNPSC original PDF',paper,false,true));
  const key=safeExternal(x.finalKeyUrl);if(key)actions.append(link('Official final key',key,false,true));
  if(!paper){const archive=safeExternal(x.officialArchiveUrl);if(archive)actions.append(link('TNPSC archive entry',archive,false,true));const lead=safeLead(x.sourceLeadUrl);if(lead)actions.append(link('External source reference',lead,false,true));const mirror=safeLead(x.sourceMirrorLeadUrl);if(mirror)actions.append(link('Candidate PDF mirror (not verified)',mirror,false,true))}
- article.append(head,date,desc,actions);return article
+ if(!fullPath)article.append(head,date,desc,actions);return article
 }
 function show(){
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
@@ -102,7 +107,8 @@ fetch('data/quizzes/tnpsc-group1-all-years.json',{cache:'no-store'}).then(r=>{if
  entries=d.entries.filter(x=>Number.isInteger(x.year)&&x.year>=1900&&x.year<=2026).sort((a,b)=>b.year-a.year);
  $('years').textContent=entries.length+' years';
  $('papers').textContent=entries.filter(x=>x.practicePaperId).length+' PDF sessions';
- $('typed').textContent=entries.reduce((n,x)=>n+(x.typedQuestionCount||0),0).toLocaleString('en-IN')+' questions';
+ $('typed').textContent=entries.reduce((n,x)=>n+(x.typedQuestionCount||0),0).toLocaleString('en-IN')+' typed questions';
+ const total=entries.reduce((n,x)=>n+(x.typedQuestionCount||0),0),practice=entries.reduce((n,x)=>n+(x.fullPracticeScorable||0),0);$('fullPractice').textContent=practice.toLocaleString('en-IN')+'/'+total.toLocaleString('en-IN')+' practice positions';
  show()
 }).catch(err=>{status.textContent=err.message;cards.replaceChildren();const a=link('Open TNPSC answer-key archive','https://www.tnpsc.gov.in/English/answerkeys.aspx',true,true);cards.append(a)});
 })();
