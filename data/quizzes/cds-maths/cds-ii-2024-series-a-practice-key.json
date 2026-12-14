@@ -12,52 +12,16 @@
   "officialFinalKeyAuthenticated": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 93,
+  "scorable": 99,
   "withheld": [
-    {
-      "number": 61,
-      "examday": "A",
-      "physicsWallah": "C",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
-    {
-      "number": 68,
-      "examday": "C",
-      "physicsWallah": "D",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
     {
       "number": 83,
       "examday": "A",
       "physicsWallah": "C",
-      "reason": "Secondary keys disagree; English reads triangle, Hindi reads rectangle in stored transcription."
-    },
-    {
-      "number": 87,
-      "examday": "C",
-      "physicsWallah": "B",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
-    {
-      "number": 88,
-      "examday": "B",
-      "physicsWallah": "C",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
-    {
-      "number": 89,
-      "examday": "D",
-      "physicsWallah": "B",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
-    {
-      "number": 90,
-      "examday": "D",
-      "physicsWallah": "C",
-      "reason": "Secondary keys disagree; official treatment not verified."
+      "reason": "Stored bilingual transcription differs: English asks for triangle area, Hindi for rectangle area. Let AD=h, AB=2h−4 and AC=h+4. Pythagoras gives h=6, AB=8. Triangle area=24 (A), rectangle area=48 (C). Preserve both language readings pending original scan or final-key clarification."
     }
   ],
-  "answerLetters": "BABDBCDCACBBACBBADBBBACDDBAABCCBCBABCBADADBCDBDACABADDCDABCDXDCADDAXDACDDDBCDBCCBAXBAAXXXXCBDCDABDCA",
+  "answerLetters": "BABDBCDCACBBACBBADBBBACDDBAABCCBCBABCBADADBCDBDACABADDCDABCDADCADDACDACDDDBCDBCCBAXBAABBBDCBDCDABDCA",
   "sourceUrls": [
     "https://examday.ai/en/cds/previous-year-papers/2024-ii/maths",
     "https://static.pw.live/5eb393ee95fab7468a79d189/GLOBAL_CMS_BLOGS/75f0b952-fb75-4a79-9468-5560bb94016f.pdf",
@@ -68,5 +32,43 @@
     "physicsWallah": "BABDBCDCACBBACBBADBBBACDDBAABCCBCBABCBADADBCDBDACABADDCDABCDCDCADDADDACDDDBCDBCCBACBAABCBCCBDCDABDCA"
   },
   "officialQuestionBookletLink": "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-3-1.pdf",
-  "verification": "100 sequential numbered records with all four nonempty options validated. Examday and Physics Wallah Set A answer tables independently transcribed and compared by position. Physics Wallah PDF visually checked. Sampled first questions and disagreements against stored option text; not a full independent proof or original booklet audit. Seven conflicts withheld."
+  "verification": "Independently solved all seven previously withheld questions and restored six. Consulted Examday worked-question text and AttemptLab secondary table. The original scan and direct official final key were not authenticated in this review; bilingual conflict retained from repository source notes. Validated 100 sequential questions, four nonempty options, JavaScript syntax and isolated scoring tests. Live browser and full original audit pending.",
+  "revalidation": {
+    "previousScorable": 93,
+    "restored": [
+      {
+        "number": 61,
+        "answer": "A",
+        "reason": "For the quadratic to be strictly positive for every real x, its discriminant must be negative: k²<16. Statement I alone then gives k=−3; statement II alone permits seven integers."
+      },
+      {
+        "number": 68,
+        "answer": "C",
+        "reason": "For positive distinct integral weights, both ratio conditions give possible triples proportional to (1,2,3), (1,2,6), (1,3,6), or (2,3,6). Only the last has a prime sum, 11, when its integral scale is 1. Neither statement alone suffices."
+      },
+      {
+        "number": 87,
+        "answer": "B",
+        "reason": "The common height equals r. The volumes total (1/3+2/3+1)πr³=2πr³. Equating to (4/3)πR³ gives R³/r³=3/2."
+      },
+      {
+        "number": 88,
+        "answer": "B",
+        "reason": "At x=0 the expression equals r, so r must be integral. But p=q=1/2 is possible because x²+x is even for every integer x. Thus III only."
+      },
+      {
+        "number": 89,
+        "answer": "B",
+        "reason": "XYZ−YXZ=90(X−Y)=90. The consecutive nonzero digits give eight pairs, with sums 3,5,7,9,11,13,15,17. A third distinct nonzero digit can always be chosen."
+      },
+      {
+        "number": 90,
+        "answer": "D",
+        "reason": "The second hand gains 59 full revolutions per hour relative to the minute hand. Two hours contain 118 coincidences; neither endpoint at one minute past the hour is a coincidence. Hence none of the listed numerical options."
+      }
+    ],
+    "scope": "Seven previously withheld items; previously agreed grades unchanged.",
+    "officialFinalKeyRetrieved": false,
+    "originalScanComparedInThisReview": false
+  }
 }
