@@ -65,12 +65,15 @@ assert.deepEqual(d.questions.filter(q=>q.accepted.length>1).map(q=>q.number),[15
 assert.equal(d.questions.reduce((s,q)=>s+q.points,0),288);
 assert.match(html,/Full 200-question English typed practice/i);
 assert.match(html,/not an independently certified verbatim/i);
-assert.match(html,/192 scorable/);
+assert.match(html,/200 practice-scorable/);
+assert.match(html,/printed-number discrepancy at positions 4 and 5/);
+assert.match(html,/maximum 300 marks/);
+assert.match(html,/any A–D receives practice credit; blank receives zero/);
+assert.match(html,/const practiceAccepted=q=>isAll\(q\)\?LETTERS:q\.accepted;/);
 assert.match(html,/General Knowledge 2011/);
 assert.match(html,/localStorage/);
 assert.match(html,/sourcePdfPage/);
 assert.match(html,/q\.explanation/);
-assert.match(html,/all four options/i);
 assert.match(html,/data\/quizzes\/tnpsc-g1-2011-series-d-typed\.json/);
 assert.ok(!html.includes('innerHTML'),'No untrusted question HTML injection');
 const script=html.match(/<script>([\s\S]*?)<\/script>/);
@@ -82,4 +85,4 @@ for(const ref of script[1].matchAll(/\$\('([^']+)'\)/g))
   assert.ok(ids.includes(ref[1]),'UI element '+ref[1]+' exists');
 assert.match(read('pyq-hub.html'),/href="tnpsc-g1-2011-quiz\.html"/);
 assert.match(read('sitemap.xml'),/tnpsc-g1-2011-quiz\.html/);
-console.log('PASS Group I 2011: all 200 source-numbered English adaptations, 192 scored, 8 ALL ungraded, 3 multi-accepted.');
+console.log('PASS Group I 2011: all 200 source-numbered English adaptations, 192 standard scores plus eight ALL practice-only credits; three multi-accepted.');
