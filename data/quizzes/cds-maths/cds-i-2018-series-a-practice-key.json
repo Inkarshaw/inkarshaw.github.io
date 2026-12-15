@@ -5,7 +5,7 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2018-cds-i-2018-elementary-mathematics-06a4ee10.json",
   "sourceBlob": "42c67af44d5a58a784e00ec763946b04dc5c9692",
   "sourceOriginalVerified": false,
@@ -15,29 +15,16 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 97,
-  "withheld": [
-    {
-      "number": 3,
-      "mirroredAnswer": "B",
-      "reason": "Original text excludes x,y,z=1 but not zero; x=y=z=0 with positive a,b,c is a counterexample to a unique abc. Final key B assumes positive nonzero bases."
-    },
-    {
-      "number": 35,
-      "mirroredAnswer": "C",
-      "reason": "Rate difference 0.25 percentage points gives principal ₹25,600; at 4% the annual income is ₹1,024, absent from the options. Final key C is the principal rather than stated income."
-    },
-    {
-      "number": 64,
-      "mirroredAnswer": "A",
-      "reason": "With AC=4 times altitude, tan C+cot C=4, so both 2−√3 and 2+√3 satisfy the original question. Final key A only; no condition distinguishing the two."
-    }
-  ],
-  "answerLetters": "DCXCDBAACDABBACDCACABBCCCCCCABCCAAXAADBACBACABCCABCCCDBBBBBAACDXAAADBCBCCBBADCCDCBDCDCDCCBBBBDDBCABD",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "DCBCDBAACDABBACDCACABBCCCCCCABCCAACAADBACBACABCCABCCCDBBBBBAACDAAAADBCBCCBBADCCDCBDCDCDCCBBBBDDBCABD",
   "sourceUrls": [
     "https://exam.buddy4study.com/wp-content/uploads/2020/06/CDS-I-AnswerKey-Maths-2018.pdf",
     "https://cdn-images.prepp.in/public/image/CDS_1_2018_MATHS_FEBRUARY_04_2018_PAPER_3_ANSWER_KEY_3ef70b445df890d1859ce8875b271b12.pdf",
-    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-16.pdf"
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-16.pdf",
+    "https://attemptlab.com/exams/cds/maths/pyq/2018-1/4/",
+    "https://attemptlab.com/exams/cds/maths/pyq/2018-1/2/",
+    "https://testbook.com/question-answer/the-annual-income-of-a-person-decreases-by-rs-64--5b962cb38e12e10c6d51b846"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "DCBCDBAACDABBACDCACABBCCCCCCABCCAACAADBACBACABCCABCCCDBBBBBAACDAAAADBCBCCBBADCCDCBDCDCDCCBBBBDDBCABD"
@@ -49,5 +36,45 @@
     99,
     100
   ],
-  "verification": "Visually compared page 1 of both matching final-key scans. Checked official booklet indexed text for booklet series and selected flagged items; original PDF screenshot requests failed. Validated 100 sequential records, nonempty A–D options and keyed option text; three questions excluded locally. Q96–100 original figures not embedded. JavaScript syntax checked; live browser and verbatim audit pending."
+  "verification": "Visually compared page 1 of both matching final-key scans. Checked official booklet indexed text for booklet series and selected flagged items; original PDF screenshot requests failed. Validated 100 sequential records, nonempty A–D options and keyed option text; three questions excluded locally. Q96–100 original figures not embedded. JavaScript syntax checked; live browser and verbatim audit pending. 15 Dec: Q3 and Q35 restored as explicitly labelled editorial adaptations; Q64 accepts both mathematically valid options A and C rather than only mirrored A. Original figures Q96–100 remain unembedded.",
+  "acceptedAnswerOverrides": {
+    "64": [
+      "A",
+      "C"
+    ]
+  },
+  "editorialRevalidation": {
+    "previousScorable": 97,
+    "restored": [
+      {
+        "number": 3,
+        "mirroredAnswer": "B",
+        "acceptedAnswers": [
+          "B"
+        ],
+        "clarification": "Editorial practice condition: assume x,y,z are positive real numbers, none equal to 1, and a,b,c are nonzero real numbers.",
+        "reason": "Taking logarithms under the added positive-base condition gives a log x=log y, b log y=log z, c log z=log x. Since log x is nonzero, abc=1 (B), matching the mirrored key. Without the positive-base condition, x=y=z=0 with positive a,b,c is a counterexample to uniqueness."
+      },
+      {
+        "number": 35,
+        "mirroredAnswer": "C",
+        "acceptedAnswers": [
+          "C"
+        ],
+        "clarification": "Editorial practice adaptation: calculate the principal invested at simple annual interest, rather than the original annual interest income. The latter is not among the printed choices.",
+        "reason": "The annual interest falls by 0.25 percentage points, so 0.0025P=64 and P=₹25,600 (C), matching the mirrored key. Original annual interest at 4% is ₹1,024, absent from the choices. The scored practice explicitly asks for the principal; the source reader retains the original wording."
+      },
+      {
+        "number": 64,
+        "mirroredAnswer": "A",
+        "acceptedAnswers": [
+          "A",
+          "C"
+        ],
+        "clarification": null,
+        "reason": "Let t=tan C=AB/BC>0. The altitude to AC is AB×BC/AC. The given relation yields AC²=4AB×BC, hence t²−4t+1=0. Both t=2−√3 (A) and t=2+√3 (C) are valid; the original provides no condition distinguishing them. The mirrored key lists A only, but practice accepts either A or C."
+      }
+    ],
+    "scope": "Independent algebra and secondary text/solution comparison for Q35 and Q64. Previously visually checked mirrored key retained; no new original-image or primary key authentication. Source reader unchanged."
+  }
 }
