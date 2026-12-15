@@ -5,7 +5,7 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2019-cds-i-2019-elementary-mathematics-9a4b1ea2.json",
   "sourceBlob": "fbdb14051a2632a7b952d2c8d2eeb1e15bbd49ab",
   "sourceOriginalVerified": false,
@@ -15,27 +15,23 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 99,
-  "withheld": [
-    {
-      "number": 92,
-      "mirroredAnswer": "C",
-      "reason": "For cube edge a and cylinder height h≤a, the volume ratio is 4a/(πh). Full height h=a with π≈22/7 gives the mirrored C (14:11), but the source only specifies touching the vertical faces and does not explicitly fix height. Other listed ratios are achievable at shorter heights. Do not grade until the assumption is resolved."
-    }
-  ],
-  "answerLetters": "DAADACCCACCBCDBAADCCDDCDACCADDBCBDDCCADDDDCBBACBDCBCBBBCABACCCBCDDBAADCAABCAACCCBACDCBCDDCAXDABCDCAC",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "DAADACCCACCBCDBAADCCDDCDACCADDBCBDDCCADDDDCBBACBDCBCBBBCABACCCBCDDBAADCAABCAACCCBACDCBCDDCACDABCDCAC",
   "sourceUrls": [
     "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-i-2019-maths.pdf",
     "https://attemptlab.com/exams/cds/maths/pyq/2019-1/answer-key/",
     "https://attemptlab.com/exams/cds/maths/pyq/2019-1/1/",
     "https://attemptlab.com/exams/cds/maths/pyq/2019-1/2/",
     "https://attemptlab.com/exams/cds/maths/pyq/2019-1/5/",
-    "https://civilserviceaspirants.in/Defence/Question-Paper-with-Answer/Cds/Cds-exam-2019-i-maths-1.php"
+    "https://civilserviceaspirants.in/Defence/Question-Paper-with-Answer/Cds/Cds-exam-2019-i-maths-1.php",
+    "https://www.cavalier.in/cds-pyq/2019-i-maths/",
+    "https://www.defenceroger.com/cds/2019-i/elementary-mathematics"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "DAADACCCACCBCDBAADCCDDCDACCADDBCBDDCCADDDDCBBACBDCBCBBBCABACCCBCDDBAADCAABCAACCCBACDCBCDDCACDABCDCAC"
   },
-  "verification": "Visually rechecked mirrored Series A final-key page 1, confirming all five letters and no official drops. Compared secondary question transcriptions and independently derived solutions. Q9 scored for intended formal expression with explicit domain caveat; Q23 and Q91 scored as sole attainable listed choices despite missing assumptions; Q93 holds throughout the permissible height range. Q92 remains withheld. All 100 sequential records and nonempty choices validated; JavaScript syntax and isolated scoring tests passed. Original booklet not visually verified in this review; live browser test pending.",
+  "verification": "Visually rechecked mirrored Series A final-key page 1, confirming all five letters and no official drops. Compared secondary question transcriptions and independently derived solutions. Q9 scored for intended formal expression with explicit domain caveat; Q23 and Q91 scored as sole attainable listed choices despite missing assumptions; Q93 holds throughout the permissible height range. Q92 remains withheld. All 100 sequential records and nonempty choices validated; JavaScript syntax and isolated scoring tests passed. Original booklet not visually verified in this review; live browser test pending. 15 Dec 2026: mirrored Series A key page 1 visually rechecked, Q92=C and zero drops. Secondary solutions corroborate C under full-height assumption. Restored Q92 as explicitly labelled editorial adaptation, not a verbatim or independently certified original answer.",
   "revalidation": {
     "previousScorable": 95,
     "restored": [
@@ -61,6 +57,15 @@
       }
     ],
     "scope": "Five previously withheld questions; previously graded positions unchanged.",
+    "mirroredFinalKeyPage1VisuallyRechecked": true,
+    "originalScanRetrieved": false
+  },
+  "q92Revalidation": {
+    "number": 92,
+    "answer": "C",
+    "previousScorable": 99,
+    "editorialAssumption": "Editorial practice assumption for Q92 only: the cylinder spans the full height of the cube; take π = 22/7. The source wording does not explicitly specify the height.",
+    "reason": "With cube edge a and cylinder radius a/2, assuming cylinder height a gives cube:cylinder volume = a³ : (πa³/4) = 4:π = 14:11 using π=22/7, option C. The mirrored Series A final key also lists C and no drops. Without the full-height assumption the ratio is 4a/(πh), so the original wording alone does not determine the answer. The practice question explicitly adds the assumption; the source reader is unchanged.",
     "mirroredFinalKeyPage1VisuallyRechecked": true,
     "originalScanRetrieved": false
   }
