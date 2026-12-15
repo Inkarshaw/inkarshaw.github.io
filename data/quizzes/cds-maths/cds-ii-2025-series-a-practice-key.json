@@ -5,7 +5,7 @@
   "session": "II",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2025-cds-ii-2025-elementary-mathematics-7c62ac13.json",
   "sourceBlob": "29d553cb69293e4f0db2290b5a889365d9fbdc55",
   "sourceOriginalVerified": false,
@@ -13,23 +13,52 @@
   "officialKeyLink": "https://www.upsc.gov.in/sites/default/files/AnsKey-CDS-II-Examination-2025-ElemMath-130826.pdf",
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 98,
-  "withheld": [
-    {
-      "number": 97,
-      "reason": "Printed median and mean imply u≈2.56; no exact integer option. Secondary source reports C; official treatment unverified."
-    },
-    {
-      "number": 98,
-      "reason": "Same grouped data imply v≈7.44; no exact integer option. Secondary source reports C; official treatment unverified."
-    }
-  ],
-  "answerLetters": "CDAAAABAACACBCACBBACAACDBBACDDDCAADCCCCBCDCBACBABBBCCABCACADCDCBDCDBCDACDCCCACDDDACDDBDBADDCDBABXXCD",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "CDAAAABAACACBCACBBACAACDBBACDDDCAADCCCCBCDCBACBABBBCCABCACADCDCBDCDBCDACDCCCACDDDACDDBDBADDCDBABCCCD",
   "sourceUrls": [
     "https://www.wishwas.in/cds/papers/2025-ii-maths",
     "https://www.wishwas.in/cds/papers/2025-ii-maths/2",
     "https://www.wishwas.in/cds/papers/2025-ii-maths/3",
-    "https://www.wishwas.in/cds/papers/2025-ii-maths/4"
+    "https://www.wishwas.in/cds/papers/2025-ii-maths/4",
+    "https://www.careerindia.com/upsc/cds-exam-ii-elementary-mathematics-question-paper-2025-2793.pdf#page=43",
+    "https://www.cavalier.in/cds-pyq/2025-ii-maths",
+    "https://padhodost.com/exams/cds/previous-year-papers/cds-ii-2025-elementary-mathematics/part-3"
   ],
-  "verification": "100 consecutive numbered records and nonempty four options validated; mapped selected option text compared with secondary solved-paper answers. Original PDF not independently authenticated in full. Excluded Q97–98 from practice denominator."
+  "verification": "100 consecutive numbered records and nonempty four options validated; mapped selected option text compared with secondary solved-paper answers. Original PDF not independently authenticated in full. Excluded Q97–98 from practice denominator. 15 Dec: visually inspected printed Series A page 43 from CareerIndia mirror, confirming table, stems and options for Q97–100. Independently solved Q97–98; restored nearest-pair answers only as explicitly labelled editorial practice. Secondary sources corroborate C/C. Official key remains inaccessible; source reader unchanged.",
+  "editorialRevalidation": {
+    "previousScorable": 98,
+    "restored": [
+      {
+        "number": 97,
+        "answer": "C"
+      },
+      {
+        "number": 98,
+        "answer": "C"
+      }
+    ],
+    "assumption": "Editorial practice adaptation: treat the first-group median as exact and select the listed integer pair (u,v) whose second-group mean is closest to 17.3. The printed data do not yield an exact integer solution.",
+    "reason": "The first-group median gives 20.8 = 20 + 5[(160+u+v)/2 − (63+u+v)]/75, so u+v=10. The second-group mean is (2820+7.5u+15v)/(148+3u+2v). Equating this to 17.3 gives 44.4u+19.6v=259.6, hence u=159/62≈2.5645 and v=461/62≈7.4355. No exact integer pair exists. Among listed pairs with sum 10, (2,8), (3,7), (4,6) give means 17.38235, 17.23684 and 17.09302 respectively. The closest is (3,7), so Q97=C and Q98=C under the displayed editorial condition. The original paper does not specify this approximation rule; the official key has not been authenticated.",
+    "sourcePageVisuallyChecked": 43,
+    "sourceOriginalVerifiedInFull": false,
+    "officialFinalKeyAuthenticated": false,
+    "pairs": [
+      {
+        "u": 3,
+        "v": 7,
+        "mean": 17.236842105263158
+      },
+      {
+        "u": 2,
+        "v": 8,
+        "mean": 17.38235294117647
+      },
+      {
+        "u": 4,
+        "v": 6,
+        "mean": 17.093023255813954
+      }
+    ]
+  }
 }
