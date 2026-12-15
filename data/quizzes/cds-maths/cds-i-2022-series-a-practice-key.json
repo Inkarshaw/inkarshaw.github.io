@@ -5,7 +5,7 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2022-cds-i-2022-elementary-mathematics-bcbbd16d.json",
   "sourceBlob": "f2f8e0bb0d5f3128f904002c252c327b4d0a161f",
   "sourceOriginalVerified": false,
@@ -15,43 +15,58 @@
   "officialDroppedQuestions": [],
   "status": "official-key-mapped-indicative",
   "positions": 100,
-  "scorable": 96,
-  "withheld": [
-    {
-      "number": 42,
-      "officialAnswer": "C",
-      "secondaryAnswer": "B",
-      "reason": "Stored condensed data-sufficiency wording makes statement II alone sufficient to answer no, whereas archived key C says both required. Verify original wording and choice order."
-    },
-    {
-      "number": 78,
-      "officialAnswer": "B",
-      "secondaryAnswer": "D",
-      "reason": "Stored midpoint geometry makes all three triangles congruent (D), but archived key is B. Secondary table also says D; original statement/option crosswalk required."
-    },
-    {
-      "number": 86,
-      "officialAnswer": "D",
-      "secondaryAnswer": "X",
-      "reason": "Stored side data imply 6 + 3√5 ≈ 12.708 cm, while archived key D is 12.6 cm and secondary table omits the answer. Check original rounding wording/options."
-    },
-    {
-      "number": 96,
-      "officialAnswer": "C",
-      "secondaryAnswer": "A",
-      "reason": "Stored editorial issue explicitly flags ambiguity in original wording 'increased by three times'; adapted wording gives C but secondary table says A. Original comparison required."
-    }
-  ],
-  "answerLetters": "CBDDDCBDCACDAAAACCCDBBCDDAABAABCCCCBAACBCXDDDBAACDCACCBCACACCDDDBBBCCCAABBACBXBBCDBDBXCABDCBABCXDBCA",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "CBDDDCBDCACDAAAACCCDBBCDDAABAABCCCCBAACBCBDDDBAACDCACCBCACACCDDDBBBCCCAABBACBBBBCDBDBDCABDCBABCCDBCA",
   "sourceUrls": [
     "https://web.archive.org/web/20230212115220id_/https%3A/www.upsc.gov.in/sites/default/files/AnsKey-CDS-I-22-Maths-170123.pdf",
     "https://cdn-images.prepp.in/public/image/CDS_2022_MATHS_APRIL_10_2022_PAPER_3_ANSWER_KEY_0b226fc0e49f9b6f921d521705466a0b.pdf",
-    "https://attemptlab.com/exams/cds/maths/pyq/2022-1/answer-key/"
+    "https://attemptlab.com/exams/cds/maths/pyq/2022-1/answer-key/",
+    "https://yourmocktest.com/pyq/cds/cds-elementary-mathematics-10-april-2022-official-paper-previous-year-paper",
+    "https://www.pyqvault.com/mock/cds-2022-i-maths/paper",
+    "https://attemptlab.com/exams/cds/maths/pyq/2022-1/3/"
   ],
   "sourceAnswerTables": {
     "archivedOfficial": "CBDDDCBDCACDAAAACCCDBBCDDAABAABCCCCBAACBCCDDDBAACDCACCBCACACCDDDBBBCCCAABBACBBBBCDBDBDCABDCBABCCDBCA",
     "matchingMirror": "CBDDDCBDCACDAAAACCCDBBCDDAABAABCCCCBAACBCCDDDBAACDCACCBCACACCDDDBBBCCCAABBACBBBBCDBDBDCABDCBABCCDBCA",
     "attemptlab": "CBDDDCBDCACDAAAACCCDBBCDDAABAABCCCCBAACBCBDDDBAACDCACCBCACACCDDDBBBCCCAABBACBDBBCDBDBXCABDCBABCADBCA"
   },
-  "verification": "Visually inspected page 1 of archived UPSC final key and mirror; both match, all 100 positions and zero drops. Compared with secondary key, which differs on Q42, Q78, Q86 and Q96. Archived original booklet and mirror not retrievable during this review. Validated all 100 sequential text positions and nonempty A–D options; reviewed stored stems and keyed option text, not a certified original audit. Four source-review questions excluded."
+  "verification": "Visually inspected page 1 of archived UPSC final key and mirror; both match, all 100 positions and zero drops. Compared with secondary key, which differs on Q42, Q78, Q86 and Q96. Archived original booklet and mirror not retrievable during this review. Validated all 100 sequential text positions and nonempty A–D options; reviewed stored stems and keyed option text, not a certified original audit. Four source-review questions excluded. 15 Dec: resolved four local exclusions for explicitly clarified practice. 99 practice letters match the existing archived official key; Q42 deliberately differs (practice B, official C). Source reader unchanged. Full original visual audit pending.",
+  "editorialRevalidation": {
+    "previousScorable": 96,
+    "restored": [
+      {
+        "number": 42,
+        "answer": "B",
+        "archivedAnswer": "C",
+        "clarification": "Editorial practice clarification: choose the minimum sufficient information; a definite answer of NO counts as sufficient.",
+        "reason": "B for the displayed minimum-information question. By Vieta, real roots of opposite signs must have negative product c/a. Statement II alone gives c/a>0, which rules out such roots whether the roots are real or not. Statement I alone does not settle their signs. The archived UPSC key lists C; the editorial grade B deliberately differs, and is not an official-key grade."
+      },
+      {
+        "number": 78,
+        "answer": "B",
+        "archivedAnswer": "B",
+        "clarification": "Editorial practice clarification: use the stated vertex order as a correspondence, and select the triangles guaranteed congruent in that order for every nondegenerate ABC.",
+        "reason": "B under the explicit ordered-correspondence condition. DE, EF, FD measure AB/2, BC/2, CA/2 respectively. FBD has corresponding sides FB, BD, DF; EDC has ED, DC, CE. AEF instead has AE=CA/2 and FA=AB/2, so its written order is not guaranteed to match DEF. As unordered geometric triangles all three are congruent (D); the archived key lists B. The practice clarification resolves the convention."
+      },
+      {
+        "number": 86,
+        "answer": "D",
+        "archivedAnswer": "D",
+        "clarification": "Choose the closest listed approximation.",
+        "reason": "D. By right-triangle projection identities, AB²=AC×AD=36 and BC²=AC×DC=45. Thus AB+BC=6+3√5≈12.7082 cm. The closest listed choice is 12.6 cm (D), matching the archived key. It is not the exact sum or the nearest tenth."
+      },
+      {
+        "number": 96,
+        "answer": "C",
+        "archivedAnswer": "C",
+        "clarification": "Editorial practice clarification: the new budget is three times the old budget, with A's percentage share unchanged.",
+        "reason": "C. Tripling the budget adds twice the original amount. At unchanged 40% share, A gains 0.4×2×300.4=₹240.32 lakh. If instead the wording 'increased by three times' is understood as adding three original budgets, A would gain ₹360.48 lakh (A). The displayed tripling interpretation matches the archived key."
+      }
+    ],
+    "officialKeyDifferences": [
+      42
+    ],
+    "scope": "Independent mathematics plus indexed secondary question text; archived official key transcription from earlier review retained unchanged. No fresh original booklet visual authentication."
+  }
 }
