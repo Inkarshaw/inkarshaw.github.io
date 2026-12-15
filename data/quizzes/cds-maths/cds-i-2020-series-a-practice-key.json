@@ -5,54 +5,32 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2020-cds-i-2020-elementary-mathematics-960ffbdf.json",
   "sourceBlob": "bd609a1f6653641a4802c09a225b1f4ebb9a9ca8",
   "sourceOriginalVerified": false,
   "officialFinalKeyAuthenticated": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 96,
-  "withheld": [
-    {
-      "number": 18,
-      "attemptlab": "B",
-      "embibe": "B",
-      "reason": "The official indexed wording says positive integers. Both (m,n)=(1331,1) and (11,3) satisfy m^n=1331, giving respectively 1 and 100 (A and B)."
-    },
-    {
-      "number": 62,
-      "attemptlab": "C",
-      "embibe": "C",
-      "reason": "The principal square root simplifies to 1/|sec x+tan x|; option C requires an unstated positivity condition."
-    },
-    {
-      "number": 69,
-      "attemptlab": "B",
-      "embibe": "C",
-      "reason": "Half-chord length 12 gives perpendicular distances 16 and √112 from the centres. Centre separation can be 16+√112≈26.583 or 16−√112≈5.417, so options B and A can both occur. Indexed official wording gives no relative position."
-    },
-    {
-      "number": 96,
-      "attemptlab": "B",
-      "embibe": "B",
-      "reason": "Indexed official diagram description and stored reconstruction support B (25°) if the lines approach B from above and below, but original page image could not be retrieved. Retain the local source-review exclusion."
-    }
-  ],
-  "answerLetters": "ABBADBABCCAAABDCAXBBCCCCABBCDADDDCABCBDACBDCCBCDDCCBAACABDBAAXCDACCDXCBCDCCDDBADACAACDDAABABCDBXADDB",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "ABBADBABCCAAABDCABBBCCCCABBCDADDDCABCBDACBDCCBCDDCCBAACABDBAACCDACCDBCBCDCCDDBADACAACDDAABABCDBBADDB",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2020-1/answer-key/",
     "https://exams-assets.embibe.com/exams/wp-content/uploads/2021/02/11041800/UPSC-CDS-I-2020-Maths-Answer-Key.pdf",
     "https://www.upsc.gov.in/uploads/2026/10/CDS_I_2020_EL_MATHS.pdf",
     "https://www.cavalier.in/cds-pyq/2020-i-maths/",
-    "https://previousyearquestions.app/cds/topics/cds-mensuration/"
+    "https://previousyearquestions.app/cds/topics/cds-mensuration/",
+    "https://prepp.in/question/in-the-given-figure-pq-is-parallel-to-rs-aef-95-bh-6448f62f128ecdff9f52620d",
+    "https://attemptlab.com/exams/cds/maths/pyq/2020-1/4/",
+    "https://previousyearquestions.app/cds/topics/cds-geometry/"
   ],
   "archivedOfficialKeyLink": "https://web.archive.org/web/20210928013003id_/https%3A/www.upsc.gov.in/sites/default/files/AnsKey-CDSI-20-EleMth-060221.pdf",
   "sourceAnswerTables": {
     "attemptlab": "ABBADBABCCAAABDCABBBCCCCABBCDADDDCABCBDACBDCCBCDDCCBAACABDBAACCDACCDBCBCDCCDDBADACAACDDAABABCDBBADDB",
     "embibe": "ABBBDBABCBABABDCDBBBCCCCABBCDADDDCABCBDACBDCBBCDDCCBAACABDBBACCDACCDCCBCCACDDBADADAACDDAABABCDBBADDD"
   },
-  "verification": "Independently solved 14 previously withheld items, restoring ten. Indexed official Series A booklet consulted for Q10,12,17,18,69,73,74,82,96,100. Screenshot retrieval for original PDF and archived key failed. The Cavalier secondary solution and PYQ topic listing corroborate Q74 mathematical result. Original figure remains unverified for Q96. All 100 sequential questions and nonempty choices validated. JavaScript syntax and isolated scoring test passed; full original audit and live browser test pending.",
+  "verification": "Independently solved 14 previously withheld items, restoring ten. Indexed official Series A booklet consulted for Q10,12,17,18,69,73,74,82,96,100. Screenshot retrieval for original PDF and archived key failed. The Cavalier secondary solution and PYQ topic listing corroborate Q74 mathematical result. Original figure remains unverified for Q96. All 100 sequential questions and nonempty choices validated. JavaScript syntax and isolated scoring test passed; full original audit and live browser test pending. 15 Dec: four local exclusions restored using explicitly labelled editorial conditions and a figure clarification. Original source text unchanged; archived final key not authenticated.",
   "revalidation": {
     "previousScorable": 86,
     "restored": [
@@ -111,5 +89,35 @@
     "officialBookletTextConsulted": true,
     "officialScreenshotRetrieved": false,
     "archivedFinalKeyRetrieved": false
+  },
+  "editorialRevalidation": {
+    "previousScorable": 96,
+    "restored": [
+      {
+        "number": 18,
+        "answer": "B",
+        "clarification": "Editorial practice condition: n is an integer greater than 1. The original also permits n=1.",
+        "reason": "1331=11³. With positive integer m and n>1, m=11 and n=3, so (m−1)^(n−1)=10²=100 (B). Without n>1, m=1331,n=1 also gives 1 (A). Both stored secondary keys select B."
+      },
+      {
+        "number": 62,
+        "answer": "C",
+        "clarification": "Editorial practice condition: assume 0<x<π/2. The original does not state a sign restriction.",
+        "reason": "Since (sec x−tan x)(sec x+tan x)=1, the expression is 1/|sec x+tan x|. On the added acute-angle domain the denominator is positive, giving C. Without that condition C need not equal the principal square root. Both stored secondary keys list C."
+      },
+      {
+        "number": 69,
+        "answer": "B",
+        "clarification": "Editorial practice condition: the two centres lie on opposite sides of their common chord.",
+        "reason": "Half the chord is 12 cm. The perpendicular distances from the centres are √(20²−12²)=16 and √(16²−12²)=4√7. On opposite sides their separation is 16+4√7≈26.583 cm, so B. On the same side it is 16−4√7≈5.417 cm, so A would also be possible in the original. AttemptLab and a secondary final-key listing give B; the stored Embibe table gives C, which is not obtained in either configuration."
+      },
+      {
+        "number": 96,
+        "answer": "B",
+        "clarification": "Editorial figure clarification: E is above F; G is the intersection of AB with RS and lies above H. Along AB the order is A,E,G,B, and along CB it is C,F,H,B. This text reconstruction follows the indexed diagram description; the original image was not retrieved.",
+        "reason": "Parallel lines imply ∠EGH=95°. As E,G,B lie on one line, ∠BGH=85°. Since GH and HS are opposite rays from H toward G and S, ∠BHG=180°−110°=70°. In triangle BGH, ∠GBH=180°−85°−70°=25° (B), which equals ∠ABC. Both stored keys and Prepp's worked solution agree. The indexed UPSC diagram description supports the reconstructed arrangement; original page screenshot failed."
+      }
+    ],
+    "scope": "Independent mathematical derivations; indexed official diagram description and secondary worked solution checked for Q96, original screenshot unavailable. All prior practice letters retained, no official final-key authentication."
   }
 }
