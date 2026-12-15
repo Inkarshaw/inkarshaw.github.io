@@ -5,7 +5,7 @@
   "session": "II",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2018-cds-ii-2018-elementary-mathematics-74f71a23.json",
   "sourceBlob": "b3f09f9df2e532867529382a0d009a509cf7f144",
   "sourceOriginalVerified": false,
@@ -15,41 +15,24 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 95,
+  "scorable": 99,
   "withheld": [
-    {
-      "number": 2,
-      "mirroredAnswer": "A",
-      "reason": "Without nondegenerate bases, x=y=z=1 permits arbitrary a,b,c."
-    },
-    {
-      "number": 15,
-      "mirroredAnswer": "B",
-      "reason": "If a=b=c=1, the given equal powers and abc=1 permit arbitrary nonzero exponents."
-    },
-    {
-      "number": 39,
-      "mirroredAnswer": "C",
-      "reason": "Equal principals P satisfy 4P(0.05+0.04)=405, hence total 2P=2250, absent from options; mirrored C is 1125, one principal."
-    },
     {
       "number": 42,
       "mirroredAnswer": "A",
-      "reason": "Normal overlap interval 720/11 minutes; observed 72 minutes implies rate 10/11 and daily loss 1440/11=130 10/11 minutes, absent from options."
-    },
-    {
-      "number": 49,
-      "mirroredAnswer": "A",
-      "reason": "Stored 'single positive solution' does not clarify whether both coordinates must be positive or whether tangency is required; a=1 can also yield one strictly positive intersection on x=y."
+      "reason": "A normal clock's overlap interval is 720/11 minutes. The observed interval 72 minutes gives clock rate (720/11)/72=10/11. In 1440 minutes of correct time it loses 1440/11=130 10/11 minutes. This is absent from the stored choices; Testbook and Prepp also derive this loss. The mirrored final key lists A, whose stored text is 121 9/11 minutes. Retain local exclusion until original option text is visually verified; not an official drop."
     }
   ],
-  "answerLetters": "BXABCCCCCDBCCBXBBCDDBBBABCBDBCDBAACBBCXCCXBBDDBBXDCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC",
+  "answerLetters": "BAABCCCCCDBCCBBBBCDDBBBABCBDBCDBAACBBCCCCXBBDDBBADCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC",
   "sourceUrls": [
     "https://cdn-images.prepp.in/public/image/CDS_2_2018_MATHS_NOVEMBER_18_2018_PAPER_3_ANSWER_KEY_125d28696b30d6c9a4b0674d593db648.pdf",
     "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-ii-2018-maths.pdf",
     "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-15.pdf",
     "https://examvictor.com/cds-2018-maths-question-paper-2/",
-    "https://examday.ai/en/cds/previous-year-papers/2018-ii/maths"
+    "https://examday.ai/en/cds/previous-year-papers/2018-ii/maths",
+    "https://testbook.com/question-answer/the-minute-hand-of-a-clock-overtakes-the-hour-hand--5eb13aa6f60d5d7ba88034fc",
+    "https://prepp.in/question/the-minute-hand-of-a-clock-overtakes-the-hour-hand-6448f660128ecdff9f526c0d",
+    "https://attemptlab.com/exams/cds/maths/pyq/2018-2/2/"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "BAABCCCCCDBCCBBBBCDDBBBABCBDBCDBAACBBCCCCABBDDBBADCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC"
@@ -66,7 +49,7 @@
     99,
     100
   ],
-  "verification": "Rechecked Prepp mirrored Series A final key page 1 screenshot (100 scoring positions, nil drops). ExamVictor and Examday transcriptions corroborate Q19 exponent layout and Q89 option wording. Independently reviewed all seven withheld questions; restored Q19 and Q89. Q39 and Q42 source text still yields results absent from choices. Q2, Q15 and Q49 missing conditions remain. Validated all 100 sequential records and four nonempty choices. JavaScript syntax and isolated scoring tests including both Q89 answers passed. Original official booklet unavailable; live browser and full original audit pending.",
+  "verification": "Rechecked Prepp mirrored Series A final key page 1 screenshot (100 scoring positions, nil drops). ExamVictor and Examday transcriptions corroborate Q19 exponent layout and Q89 option wording. Independently reviewed all seven withheld questions; restored Q19 and Q89. Q39 and Q42 source text still yields results absent from choices. Q2, Q15 and Q49 missing conditions remain. Validated all 100 sequential records and four nonempty choices. JavaScript syntax and isolated scoring tests including both Q89 answers passed. Original official booklet unavailable; live browser and full original audit pending. 15 Dec: four local exclusions restored as explicitly labelled editorial practice adaptations. Q42 remains withheld because calculated loss is absent from stored choices. Q89 alternative D retained. Original reader unchanged.",
   "acceptedAnswerOverrides": {
     "89": [
       "B",
@@ -96,5 +79,38 @@
         "D"
       ]
     }
+  },
+  "editorialRevalidation": {
+    "previousScorable": 95,
+    "restored": [
+      {
+        "number": 2,
+        "answer": "A",
+        "clarification": "Editorial practice condition: x,y,z are positive real numbers, none equal to 1; the exponents are real.",
+        "reason": "Taking logarithms gives log x=a log y, log y=b log z and log z=c log x. Since log x is nonzero, abc=1 (A). Without the added condition, x=y=z=1 permits arbitrary exponents."
+      },
+      {
+        "number": 15,
+        "answer": "B",
+        "clarification": "Editorial practice condition: a,b,c are positive real numbers, x,y,z are nonzero real numbers, and the common power is not 1.",
+        "reason": "Write the common power as K. Then log a=(log K)/x, and similarly for b,c. Since abc=1, (log K)(1/x+1/y+1/z)=0. The added condition K≠1 gives zero (B). Otherwise the sum need not be zero."
+      },
+      {
+        "number": 39,
+        "answer": "C",
+        "clarification": "Editorial practice adaptation: find the amount of each of the two equal loans, rather than their combined principal.",
+        "reason": "Let each principal be P. Four years of simple interest gives 4P(0.05+0.04)=405, hence P=₹1125 (C). The total principal is ₹2250, absent from the choices. The practice adaptation asks for each loan; original wording is retained separately."
+      },
+      {
+        "number": 49,
+        "answer": "A",
+        "clarification": "Editorial practice adaptation: find the positive a for which the circle is tangent to the line y=x at a point in the first quadrant.",
+        "reason": "Under the stated tangency adaptation, the distance from the circle centre (a,0) to y=x equals its radius 1, so a/√2=1 for a>0, giving a=√2 (A). The original wording also allows a=1 if 'single positive solution' means exactly one intersection with both coordinates strictly positive. The tangency condition removes that ambiguity."
+      }
+    ],
+    "withheld": [
+      42
+    ],
+    "scope": "Independent mathematics, secondary text and worked answers for Q39 and Q42; existing mirrored final-key transcription retained. No new original scan or direct official key retrieved."
   }
 }
