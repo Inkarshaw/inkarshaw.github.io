@@ -5,7 +5,7 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2017-cds-i-2017-elementary-mathematics-e88af0ba.json",
   "sourceBlob": "266eac583e45d25d459089ef7627c9942a79aaa2",
   "sourceOriginalVerified": false,
@@ -15,25 +15,9 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 97,
-  "withheld": [
-    {
-      "number": 3,
-      "mirroredAnswer": "B",
-      "reason": "For k<0, α/β+β/α=18/k−2, strictly less than −2; the listed key is a supremum rather than attained maximum."
-    },
-    {
-      "number": 64,
-      "mirroredAnswer": "A",
-      "reason": "Expression simplifies to √2 times sign(sin x) where defined; stored wording does not restrict x."
-    },
-    {
-      "number": 98,
-      "mirroredAnswer": "C",
-      "reason": "Original diagram was not retrieved and congruence proof depends on the stated layout assumption."
-    }
-  ],
-  "answerLetters": "BCXAABACACCDDBCDABCBBACDDYCBAADBACBBCCCBADACBCCACDDDACADBCACBAAXCDACBDDBYBCCDCBBCDCBBACBBCAACCBCCXDB",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "BCBAABACACCDDBCDABCBBACDDYCBAADBACBBCCCBADACBCCACDDDACADBCACBAAACDACBDDBYBCCDCBBCDCBBACBBCAACCBCCCDB",
   "answerEncoding": {
     "X": "withheld",
     "Y": "accept either C or D"
@@ -50,7 +34,10 @@
   },
   "sourceUrls": [
     "https://cdn-images.prepp.in/public/image/CDS_1_2017_MATHS_FEBRURAY_5_2017_PAPER_3_ANSWER_KEY_4ba8131d8b2fc166fcdda9fa3c445bad.pdf",
-    "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-i-2017-maths.pdf"
+    "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-i-2017-maths.pdf",
+    "https://testbook.com/question-answer/if-and-are-the-roots-of-the-quadrat--5bb601b31e4a9409d406b310",
+    "https://attemptlab.com/exams/cds/maths/pyq/2017-1/5/",
+    "https://www.defenceroger.com/cds/2017-i/elementary-mathematics"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "BCBAABACACCDDBCDABCBBACDDYCBAADBACBBCCCBADACBCCACDDDACADBCACBAAACDACBDDBYBCCDCBBCDCBBACBBCAACCBCCCDB"
@@ -66,5 +53,29 @@
     97,
     98
   ],
-  "verification": "Both mirrored Series A key page 1 screenshots visually checked, including dual-answer annotations. All sequential positions and four nonempty options validated. Full original text and figure verification pending. JavaScript syntax and isolated scoring test passed; live browser test pending."
+  "verification": "Both mirrored Series A key page 1 screenshots visually checked, including dual-answer annotations. All sequential positions and four nonempty options validated. Full original text and figure verification pending. JavaScript syntax and isolated scoring test passed; live browser test pending. 15 Dec: Q3, Q64 and Q98 restored as explicitly labelled practice adaptations. Both existing dual-answer positions retained; all encoded letters now match the stored mirrored final table. No new primary key or original image authentication.",
+  "editorialRevalidation": {
+    "previousScorable": 97,
+    "restored": [
+      {
+        "number": 3,
+        "answer": "B",
+        "clarification": "Editorial practice adaptation: find the least upper bound (supremum), not an attained maximum, for k<0.",
+        "reason": "By Vieta, α+β=−3 and αβ=k/2. Thus α/β+β/α=(α+β)²/(αβ)−2=18/k−2. For finite k<0 this is strictly less than −2, approaching −2 as k tends to negative infinity. Hence its supremum is −2 (B), matching the stored mirrored key, but there is no attained maximum. The practice wording explicitly asks for the supremum."
+      },
+      {
+        "number": 64,
+        "answer": "A",
+        "clarification": "Editorial practice condition: assume 0<x<π, so sin x is positive and the denominators are defined.",
+        "reason": "Adding fractions gives 2/(1−cos²x)=2/sin²x. The principal square root multiplied by sin x is √2·sin x/|sin x|. Under the added condition 0<x<π this is √2 (A), matching the mirrored key. Without this condition the value can be −√2 as well."
+      },
+      {
+        "number": 98,
+        "answer": "C",
+        "clarification": "Editorial figure clarification: use the stated same-side layout of C and D relative to AB. The original figure has not been independently visually verified.",
+        "reason": "Since M is the midpoint, AM=BM. The stated ∠DAB=∠CBA implies ∠DAM=∠CBM. In the same-side layout, ∠AMD and ∠BMC are supplements of ∠BMD and ∠AMC respectively; the latter two are equal, so ∠AMD=∠BMC. Therefore triangles ADM and BCM are congruent by ASA (C), matching the stored mirrored key and secondary worked solution. The original diagram image remains unverified."
+      }
+    ],
+    "scope": "Independent mathematical derivation, secondary question wording and Q98 worked-solution comparison; previously inspected mirrored final-key transcription retained. Original Q98 page image not retrieved; source reader unchanged."
+  }
 }
