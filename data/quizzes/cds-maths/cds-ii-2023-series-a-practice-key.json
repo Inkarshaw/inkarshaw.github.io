@@ -5,35 +5,23 @@
   "session": "II",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2023-cds-ii-2023-elementary-mathematics-30c1d1f4.json",
   "sourceBlob": "4aa80683168754e6e9b35d921d8d3c2aade57aa1",
   "sourceOriginalVerified": false,
   "officialFinalKeyAuthenticated": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 97,
+  "scorable": 99,
   "withheld": [
     {
       "number": 20,
       "attemptlab": "C",
       "byjus": "B",
-      "reason": "The divisor factors as (x−ay)(x−bz). Treating the variables as independent, substitution x=ay forces p=aⁿ,q=0, while x=bz forces p=0,q=−bⁿ (positive n and nonzero a,b); inconsistent premise. Indexed official text agrees with stored wording. Do not silently change it."
-    },
-    {
-      "number": 43,
-      "attemptlab": "D",
-      "byjus": "B",
-      "reason": "x=0 satisfies the displayed equation for positive m,a,b, giving 1/m², whereas nonzero roots for m≠1 give 1/m. Neither exclusion x≠0 nor m≠1 is stated."
-    },
-    {
-      "number": 44,
-      "attemptlab": "A",
-      "byjus": "A",
-      "reason": "Same shared equation as Q43: x=0 is a valid solution, and m=1 makes the equation an identity wherever denominators are defined. Printed nonzero roots are not exhaustive."
+      "reason": "The divisor factors as (x−ay)(x−bz). For positive integer n and nonzero a,b, polynomial divisibility in independent x,y,z would require substitution x=ay to give p=aⁿ and q=0; substitution x=bz requires p=0 and q=−bⁿ. These are inconsistent. The displayed premise does not justify a unique listed answer. Secondary keys disagree; no official drop claimed."
     }
   ],
-  "answerLetters": "DADCAABBADADDBAACDDXCCBBCCAAABACBDCDAABBDAXXBBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBDBCBABCADDCBADDBAACDADCA",
+  "answerLetters": "DADCAABBADADDBAACDDXCCBBCCAAABACBDCDAABBDADABBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBDBCBABCADDCBADDBAACDADCA",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2023-2/answer-key/",
     "https://byjusexamprep.com/liveData/f/2023/9/cds_2_2023_maths_paper_answer_key_set_a_1_76.pdf",
@@ -45,7 +33,7 @@
     "byjus": "DADCABDBDDDDDBAAAADBACBBCCAAABBDBDCDADBBAABABBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBABCBABCADDCBADCBDBDDDDDA"
   },
   "archivedOfficialKeyLink": "https://web.archive.org/web/20250506113851id_/https%3A/upsc.gov.in/sites/default/files/AnsKey-CDS-II-2023-EL-MATHS-020724.pdf",
-  "verification": "Independent mathematical solutions for all 20 earlier disagreements, plus related Q44. Additional Learn with Anil published answers consulted for selected items; official indexed booklet text checked for Q20 and related wording. Official page screenshots and archived key retrieval failed. All 100 sequential positions, nonempty choices and key counts validated. JavaScript syntax and isolated scoring test passed; full verbatim/figure audit and live browser test pending.",
+  "verification": "Independent mathematical solutions for all 20 earlier disagreements, plus related Q44. Additional Learn with Anil published answers consulted for selected items; official indexed booklet text checked for Q20 and related wording. Official page screenshots and archived key retrieval failed. All 100 sequential positions, nonempty choices and key counts validated. JavaScript syntax and isolated scoring test passed; full verbatim/figure audit and live browser test pending. 15 Dec: restored Q43 and Q44 as explicitly conditional editorial practice items; Q20 remains excluded for inconsistent premise. Original final key not retrieved or authenticated.",
   "revalidation": {
     "previousScorable": 80,
     "restored": [
@@ -147,5 +135,26 @@
     "officialBookletTextConsulted": true,
     "officialScreenshotRetrieved": false,
     "archivedFinalKeyRetrieved": false
+  },
+  "editorialRevalidation": {
+    "previousScorable": 97,
+    "restored": [
+      {
+        "number": 43,
+        "answer": "D",
+        "assumption": "Editorial practice condition: assume a nonzero real solution x exists, m ≠ 1, and all displayed denominators are nonzero. These conditions are added for practice and are not stated in the source.",
+        "reason": "Cross multiplication, where denominators are nonzero, gives 2x(a+b)(m−1)(x²−mab)=0. The added conditions x≠0 and m≠1 imply x²=mab. Then (x²+ab)/(x²+m²ab)=(m+1)/(m+m²)=1/m, D. Without the added conditions x=0 also works and yields 1/m²; m=1 gives an identity. AttemptLab supports D, whereas BYJU'S lists B."
+      },
+      {
+        "number": 44,
+        "answer": "A",
+        "assumption": "Editorial practice condition: assume a nonzero real solution x exists, m ≠ 1, and all displayed denominators are nonzero. These conditions are added for practice and are not stated in the source.",
+        "reason": "Under the same explicitly added conditions, cross multiplication gives x²=mab, hence x=±√(mab), A, subject to nonzero denominators. The original also allows x=0, and m=1 gives an identity wherever defined. Both secondary tables list A; this is a conditional practice answer."
+      }
+    ],
+    "withheld": [
+      20
+    ],
+    "scope": "Independent algebra checked against existing secondary tables; no new original-image or official-key authentication. Source reader unchanged."
   }
 }
