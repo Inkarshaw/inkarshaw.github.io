@@ -5,43 +5,54 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2023-cds-i-2023-elementary-mathematics-aab02987.json",
   "sourceBlob": "1547d3e9f4c25075553559ecb00715ddd0890352",
   "sourceOriginalVerified": false,
   "officialFinalKeyAuthenticated": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 97,
+  "scorable": 99,
   "withheld": [
     {
       "number": 67,
       "attemptlab": "X",
       "yourMockTest": "D",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
-    {
-      "number": 73,
-      "attemptlab": "D",
-      "yourMockTest": "B",
-      "reason": "Secondary keys disagree; official treatment not verified."
-    },
-    {
-      "number": 74,
-      "attemptlab": "B",
-      "yourMockTest": "A",
-      "reason": "Secondary keys disagree; official treatment not verified."
+      "reason": "No listed option can be the maximum. In the 12 × 8 rectangle, take circles with centres (4,4), (9.9,2.1), (10.101,6.101) and radii 4, 2.1, 1.899 cm respectively. All fit and pairwise centre distances exceed the sums of radii. Their combined area is 24.016201π, already greater than the largest listed choice 24π. AttemptLab reports no answer; original final-key drop status remains unverified. The actual maximum need not be computed to reject all choices.",
+      "status": "no-valid-option-reported-drop-primary-unverified"
     }
   ],
-  "answerLetters": "CCDACAADBCBCCDCCACCAACDDBBCDBCCCDABBDBCBCACDBBDCBDDBABCCCDBDBBDCBCXCABCDXXCDBAABBADCBAACDADCBADBBACD",
+  "answerLetters": "CCDACAADBCBCCDCCACCAACDDBBCDBCCCDABBDBCBCACDBBDCBDDBABCCCDBDBBDCBCXCABCDDBCDBAABBADCBAACDADCBADBBACD",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2023-1/answer-key/",
-    "https://www.yourmocktest.com/pyq/cds/cds-elementary-mathematics-16-april-2023-official-paper-previous-year-paper/question-paper.pdf#page=17"
+    "https://www.yourmocktest.com/pyq/cds/cds-elementary-mathematics-16-april-2023-official-paper-previous-year-paper/question-paper.pdf#page=17",
+    "https://attemptlab.com/exams/cds/maths/pyq/2023-1/4/",
+    "https://learnwithanil.in/upsc-cds/q/cds23a-mat-67.html"
   ],
   "sourceAnswerTables": {
     "attemptlab": "CCDACAADBCBCCDCCACCAACDDBBCDBCCCDABBDBCBCACDBBDCBDDBABCCCDBDBBDCBCXCABCDDBCDBAABBADCBAACDADCBADBBACD",
     "yourMockTest": "CCDACAADBCBCCDCCACCAACDDBBCDBCCCDABBDBCBCACDBBDCBDDBABCCCDBDBBDCBCDCABCDBACDBAABBADCBAACDADCBADBBACD"
   },
   "archivedOfficialKeyLink": "https://web.archive.org/web/20240713130332id_/https%3A/www.upsc.gov.in/sites/default/files/AnsKey-CDSE-I-23-ELEM-MATH-010224.pdf",
-  "verification": "100 sequential numbered records and nonempty A–D options validated. Two published answer tables transcribed and compared by question number; sampled stored question wording and selected options. PDF screenshot attempt failed, but extracted answer table was available. No independent full option-order or official booklet audit. Q91–100 figures linked, not embedded."
+  "verification": "100 sequential numbered records and nonempty A–D options validated. Two published answer tables transcribed and compared by question number; sampled stored question wording and selected options. PDF screenshot attempt failed, but extracted answer table was available. No independent full option-order or official booklet audit. Q91–100 figures linked, not embedded. 15 Dec: independently derived Q73 D and Q74 B, corroborated by AttemptLab worked solutions. Q67 explicit feasible packing exceeds all listed choices; retain exclusion. Direct official final key not authenticated.",
+  "revalidation": {
+    "previousScorable": 97,
+    "restored": [
+      {
+        "number": 73,
+        "answer": "D",
+        "reason": "D. Both statements hold for (m,n)=(3,1), when m>n, and (−3,−2), when m<n. Thus even together they do not determine the yes/no answer. AttemptLab agrees; YourMockTest reports B, which would require an unstated positivity assumption."
+      },
+      {
+        "number": 74,
+        "answer": "B",
+        "reason": "B. Statement I gives a nondegenerate triangle (5+5>6), so a circumcircle exists. Statement II gives three distinct collinear points (3+4=7), so no such circle exists. Each statement separately determines a yes/no answer. AttemptLab agrees; YourMockTest reports A."
+      }
+    ],
+    "withheld": [
+      67
+    ],
+    "officialFinalKeyAuthenticated": false,
+    "scope": "Independent mathematical verification of the three withheld items; 97 prior grades unchanged. Original images not newly verified."
+  }
 }
