@@ -5,7 +5,7 @@
   "session": "I",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-16",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2025-cds-i-2025-elementary-mathematics-8d840a83.json",
   "sourceBlob": "9c74815d470f31a8e09188f948ccc17b1c031226",
   "sourceOriginalVerified": false,
@@ -16,13 +16,15 @@
   "withheld": [
     {
       "number": 7,
-      "reason": "Photographed Series A booklet printed page 3 confirms denominators 532900, 266450, 523900. Exact rational arithmetic shows none of 729, 243, 27, 1 gives an integer. Mirrored final-key OCR marks Q7 X; secondary final-key report agrees.",
-      "classification": "mirrored-final-key-drop"
+      "reason": "Use the common denominator 2,791,863,100. The numerator is 5239 + 10478p² + 5329p⁴. For printed options p = 729, 243, 27, 1, its remainders upon division by that denominator are respectively 1,506,046,086; 1,843,863,090; 47,829,690; and 21,046. None is zero, so no option gives an integer. The official Series A booklet confirms the printed denominators; the mirrored final-key text marks this item dropped.",
+      "classification": "mirrored-final-key-drop",
+      "originalSeriesAQuestionVerified": true
     },
     {
       "number": 51,
-      "reason": "Photographed Series A booklet printed page 15 confirms radii k and 5k/4, height k. Slant height k√17/4. Total surface area is πk²(41+9√17)/16, not equal to any listed option. Mirrored final-key OCR marks Q51 X; secondary final-key report agrees.",
-      "classification": "mirrored-final-key-drop"
+      "reason": "The two radii are r = k and R = 5k/4, with vertical height k. Hence the slant height is √(k² + (k/4)²) = k√17/4. Whole surface area = π(R+r)l + π(R²+r²) = πk²(41+9√17)/16. No printed option equals this exactly; A is nearest but the question gives no approximation instruction. The official Series A booklet confirms the dimensions and choices; the mirrored final-key text marks it dropped.",
+      "classification": "mirrored-final-key-drop",
+      "originalSeriesAQuestionVerified": true
     }
   ],
   "answerLetters": "ABBCACXBBDBAAAADBCCABAADCADBDDDCAABADBBCACCBABAACDXABCBABDCABBDAABCCCABCADAABBDAABCCDACCACADADBCBBBB",
@@ -31,10 +33,13 @@
     "https://www.wishwas.in/cds/papers/2025-i-maths/2",
     "https://www.wishwas.in/cds/papers/2025-i-maths/3",
     "https://www.wishwas.in/cds/papers/2025-i-maths/4",
-    "https://pdfcoffee.com/anskey-cds-i-exam-2025-elementarymathematics-020126-pdf-free.html"
+    "https://pdfcoffee.com/anskey-cds-i-exam-2025-elementarymathematics-020126-pdf-free.html",
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-2-1.pdf#page=3",
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-2-1.pdf#page=15",
+    "https://www.scribd.com/document/999654295/Maths"
   ],
   "photographedBooklet": "https://cdn-images.prepp.in/public/image/CDS_1_2025_Maths_Question_Paper_and_Answer_Key_PDF_SET_A__007389ef5d6c87cf4a02a6b5907b210d.pdf",
-  "verification": "Validated 100 sequential numbered records and nonempty A–D options; compared selected values with secondary solutions and sampled photographed pages. No full verbatim audit. Withheld positions excluded from practice denominator; no automatic credit. Revalidation: photographed Q7 and Q51 checked visually, exact mathematics confirms no correct option, and mirrored final-key OCR confirms 98 scoring positions and Q7/Q51 marked X. Full final-key visual comparison and official authentication remain pending.",
+  "verification": "Validated 100 sequential numbered records and nonempty A–D options; compared selected values with secondary solutions and sampled photographed pages. No full verbatim audit. Withheld positions excluded from practice denominator; no automatic credit. Revalidation: photographed Q7 and Q51 checked visually, exact mathematics confirms no correct option, and mirrored final-key OCR confirms 98 scoring positions and Q7/Q51 marked X. Full final-key visual comparison and official authentication remain pending.\n16 Dec: full comparison of all 100 positions against four-part WishWas solved paper yielded exact agreement with stored practice letters and both drops. Official UPSC Series A question booklet pages 3 and 15 verify printed data. Expanded exact worked explanations for Q7 and Q51. Mirrored key OCR corroborated by another mirrored table; no new visual final-key inspection claimed. JavaScript syntax, raw-score, exclusion and answer-count tests passed.",
   "mirroredFinalKeyTextChecked": true,
   "mirroredFinalKeyVisuallyChecked": false,
   "mirroredFinalKeyScoringPositions": 98,
@@ -69,5 +74,29 @@
     "scorePolicy": "Exclude both dropped positions from denominator, no penalty or automatic practice credit.",
     "officialFinalKeyAuthenticated": false,
     "isolatedScoringChecks": "Passed all eligible correct, excluded selections ignored and all blank; live browser not tested."
+  },
+  "fullSecondaryComparison": {
+    "source": "WishWas four-part solved paper (secondary source reporting final-key letters)",
+    "answerLetters": "ABBCACXBBDBAAAADBCCABAADCADBDDDCAABADBBCACCBABAACDXABCBABDCABBDAABCCCABCADAABBDAABCCDACCACADADBCBBBB",
+    "positionsCompared": 100,
+    "matchingPositions": 100,
+    "matchingScorablePositions": 98,
+    "matchingDrops": [
+      7,
+      51
+    ],
+    "originalSeriesAQuestionsVerified": [
+      7,
+      51
+    ],
+    "q7CommonDenominator": "2791863100",
+    "q7ExactRemainders": {
+      "1": "21046",
+      "27": "47829690",
+      "243": "1843863090",
+      "729": "1506046086"
+    },
+    "q51ExactArea": "πk²(41+9√17)/16",
+    "decision": "No key letters changed; all 98 eligible practice grades retained and two drops excluded. Full official-host primary final-key authentication and full transcription audit remain pending."
   }
 }
