@@ -18,22 +18,9 @@
   ],
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 98,
-  "withheld": [
-    {
-      "number": 49,
-      "mirroredAnswer": "X",
-      "reason": "Set t = sin x, so 0 ≤ t ≤ 1. The function 2−2t−t² is strictly decreasing on this interval: its greatest value is 2 at t=0 and its smallest value is −1 at t=1. The ratio is −2, which is absent from the official printed options. The mirrored final key and two secondary listings report Q49 dropped; no marks or penalty.",
-      "originalSeriesAVerified": true
-    },
-    {
-      "number": 59,
-      "mirroredAnswer": "X",
-      "reason": "Let O be the pole’s foot, T its tip, P the observation point and M the midpoint of OT. Equal angles at P mean PM bisects angle OPT; by the angle-bisector theorem, PO/PT = OM/MT = 1, so PO = PT = x. With P on the side toward the lean, angle POT = 30°. The cosine rule gives x² = x² + OT² − 2x·OT·cos30°, hence OT = √3 x (printed B). The other side would give a nonpositive length and is impossible for this nondegenerate triangle. The official reason for dropping the question is not established; it remains excluded per the mirrored key.",
-      "originalSeriesAVerified": true
-    }
-  ],
-  "answerLetters": "DBADDADBACBACBCDACADCBCBCDCABBBADCADBBCAAACDACBDXAAADDACCDXCBBCDCBCCBACBADBBBCDACCDCCCCCDBCBBDBCBACC",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "DBADDADBACBACBCDACADCBCBCDCABBBADCADBBCAAACDACBDAAAADDACCDBCBBCDCBCCBACBADBBBCDACCDCCCCCDBCBBDBCBACC",
   "sourceUrls": [
     "https://cache.careers360.mobi/media/uploads/froala_editor/files/AnsKey-CDS-I-21-Ele-Math.pdf",
     "https://attemptlab.com/exams/cds/maths/pyq/2021-1/answer-key/",
@@ -49,12 +36,13 @@
     "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-10-1.pdf#page=33",
     "https://lagatiyal.com/en/exams/upsccds2021imath",
     "https://previousyearquestions.app/cds/topics/cds-trigonometry/",
-    "https://prepp.in/question/a-pole-on-the-ground-leans-at-60-with-the-vertical-6448f61a128ecdff9f525cd4"
+    "https://prepp.in/question/a-pole-on-the-ground-leans-at-60-with-the-vertical-6448f61a128ecdff9f525cd4",
+    "https://mcqquestion.com/cds/cds-i-2021-elementary-mathematics-full-question-paper/"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "DBADDADBACBACBCDACADCBCBCDCABBBADCADBBCAAACDACBDXAAADDACCDXCBBCDCBCCBACBADBBBCDACCDCCCCCDBBBBDBCBACC"
   },
-  "verification": "Reviewed all five exclusions. Photographed Series C pages 1, 3, 12 visually compared against stored Series A questions 91, 81, 22 respectively. Q22 unique valid listed answer B; Q91 editorial C justified by exact threshold and table. Q81 scale ambiguity remains. Retained previous mirrored key drop records; direct final-key mirror retrieval failed this turn. JavaScript syntax, sequential question validation and isolated scoring tests passed. Live browser and full original Series A audit pending. 15 Dec: restored Q81 only as an explicitly labelled unit-scale practice adaptation; Q49 and Q59 remain excluded in the stored mirrored final key. Q91 editorial override retained. No fresh final-key or original-image retrieval claimed.\n16 Dec: official Series A XVWS-T-MTK/50A booklet checked for Q22, Q49, Q59, Q81, Q91. Added worked dropped-item explanations. The mirror was inaccessible on this review; previous inspected key and Lagatiyal/previousyearquestions corroboration retained. No changes to the 98 grades or source JSON.",
+  "verification": "Reviewed all five exclusions. Photographed Series C pages 1, 3, 12 visually compared against stored Series A questions 91, 81, 22 respectively. Q22 unique valid listed answer B; Q91 editorial C justified by exact threshold and table. Q81 scale ambiguity remains. Retained previous mirrored key drop records; direct final-key mirror retrieval failed this turn. JavaScript syntax, sequential question validation and isolated scoring tests passed. Live browser and full original Series A audit pending. 15 Dec: restored Q81 only as an explicitly labelled unit-scale practice adaptation; Q49 and Q59 remain excluded in the stored mirrored final key. Q91 editorial override retained. No fresh final-key or original-image retrieval claimed.\n16 Dec: official Series A XVWS-T-MTK/50A booklet checked for Q22, Q49, Q59, Q81, Q91. Added worked dropped-item explanations. The mirror was inaccessible on this review; previous inspected key and Lagatiyal/previousyearquestions corroboration retained. No changes to the 98 grades or source JSON. 16 Dec: restored two reported dropped positions as explicitly labelled corrected practice items; Q49 correct option −2 replaces A, and Q59 uses nondegenerate angle-bisector assumptions giving B. Original source JSON, prior mirrored key and drop metadata remain unchanged. Separate 98-position practice subtotal excludes the two drops. Direct official final key and full original audit remain pending.",
   "editorialKeyOverrides": {
     "91": {
       "mirrored": "B",
@@ -133,5 +121,51 @@
       "59": "Let O be the pole’s foot, T its tip, P the observation point and M the midpoint of OT. Equal angles at P mean PM bisects angle OPT; by the angle-bisector theorem, PO/PT = OM/MT = 1, so PO = PT = x. With P on the side toward the lean, angle POT = 30°. The cosine rule gives x² = x² + OT² − 2x·OT·cos30°, hence OT = √3 x (printed B). The other side would give a nonpositive length and is impossible for this nondegenerate triangle. The official reason for dropping the question is not established; it remains excluded per the mirrored key."
     },
     "decision": "No answer letters changed. Q49 has no correct printed option; Q59 yields B under the geometric interpretation, but scoring remains disabled because it is a reported final-key drop. Primary final-key PDF still not accessible; historic mirrored key inspection and independent secondary listings corroborate the drops. Full original wording/figures audit pending."
+  },
+  "priorScorable": 98,
+  "practiceOptionOverrides": {
+    "49": {
+      "A": "−2"
+    }
+  },
+  "practiceClarifications": {
+    "49": "Corrected practice item: option A is replaced with the actual maximum-to-minimum ratio because none of the printed values is correct. The original question was dropped in the mirrored final key.",
+    "59": "Corrected practice condition: assume x>0, the observation point is on the ground in the direction toward which the pole leans, and the two equal angles are adjacent internal angles in the nondegenerate triangle. The original question was dropped in the mirrored final key."
+  },
+  "droppedQuestionPracticeRevalidation": {
+    "priorScorable": 98,
+    "restored": [
+      {
+        "number": 49,
+        "priorWithheld": {
+          "number": 49,
+          "mirroredAnswer": "X",
+          "reason": "Set t = sin x, so 0 ≤ t ≤ 1. The function 2−2t−t² is strictly decreasing on this interval: its greatest value is 2 at t=0 and its smallest value is −1 at t=1. The ratio is −2, which is absent from the official printed options. The mirrored final key and two secondary listings report Q49 dropped; no marks or penalty.",
+          "originalSeriesAVerified": true
+        },
+        "practiceAnswer": "A",
+        "clarification": "Corrected practice item: option A is replaced with the actual maximum-to-minimum ratio because none of the printed values is correct. The original question was dropped in the mirrored final key.",
+        "reason": "A (corrected practice choice). Put t=sin x, where 0≤t≤1. The expression 2−2t−t² strictly decreases on this interval, attaining maximum 2 at t=0 and minimum −1 at t=1. Their ratio is −2. The original options omit −2; the mirrored final key reports a drop. Only the corrected practice choice earns practice marks.",
+        "originalOption": "−3",
+        "practiceOption": "−2"
+      },
+      {
+        "number": 59,
+        "priorWithheld": {
+          "number": 59,
+          "mirroredAnswer": "X",
+          "reason": "Let O be the pole’s foot, T its tip, P the observation point and M the midpoint of OT. Equal angles at P mean PM bisects angle OPT; by the angle-bisector theorem, PO/PT = OM/MT = 1, so PO = PT = x. With P on the side toward the lean, angle POT = 30°. The cosine rule gives x² = x² + OT² − 2x·OT·cos30°, hence OT = √3 x (printed B). The other side would give a nonpositive length and is impossible for this nondegenerate triangle. The official reason for dropping the question is not established; it remains excluded per the mirrored key.",
+          "originalSeriesAVerified": true
+        },
+        "practiceAnswer": "B",
+        "clarification": "Corrected practice condition: assume x>0, the observation point is on the ground in the direction toward which the pole leans, and the two equal angles are adjacent internal angles in the nondegenerate triangle. The original question was dropped in the mirrored final key.",
+        "reason": "B (conditional practice answer). Let O be the foot, T the tip, M the midpoint of the pole and P the point of observation. The equal adjacent angles make PM the internal angle bisector in triangle OPT. Since OM=MT, PO=PT=x. The pole is 30° above the horizontal ground toward P, so the cosine rule gives x²=x²+OT²−2x·OT·cos30°. For OT>0, OT=2x cos30°=√3 x. The mirrored final key reports the original question dropped; this clarified practice version is not an official grade."
+      }
+    ],
+    "originalMirroredDropsPreserved": [
+      49,
+      59
+    ],
+    "officialFinalKeyAuthenticated": false
   }
 }
