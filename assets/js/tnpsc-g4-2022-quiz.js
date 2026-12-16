@@ -1,7 +1,7 @@
 /* TNPSC Group IV 2022 text-draft practice.
    Source questions are user-supplied and NOT labelled as complete verbatim verification.
    Version A keys are mapped from the linked TNPSC final-key PDF.
-   Incomplete source questions are excluded; ALL receives A–D practice credit only. */
+   Incomplete questions are excluded; four labelled study variants retain the original ALL mode. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -13,13 +13,19 @@
   const hasMissing = q => q.textStatus === 'incomplete_user_transcription' ||
     CHOICES.some(letter => /\[(?:not legible|not shown|missing)/i.test(q.options?.[letter] || ''));
   const isSpecial = q => finalKey.answers[q.number - 1] === 'ALL';
+  const correctionNumbers = [105,117,134,197];
+  const studyItem = q => state?.correctedStudyMode ? q.correctedStudy : null;
+  const shownQuestion = q => {
+    const a = studyItem(q);
+    return a ? {...q, question:a.question || q.question, options:{...q.options,...a.options}} : q;
+  };
   const saved = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { return null; } };
   const save = () => { if (state) try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
-  const blank = (mode, timed) => ({
+  const blank = (mode, timed, correctedStudyMode = true) => ({
     version: 1, index: 0, answers: Array(200).fill(null),
     marked: Array(200).fill(false), shown: Array(200).fill(false),
     mode, timed, deadline: timed ? Date.now() + 180 * 60000 : 0,
-    submitted: false
+    correctedStudyMode, submitted: false
   });
   const validState = s => s && s.version === 1 && s.answers?.length === 200 &&
     s.marked?.length === 200 && s.shown?.length === 200 &&
@@ -35,14 +41,14 @@
     if (!eligible(q)) return 'ungraded';
     const answer = state.answers[q.number - 1];
     if (!answer) return 'unanswered';
-    return (isSpecial(q)?['A','B','C','D']:finalKey.answers[q.number - 1].split('/')).includes(answer) ? 'correct' : 'incorrect';
+    return (studyItem(q) ? [studyItem(q).answer] : isSpecial(q) ? ['A','B','C','D'] : finalKey.answers[q.number - 1].split('/')).includes(answer) ? 'correct' : 'incorrect';
   }
   function summary() {
     const results = questions.map(grade);
     const count = k => results.filter(v => v === k).length;
     const correct = count('correct'), incorrect = count('incorrect'),
       unanswered = count('unanswered'), ungraded = count('ungraded');
-    const allMarks=questions.filter(q=>isSpecial(q)&&grade(q)==='correct').length*1.5;
+    const allMarks=questions.filter(q=>isSpecial(q)&&!studyItem(q)&&grade(q)==='correct').length*1.5;
     return { correct, incorrect, unanswered, ungraded, allMarks, maximum: (200 - ungraded) * 1.5, marks: correct * 1.5 };
   }
   function filterQuestions() {
@@ -60,6 +66,8 @@
     if (list[next]) { state.index = list[next].number - 1; save(); render(); }
   }
   function displayKey(q) {
+    const a = studyItem(q);
+    if (a) return "Corrected study answer: " + a.answer + ") " + q.options[a.answer] + ". " + a.explanation + " Original TNPSC final key: ALL (unchanged).";
     const token = finalKey.answers[q.number - 1];
     return token === 'ALL' ?
       'TNPSC final key: ALL. Practice credit for A–D; E/blank receive zero. Official E/blank treatment is unconfirmed.' :
@@ -67,12 +75,14 @@
       token.split('/').map(letter => letter + ') ' + q.options[letter]).join(' · ');
   }
   function status(q) {
-    return hasMissing(q) ? 'Text incomplete' : isSpecial(q) ? 'Official ALL key' : q.textStatus === 'official_specimen_text_reviewed' ? 'Official specimen and final key checked' : q.textStatus === 'secondary_source_text_cross_checked' ? 'Secondary source matched · provisional score' : 'User transcription · review pending';
+    return hasMissing(q) ? 'Text incomplete' : studyItem(q) ? 'Corrected study variant · original ALL key' : isSpecial(q) ? 'Official ALL key' : q.textStatus === 'official_specimen_text_reviewed' ? 'Official specimen and final key checked' : q.textStatus === 'secondary_source_text_cross_checked' ? 'Secondary source matched · provisional score' : 'User transcription · review pending';
   }
   function render() {
     if (!state) return;
-    const q = questions[state.index], i = state.index, missing = hasMissing(q);
-    $('questionNo').textContent = 'Original Question ' + q.number + ' of 200';
+    const q = shownQuestion(questions[state.index]), i = state.index, missing = hasMissing(q);
+    $("correctedStudyMode").checked = state.correctedStudyMode;
+    $("correctedStudyMode").disabled = state.submitted;
+    $('questionNo').textContent = (studyItem(q) ? 'Study variant of Question ' : 'Original Question ') + q.number + ' of 200';
     $('questionSection').textContent = q.number <= 100 ? 'General Tamil' : 'General Studies & Aptitude';
     $('questionStatus').textContent = status(q);
     $('questionText').textContent = q.question;
@@ -84,9 +94,10 @@
       img.loading = 'lazy'; figure.append(img);
     }
     const sourceCrossChecked = q.textStatus === 'secondary_source_text_cross_checked';
-    $('questionWarning').hidden = !missing && !sourceCrossChecked;
+    $('questionWarning').hidden = !missing && !sourceCrossChecked && !studyItem(q);
     if (missing) $('questionWarning').textContent =
       'This question has missing, damaged or suspect source content. Read the TNPSC original PDF before answering. This question will not affect the indicative score.';
+    else if (studyItem(q)) $('questionWarning').textContent = 'Adapted for study; this is not the original exam wording. The original TNPSC ALL key is available by switching off corrected study mode.';
     else if (sourceCrossChecked) $('questionWarning').textContent =
       'Q' + q.number + ': restored from a secondary printed booklet copy and cross-checked with an independent indexed reading. Provisional marking uses the recorded TNPSC Version A key; original TNPSC-hosted printed-page certification is still pending.';
     const options = $('optionList'); options.replaceChildren();
@@ -112,7 +123,7 @@
     if (showKey) {
       $('feedback').textContent = displayKey(q) +
         (missing ? ' Source text requires correction; this question is ungraded.' : '');
-      $('feedback').className = 'feedback' + (missing || isSpecial(q) ? ' warning' : '');
+      $('feedback').className = 'feedback' + (missing || (isSpecial(q) && !studyItem(q)) ? ' warning' : '');
     }
     const list = filterQuestions(), pos = list.findIndex(v => v.number - 1 === i);
     $('previous').disabled = pos <= 0;
@@ -157,6 +168,7 @@
     const prior = saved();
     if (validState(prior) && !prior.submitted) {
       state = prior;
+      if (typeof state.correctedStudyMode !== 'boolean') state.correctedStudyMode = !correctionNumbers.some(n=>state.answers[n-1] || state.shown[n-1]);
     } else {
       state = blank($('mode').value, $('timed').checked);
     }
@@ -176,9 +188,10 @@
     $('score').textContent = (expired ? 'Time expired. ' : '') +
       s.correct + ' correct, ' + s.incorrect + ' incorrect, ' +
       s.unanswered + ' unanswered in gradable questions; ' + s.ungraded +
-      ' ungraded. Indicative marks: ' + s.marks + ' / ' + s.maximum + '. ALL practice credit: '+s.allMarks+' marks. A–D credited; E/blank not credited (official treatment unconfirmed).';
+      ' ungraded. Indicative marks: ' + s.marks + ' / ' + s.maximum + (state.correctedStudyMode ? '. Corrected study mode: four adapted items graded individually.' : '. ALL practice credit: '+s.allMarks+' marks. A–D credited; E/blank not credited (official treatment unconfirmed).');
     const box = $('review'); box.replaceChildren();
-    questions.forEach(q => {
+    questions.forEach(original => {
+      const q = shownQuestion(original);
       const i = q.number - 1;
       const item = document.createElement('details'); item.className = 'review-item';
       const head = document.createElement('summary'); head.textContent =
@@ -190,7 +203,12 @@
       const key = document.createElement('p'); key.textContent = displayKey(q);
       const note = document.createElement('p'); note.className = 'small';
       note.textContent = status(q);
-      item.append(head, selected, key, note); box.append(item);
+      item.append(head, selected, key, note);
+      if (studyItem(q)) {
+        const refs=document.createElement('p'); refs.className='small'; refs.textContent='Study references: ';
+        studyItem(q).sources.forEach((url,i)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source '+(i+1);refs.append(a, ' ');});item.append(refs);
+      }
+      box.append(item);
     });
     $('results').scrollIntoView({ block: 'start' });
   }
@@ -204,6 +222,14 @@
   }
   $('start').addEventListener('click', start);
   $('reset').addEventListener('click', reset);
+  $('correctedStudyMode').addEventListener('change', () => {
+    if (!state || state.submitted) return;
+    const next = $('correctedStudyMode').checked;
+    if (next === state.correctedStudyMode) return;
+    if (correctionNumbers.some(n=>state.answers[n-1] || state.shown[n-1]) && !confirm('Switch grading mode? Answers and revealed keys for the four adapted items will be cleared; all other progress stays.')) { render(); return; }
+    correctionNumbers.forEach(n=>{state.answers[n-1]=null;state.shown[n-1]=false;});
+    state.correctedStudyMode=next; render();
+  });
   $('filter').addEventListener('change', () => {
     if (!state) return;
     const list = filterQuestions();
@@ -221,7 +247,7 @@
   });
   $('retry').addEventListener('click', () => {
     if (!confirm('Start a fresh attempt? This replaces saved answers.')) return;
-    state = blank(state.mode, state.timed);
+    state = blank(state.mode, state.timed, state.correctedStudyMode);
     $('workspace').hidden = false; $('results').hidden = true; render(); tick();
   });
   ticker = setInterval(tick, 1000);
@@ -240,9 +266,10 @@
       !q.question || !CHOICES.every(c => typeof q.options?.[c] === 'string'))) throw Error('Transcription data invalid');
     const incomplete = questions.filter(hasMissing).length;
     const special = questions.filter(isSpecial).length;
+    if (special !== correctionNumbers.length || questions.some(q=>correctionNumbers.includes(q.number) !== isSpecial(q) || (isSpecial(q) && (!q.correctedStudy || !/^[ABCD]$/.test(q.correctedStudy.answer) || q.correctedStudy.originalFinalKey !== 'ALL' || !q.correctedStudy.question || !q.correctedStudy.explanation || !q.correctedStudy.sources?.length || !q.correctedStudy.sources.every(u=>u.startsWith('https://')))))) throw Error('Corrected-study data invalid');
     $('sourceStats').hidden = false;
     $('sourceStats').textContent = '200 numbered questions imported · ' + incomplete +
-      ' flagged incomplete · ' + special + ' official ALL-key practice-credit entries · 1.5 marks each.';
+      ' flagged incomplete · ' + special + ' corrected study variants with original ALL-key mode available · 1.5 marks each.';
     const previous = saved();
     setLoading(validState(previous) && !previous.submitted ?
       'Saved answers found. Resume your previous session or reset to start afresh.' :
