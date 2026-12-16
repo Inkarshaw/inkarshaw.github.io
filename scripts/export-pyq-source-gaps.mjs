@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Read-only worklist: preserve unresolved source gaps without guessing answers.
+import {sourceCautiousCount} from './pyq-review-scope.mjs';
 import {readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -20,7 +21,7 @@ for(const p of review){
   const gapNumbers=[...all,...disputes.map(d=>d.number)];
   if(!Number.isInteger(p.playable)||p.playable<0||p.playable!==c.typed||
      !Number.isInteger(p.notScored)||p.notScored<0||p.notScored>p.playable||
-     p.provisionallyScorable!==c.scorable||p.playable-p.provisionallyScorable!==p.notScored)
+     p.provisionallyScorable!==sourceCautiousCount(c)||p.playable-p.provisionallyScorable!==p.notScored)
     throw Error('Catalog/review scoring count mismatch '+p.id);
   if(gapNumbers.some(n=>!Number.isInteger(n)||n<1||n>p.playable))
     throw Error('Invalid or out-of-range gap question '+p.id);

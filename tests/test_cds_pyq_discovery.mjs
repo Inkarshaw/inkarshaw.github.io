@@ -54,26 +54,41 @@ const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provis
 assert.equal(cdsPositions,2040);
 assert.ok(nodes.stats.textContent.includes((nonCds+cdsPositions)+' typed question positions'),
  'Library totals must include every CDS and non-CDS typed position');
-const expected=cds.paperStatuses.map(x=>'pyq-cds.html?paper='+x.id).sort();
+const expected=cds.paperStatuses.map(x=>x.scoredLink??'pyq-cds.html?paper='+x.id).sort();
 assert.deepEqual(cdsCards().flatMap(links).sort(),expected,'Every CDS card must deep-link to its own question paper');
-assert.ok(cdsCards().every(card=>card.textContent.includes('Scoring disabled / not verified')),'No CDS card may claim scoring');
+for(const paper of cds.paperStatuses){
+ const href=paper.scoredLink??'pyq-cds.html?paper='+paper.id;
+ const card=cdsCards().find(c=>links(c).includes(href));
+ assert.ok(card,'Missing matching CDS GK route '+paper.id);
+ if(paper.scoredLink)assert.ok(card.textContent.includes(paper.indicativeScorable+' positions with provisional key scoring'));
+ else assert.ok(card.textContent.includes('Scoring disabled / not verified'));
+}
 
 nodes.examFilter.value='UPSC';nodes.examFilter.dispatch('change');
 assert.equal(cdsCards().length,17,'UPSC board filter must show all 17 CDS papers');
 
+nodes.examFilter.value='TNPSC';nodes.examFilter.dispatch('change');
+nodes.yearFilter.value='2024';nodes.yearFilter.dispatch('change');
+const group2English=nodes.cards.children.find(c=>c.children.some(child=>child.tagName==='h2'&&child.textContent==='Group II / IIA · General English'));
+assert.ok(group2English);
+assert.ok(links(group2English).includes('pyq-group2-2024-ge-scored.html'));
+assert.ok(links(group2English).includes('pyq-group2-2024-en-full.html'));
+assert.match(group2English.textContent,/Practise 61 reviewed scored items/);
+assert.match(group2English.textContent,/Open full-paper practice · different scoring coverage/);
+nodes.examFilter.value='UPSC';nodes.examFilter.dispatch('change');
 nodes.yearFilter.value='2026';nodes.yearFilter.dispatch('change');
 const upsc2026=nodes.cards.children.filter(card=>card.children.some(child=>child.tagName==='h2'&&/^Civil Services Prelims · /.test(child.textContent)));
 assert.equal(upsc2026.length,2,'Both UPSC 2026 full papers must be discoverable');
-assert.deepEqual(upsc2026.flatMap(links).sort(),['pyq-upsc-2026-csat.html','pyq-upsc-2026-gs1.html']);
-assert.ok(upsc2026.every(card=>card.textContent.includes('Scoring disabled / not verified')));
+assert.deepEqual(upsc2026.flatMap(links).sort(),['pyq-upsc-2026-csat-scored.html','pyq-upsc-2026-csat.html','pyq-upsc-2026-gs1-scored.html','pyq-upsc-2026-gs1.html']);
+assert.ok(upsc2026.every(card=>/provisional practice grades.*final key pending/.test(card.textContent)));
 nodes.yearFilter.value='2019';nodes.yearFilter.dispatch('change');
 assert.deepEqual(cdsCards().map(x=>x.children.find(y=>y.tagName==='h2').textContent).sort(),
  ['CDS I · General Knowledge','CDS II · General Knowledge']);
 assert.deepEqual(cdsCards().flatMap(links).sort(),
- ['pyq-cds.html?paper=cds-i-2019-gk','pyq-cds.html?paper=cds-ii-2019-gk']);
+ ['pyq-cds-i-2019-gk-scored.html','pyq-cds-ii-2019-gk-scored.html']);
 
 nodes.yearFilter.value='2020';nodes.yearFilter.dispatch('change');
-assert.deepEqual(cdsCards().flatMap(links).sort(),['pyq-cds.html?paper=cds-i-2020-gk','pyq-cds.html?paper=cds-ii-2020-gk']);
+assert.deepEqual(cdsCards().flatMap(links).sort(),['pyq-cds-i-2020-gk-scored.html','pyq-cds-ii-2020-gk-scored.html']);
 
 nodes.yearFilter.value='all';nodes.yearFilter.dispatch('change');
 nodes.search.value='CDS';nodes.search.dispatch('input');

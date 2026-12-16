@@ -27,6 +27,11 @@ for (const entry of catalog.entries) {
   if (typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id)) fail('missing/duplicate id: ' + entry.id);
   ids.add(entry.id);
   if (!knownKeyStatuses.has(entry.keyStatus)) fail('unknown or missing key status: ' + entry.id);
+  if (entry.fullPaperPracticeLink !== undefined &&
+      (!/^tnpsc-group-ii-iia-\d{4}-/.test(entry.id) ||
+       !new RegExp('^pyq-group2-' + entry.year + '-(?:ta|en)-full[.]html$').test(entry.fullPaperPracticeLink) ||
+       entry.fullPaperPracticeLink === entry.link))
+    fail('full-paper practice must be separate from reviewed subset: ' + entry.id);
   // A catalog entry must open a local quiz, not an external URL or a parent path.
   // For bulk-reader entries, the query parameter must select this exact paper ID.
   if (typeof entry.link !== 'string' || !entry.link.trim() ||
@@ -35,8 +40,8 @@ for (const entry of catalog.entries) {
     fail('invalid or unsafe quiz link: ' + entry.id);
   // A syntactically valid URL is still unusable if its target HTML is absent.
   // Validate companion ungraded readers as well as the primary quiz link.
-  for (const [field, link] of [['link', entry.link], ['ungradedLink', entry.ungradedLink]]) {
-    if (link === undefined && field === 'ungradedLink') continue;
+  for (const [field, link] of [['link', entry.link], ['ungradedLink', entry.ungradedLink], ['fullPaperPracticeLink', entry.fullPaperPracticeLink]]) {
+    if (link === undefined && field !== 'link') continue;
     if (typeof link !== 'string' ||
         !/^[a-z0-9][a-z0-9/_-]*\.html(?:\?[a-z0-9_=&%.-]+)?$/i.test(link) ||
         link.includes('..')) fail('invalid ' + field + ': ' + entry.id);

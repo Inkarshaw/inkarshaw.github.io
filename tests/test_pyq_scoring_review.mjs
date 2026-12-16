@@ -1,4 +1,7 @@
 /* Independent scoring exception audit; a typed question is not automatically gradable. */
+import {sourceCautiousCount, auditRouteMatches} from '../scripts/pyq-review-scope.mjs';
+import {checkCurrentMode} from './pyq-current-modes.mjs';
+import './test_pyq_release_key_inputs.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -9,9 +12,10 @@ const by = id => { const p = review.papers.find(x => x.id === id); assert.ok(p, 
 const numbers = list => list.map(x => typeof x === 'number' ? x : x.number).sort((a,b)=>a-b);
 const match = (id, expectedAll, expectedDisputes, expectedUnmapped=0) => {
  const r=by(id),c=cat.entries.find(e=>e.id===id); assert.ok(c);
+ assert.ok(auditRouteMatches(r,c),id+' audited route');
  assert.equal(r.playable,c.typed,id+' playable');
- assert.equal(r.provisionallyScorable,c.scorable,id+' scorable');
- assert.equal(r.notScored,c.typed-c.scorable,id+' ungraded');
+ assert.equal(r.provisionallyScorable,sourceCautiousCount(c),id+' scorable');
+ assert.equal(r.notScored,c.typed-sourceCautiousCount(c),id+' ungraded');
  assert.equal(r.notMappedToQuestionText,expectedUnmapped,id+' unmapped');
  assert.deepEqual(numbers(r.specialAllNumbers),numbers(expectedAll),id+' ALL');
  assert.deepEqual(numbers(r.sourceDisputes),numbers(expectedDisputes),id+' disputes');
@@ -22,7 +26,8 @@ const match = (id, expectedAll, expectedDisputes, expectedUnmapped=0) => {
  assert.ok(r.answerKeyEvidence.length>30 && r.reviewNextStep.length>30,id+' review rationale');
 };
 assert.equal(review.schemaVersion,1);
-assert.equal(review.updatedOn,cat.updatedOn,'Audit date must reflect catalogue revision');
+assert.match(review.updatedOn,/^\d{4}-\d{2}-\d{2}$/);
+assert.ok(review.updatedOn<=cat.updatedOn,'The source-cautious register cannot postdate the catalog');
 assert.equal(review.papers.length,8);
 assert.equal(new Set(review.papers.map(p=>p.id)).size,8);
 const previouslyAudited=new Set(review.papers.map(p=>p.id));
@@ -45,19 +50,21 @@ assert.deepEqual(groupIV.map(e=>e.year).sort(),[2012,2013,2014,2016,2018,2019,20
 for(const entry of groupIV){
  const row=archive.find(e=>e.category==='TNPSC'&&e.exam==='Group IV'&&e.year===entry.year);
  assert.equal(row.textQuiz,entry.link);
- assert.equal(row.scorable,entry.scorable);
+ assert.equal(row.scorable,sourceCautiousCount(entry));
  assert.equal(entry.typed,200);
  assert.equal(entry.total,200);
 }
 for(const entry of newTyped){
+ if(checkCurrentMode(entry))continue;
+ if(/^tnusrb-si-202[23]-quiz\.html$|^pyq-cds-(?:i|ii)-\d{4}-(?:english|mathematics)-scored\.html$/.test(entry.link))continue;
  if(/^tnpsc-g4-201[234689]$/.test(entry.id)){
   const year=entry.year;
   const d=json('data/quizzes/'+entry.id+'-typed-review.json');
   assert.equal(entry.link,'tnpsc-g4-typed-review.html?year='+year);
-  assert.equal(entry.scorable,d.gradedQuestionCount);
+  assert.equal(sourceCautiousCount(entry),d.gradedQuestionCount);
   assert.equal(d.year,year);
   assert.equal(d.practiceAudit.verbatimCertified,false);
-  assert.equal(d.questions.filter(q=>q.accepted.length).length,entry.scorable);
+  assert.equal(d.questions.filter(q=>q.accepted.length).length,sourceCautiousCount(entry));
   assert.deepEqual(d.questions.map(q=>q.number),Array.from({length:200},(_,i)=>i+1));
   if(year===2012){
    assert.equal(entry.keyStatus,'tentative-only');
@@ -191,6 +198,7 @@ for(const entry of newTyped){
   assert.equal(matching.bilingualSourcePracticeOnly,entry.practiceOnlyScorable);
  }else assert.equal(matching.provisionallyScorable,entry.scorable,'Indexed year matches its own key status');
 }
+assert.ok(checkCurrentMode(cat.entries.find(e=>e.id==='tnpsc-g1-2026')));
 const g26=json('data/quizzes/tnpsc-group-i-2026-prelims-text.json');
 assert.equal(g26.keyedAnswerCount,0,'Do not invent unmapped 2026 keys');
 assert.equal(g26.questions.filter(q=>q.answer!==null).length,0);
@@ -249,7 +257,7 @@ assert.equal(totals.notMappedToQuestionText,200);
 assert.equal(totals.specialAllExcluded,31);
 assert.equal(totals.sourceDisputes,33);
 const html=read('pyq-scoring-review.html'),js=read('assets/js/pyq-scoring-review.js');
-for(const text of ['1,156 / 1,420','200','31','32','id="paperSelect"','id="selectedDetails"','pyq-scoring-review.js']){
+for(const text of ['1,156 / 1,420','200','31','33','id="paperSelect"','id="selectedDetails"','pyq-scoring-review.js']){
  assert.ok(html.includes(text),'Review page missing '+text);
 }
 assert.ok(!js.includes('innerHTML'),'Never insert source-review text as HTML');

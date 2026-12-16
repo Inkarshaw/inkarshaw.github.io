@@ -37,6 +37,7 @@ try{
   mkdirSync(join(sandbox,'scripts'));
   mkdirSync(join(sandbox,'data','quizzes'),{recursive:true});
   copyFileSync('scripts/export-pyq-source-gaps.mjs',join(sandbox,'scripts','export-pyq-source-gaps.mjs'));
+  copyFileSync('scripts/pyq-review-scope.mjs',join(sandbox,'scripts','pyq-review-scope.mjs'));
   writeFileSync(join(sandbox,'package.json'),JSON.stringify({type:'module'}));
   const baseCatalog=[{id:'fixture',exam:'TNPSC',year:2024,typed:3,scorable:1}];
   const baseReview={id:'fixture',playable:3,provisionallyScorable:1,notScored:2,notMappedToQuestionText:0,specialAllNumbers:[1],sourceDisputes:[{number:2}]};
