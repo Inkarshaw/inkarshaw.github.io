@@ -17,7 +17,9 @@ const knownKeyStatuses = new Set([
   'tentative-only', 'not-graded', 'official-key-mapped-provisional',
   'official-key-mapped-indicative', 'series-c-final-mirror-review',
   'provisional-secondary', 'provisional-mirrored',
-  'official-key-mapped-provisional-partial'
+  'official-key-mapped-provisional-partial',
+  'editorial-practice-only', 'mirrored-key-mapped-indicative', 'provisional-secondary-and-editorial',
+  'mirrored-key-with-editorial-practice-adaptations'
 ]);
 const ids = new Set();
 const totals = { entries: 0, typed: 0, scorable: 0, ungraded: 0 };
@@ -57,6 +59,25 @@ for (const entry of catalog.entries) {
     if (!Number.isSafeInteger(entry[field]) || entry[field] < 0) fail('invalid ' + field + ': ' + entry.id);
   }
   if (entry.typed > entry.total || entry.scorable > entry.typed) fail('count bounds: ' + entry.id);
+  if (entry.practiceOnlyScorable !== undefined &&
+      (!Number.isSafeInteger(entry.practiceOnlyScorable) ||
+       entry.practiceOnlyScorable < 0 || entry.practiceOnlyScorable + entry.scorable > entry.typed))
+    fail('practice-only coverage must not overlap mapped scores: ' + entry.id);
+  if (entry.keyStatus === 'editorial-practice-only') {
+    if (entry.scorable !== 0 || entry.exam !== 'TNPSC' ||
+        !/^tnpsc-g1-\d{4}$/.test(entry.id) ||
+        !Number.isSafeInteger(entry.practiceOnlyScorable) ||
+        entry.practiceOnlyScorable < 1 || entry.practiceOnlyScorable > entry.typed)
+      fail('editorial practice must remain separate from standard scoring: ' + entry.id);
+  }
+  if (['mirrored-key-mapped-indicative','provisional-secondary-and-editorial','mirrored-key-with-editorial-practice-adaptations'].includes(entry.keyStatus)) {
+    if (!entry.id.startsWith('upsc-combined-defence-services-') ||
+        !['UPSC','CDS'].includes(entry.exam) ||
+        !/^pyq-cds-(i|ii)-\d{4}-(english|mathematics)-scored\.html$/.test(entry.link) ||
+        !Number.isSafeInteger(entry.scorable) || entry.scorable < 1 ||
+        typeof entry.sourceStatus !== 'string' || !/mirror|secondary|editorial|coaching|final key.*pending|official key.*pending|primary key.*pending|inaccessible/i.test(entry.sourceStatus))
+      fail('CDS provisional scoring requires a matched practice route and source disclosure: ' + entry.id);
+  }
   if (!Number.isSafeInteger(entry.year) || entry.year < 1900 || entry.year > 2100) fail('invalid exam year: ' + entry.id);
   if (entry.keyStatus === 'not-graded' || entry.keyStatus === 'tentative-only') {
     if (entry.scorable !== 0) fail('unverified answer key cannot score: ' + entry.id);
