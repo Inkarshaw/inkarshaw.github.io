@@ -5,7 +5,7 @@
   "session": "II",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2018-cds-ii-2018-elementary-mathematics-74f71a23.json",
   "sourceBlob": "b3f09f9df2e532867529382a0d009a509cf7f144",
   "sourceOriginalVerified": false,
@@ -15,15 +15,9 @@
   "mirroredFinalKeyDroppedQuestions": [],
   "status": "mirrored-key-mapped-indicative",
   "positions": 100,
-  "scorable": 99,
-  "withheld": [
-    {
-      "number": 42,
-      "mirroredAnswer": "A",
-      "reason": "A normal clock's overlap interval is 720/11 minutes. The observed interval 72 minutes gives clock rate (720/11)/72=10/11. In 1440 minutes of correct time it loses 1440/11=130 10/11 minutes. This is absent from the stored choices; Testbook and Prepp also derive this loss. The mirrored final key lists A, whose stored text is 121 9/11 minutes. Retain local exclusion until original option text is visually verified; not an official drop."
-    }
-  ],
-  "answerLetters": "BAABCCCCCDBCCBBBBCDDBBBABCBDBCDBAACBBCCCCXBBDDBBADCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "BAABCCCCCDBCCBBBBCDDBBBABCBDBCDBAACBBCCCCABBDDBBADCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC",
   "sourceUrls": [
     "https://cdn-images.prepp.in/public/image/CDS_2_2018_MATHS_NOVEMBER_18_2018_PAPER_3_ANSWER_KEY_125d28696b30d6c9a4b0674d593db648.pdf",
     "https://iasexamportal.com/sites/default/files/answer-key-upsc-combined-defence-services-exam-ii-2018-maths.pdf",
@@ -32,7 +26,9 @@
     "https://examday.ai/en/cds/previous-year-papers/2018-ii/maths",
     "https://testbook.com/question-answer/the-minute-hand-of-a-clock-overtakes-the-hour-hand--5eb13aa6f60d5d7ba88034fc",
     "https://prepp.in/question/the-minute-hand-of-a-clock-overtakes-the-hour-hand-6448f660128ecdff9f526c0d",
-    "https://attemptlab.com/exams/cds/maths/pyq/2018-2/2/"
+    "https://attemptlab.com/exams/cds/maths/pyq/2018-2/2/",
+    "https://upsc.gov.in/uploads/2026/07/elementary-mathematics-15.pdf#page=15",
+    "https://examday.ai/en/cds/previous-year-papers/2018-ii/maths"
   ],
   "sourceAnswerTables": {
     "mirroredFinal": "BAABCCCCCDBCCBBBBCDDBBBABCBDBCDBAACBBCCCCABBDDBBADCBABBABBAABBACCCCCDBBDBABBCCBDDAABBCBBBADBBCBDDCDC"
@@ -49,7 +45,7 @@
     99,
     100
   ],
-  "verification": "Rechecked Prepp mirrored Series A final key page 1 screenshot (100 scoring positions, nil drops). ExamVictor and Examday transcriptions corroborate Q19 exponent layout and Q89 option wording. Independently reviewed all seven withheld questions; restored Q19 and Q89. Q39 and Q42 source text still yields results absent from choices. Q2, Q15 and Q49 missing conditions remain. Validated all 100 sequential records and four nonempty choices. JavaScript syntax and isolated scoring tests including both Q89 answers passed. Original official booklet unavailable; live browser and full original audit pending. 15 Dec: four local exclusions restored as explicitly labelled editorial practice adaptations. Q42 remains withheld because calculated loss is absent from stored choices. Q89 alternative D retained. Original reader unchanged.",
+  "verification": "Rechecked Prepp mirrored Series A final key page 1 screenshot (100 scoring positions, nil drops). ExamVictor and Examday transcriptions corroborate Q19 exponent layout and Q89 option wording. Independently reviewed all seven withheld questions; restored Q19 and Q89. Q39 and Q42 source text still yields results absent from choices. Q2, Q15 and Q49 missing conditions remain. Validated all 100 sequential records and four nonempty choices. JavaScript syntax and isolated scoring tests including both Q89 answers passed. Original official booklet unavailable; live browser and full original audit pending. 15 Dec: four local exclusions restored as explicitly labelled editorial practice adaptations. Q42 remains withheld because calculated loss is absent from stored choices. Q89 alternative D retained. Original reader unchanged. 16 Dec: indexed official booklet page 15 confirms original Q42 values including printed A 121 9/11; screenshot unavailable. Corrected practice A to 130 10/11 minutes, independently calculated and corroborated by Testbook and Examday. Original source JSON and mirrored final table unchanged. Full visual audit and direct final key authentication remain pending.",
   "acceptedAnswerOverrides": {
     "89": [
       "B",
@@ -112,5 +108,27 @@
       42
     ],
     "scope": "Independent mathematics, secondary text and worked answers for Q39 and Q42; existing mirrored final-key transcription retained. No new original scan or direct official key retrieved."
+  },
+  "priorScorable": 99,
+  "practiceOptionOverrides": {
+    "42": {
+      "A": "Lose 130 10/11 minutes"
+    }
+  },
+  "correctedPracticeRevalidation": {
+    "number": 42,
+    "priorWithheld": {
+      "number": 42,
+      "mirroredAnswer": "A",
+      "reason": "A normal clock's overlap interval is 720/11 minutes. The observed interval 72 minutes gives clock rate (720/11)/72=10/11. In 1440 minutes of correct time it loses 1440/11=130 10/11 minutes. This is absent from the stored choices; Testbook and Prepp also derive this loss. The mirrored final key lists A, whose stored text is 121 9/11 minutes. Retain local exclusion until original option text is visually verified; not an official drop."
+    },
+    "practiceAnswer": "A",
+    "originalOption": "Lose 121 9/11 minutes",
+    "practiceOption": "Lose 130 10/11 minutes",
+    "clarification": "Corrected practice item: option A is replaced by the mathematically correct time loss because none of the original numerical options matches. Original choices are preserved in the source reader.",
+    "reason": "A (corrected practice choice). A correct clock's hands overlap every 720/11 minutes. If this clock takes 72 real minutes between overlaps, its rate is (720/11)/72=10/11. In 1440 real minutes it therefore loses 1440(1−10/11)=1440/11=130 10/11 minutes. None of the options printed on the official Series A booklet page 15 gives this value; printed A is 121 9/11 minutes. The mirrored final key lists A, but only the corrected value is valid. Testbook and Examday independently derive the same daily loss.",
+    "officialBookletIndexedPage": "https://upsc.gov.in/uploads/2026/07/elementary-mathematics-15.pdf#page=15",
+    "officialBookletPageTextCompared": true,
+    "officialBookletScreenshotRetrieved": false
   }
 }
