@@ -5,35 +5,23 @@
   "session": "II",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2021-cds-ii-2021-elementary-mathematics-b380c592.json",
   "sourceBlob": "61fe7bd6b73201870ed277b00e856c5a95860c29",
   "sourceOriginalVerified": false,
   "officialFinalKeyAuthenticated": false,
-  "status": "mirrored-key-mapped-indicative",
+  "status": "mirrored-key-with-editorial-practice-adaptations",
   "positions": 100,
-  "scorable": 97,
+  "scorable": 99,
   "withheld": [
     {
       "number": 3,
       "mirroredAnswer": "X",
-      "reason": "Q3 is explicitly marked dropped (X) in the scanned final Series A key. Preserve original question without scoring.",
+      "reason": "The original booklet asks for the square root. Since 23−4√15 = (2√5−√3)², the principal root is 2√5−√3; printed C has the opposite sign, which is also a square root in the signed sense. The mirrored final key drops this question, so it earns no marks or penalty.",
       "classification": "mirrored-final-key-drop"
-    },
-    {
-      "number": 5,
-      "mirroredAnswer": "B",
-      "reason": "The stated sum and difference give LCM=416 and HCF=120. These cannot be the LCM and HCF of two positive integers, because 120 divides neither 416 nor the stated number 104. The formal product calculation gives 480, the mirrored answer B, but it does not satisfy the premises. The photographed Series B Q45 confirms the printed numbers. No valid answer; local exclusion, not an official drop.",
-      "classification": "local-review"
-    },
-    {
-      "number": 39,
-      "mirroredAnswer": "C",
-      "reason": "Combined rate is 1/2+2/3=7/6 suits per day; 30 suits require 180/7 days (approximately 25.71), absent from the choices. Two photographed Series B copies of Q64 confirm 30 suits and option C=35 days. Some online transcriptions reverse these values, but that is not the photographed question. Mirrored key C is unsupported by the printed data; local exclusion, not an official drop.",
-      "classification": "local-review"
     }
   ],
-  "answerLetters": "DDXAXABCDBDADCDBABDDCCCDCCABCABDCBCAABXDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA",
+  "answerLetters": "DDXABABCDBDADCDBABDDCCCDCCABCABDCBCAABCDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2021-2/answer-key/",
     "https://upsc.gov.in/sites/default/files/AnsKey-CDS-II-21-Math-170822.pdf",
@@ -44,13 +32,15 @@
     "https://attemptlab.com/exams/cds/maths/pyq/2021-2/4/",
     "https://ssbcrackexams.com/wp-content/uploads/2021/11/CDS-2-2021-Maths-Question-Paper.pdf#page=9",
     "https://ssbcrackexams.com/wp-content/uploads/2021/11/CDS-2-2021-Maths-Question-Paper.pdf#page=11",
-    "https://dzcots5lswgyq.cloudfront.net/uploads/1636961010CDS-2-2021-MATHS.pdf#page=9"
+    "https://dzcots5lswgyq.cloudfront.net/uploads/1636961010CDS-2-2021-MATHS.pdf#page=9",
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-9-1.pdf#page=3",
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-9-1.pdf#page=11"
   ],
   "sourceAnswerTables": {
     "attemptlab": "DDXABABCDBDADCDBABDDCCCDCCABCABDCBCAABXDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA",
     "mirroredFinal": "DDXABABCDBDADCDBABDDCCCDCCABCABDCBCAABCDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA"
   },
-  "verification": "Visually transcribed all 100 entries in AglaSem's hosted image of the final Series A key, including 99 scoring positions and Q3 dropped. Compared the whole table with the earlier secondary key. Independently reviewed all seven previously withheld positions; Q22 and Q36 restored. Direct UPSC final PDF and mirror PDF download unavailable. Secondary question text corroborates Q22, Q30, Q36, Q39 and Q67. Full original booklet scan not inspected in this review. All 100 sequential questions and nonempty choices, JavaScript syntax and isolated scoring tests validated; live browser testing pending. 15 Dec: Q30=A and Q67=C restored with explicit practice clarifications. Q5 and Q39 photographed cross-series question text confirms inconsistent data; retain local exclusions. Q3 mirrored drop preserved.",
+  "verification": "Visually transcribed all 100 entries in AglaSem's hosted image of the final Series A key, including 99 scoring positions and Q3 dropped. Compared the whole table with the earlier secondary key. Independently reviewed all seven previously withheld positions; Q22 and Q36 restored. Direct UPSC final PDF and mirror PDF download unavailable. Secondary question text corroborates Q22, Q30, Q36, Q39 and Q67. Full original booklet scan not inspected in this review. All 100 sequential questions and nonempty choices, JavaScript syntax and isolated scoring tests validated; live browser testing pending. 15 Dec: Q30=A and Q67=C restored with explicit practice clarifications. Q5 and Q39 photographed cross-series question text confirms inconsistent data; retain local exclusions. Q3 mirrored drop preserved.\n16 Dec: compared original Series A questions 3, 5 and 39 including choices against official UPSC booklet. Restored Q5 and Q39 as labelled practice-only corrected options; preserved Q3 drop. No full verbatim audit or new direct final-key authentication. JavaScript syntax, raw-score, exclusions and replacement-choice tests passed.",
   "mirroredFinalKeyVisuallyChecked": true,
   "mirroredFinalKeyScoringPositions": 99,
   "mirroredFinalKeyDroppedQuestions": [
@@ -117,5 +107,40 @@
       }
     ],
     "scope": "Independent mathematics, cross-series photographed wording for Q5 and Q39, existing mirrored-key transcription. No new official-host final key authentication."
+  },
+  "priorScorable": 97,
+  "practiceOptionOverrides": {
+    "5": {
+      "B": "No such positive integers exist"
+    },
+    "39": {
+      "C": "180/7 days (approximately 25.71 days)"
+    }
+  },
+  "correctedPracticeRevalidation": {
+    "priorScorable": 97,
+    "restored": [
+      {
+        "number": 5,
+        "answer": "B",
+        "originalOption": "480",
+        "practiceOption": "No such positive integers exist",
+        "clarification": "Corrected practice item: option B is replaced because the given LCM and HCF are incompatible. Select the mathematically valid conclusion; original choices are in the source reader.",
+        "reason": "Solving LCM + HCF = 536 and LCM − HCF = 296 gives LCM = 416 and HCF = 120. A valid HCF must divide both the LCM and each number, but 120 divides neither 416 nor 104. So there are no such positive integers. The mirrored key credits original B = 480, which follows from formally multiplying 416 × 120 ÷ 104 but fails the premises. This practice item instead credits corrected B, the valid conclusion.",
+        "originalSeriesAQuestionVerified": true
+      },
+      {
+        "number": 39,
+        "answer": "C",
+        "originalOption": "35 days",
+        "practiceOption": "180/7 days (approximately 25.71 days)",
+        "clarification": "Corrected practice item: option C is replaced with the exact computed time because no printed option matches. Original choices are in the source reader.",
+        "reason": "The rates are 1/2 and 2/3 suits per day, or 7/6 together. At constant combined rate, time for 30 suits = 30 ÷ (7/6) = 180/7 days, approximately 25.71. The official Series A booklet prints C = 35 days, which is inconsistent with the data. The mirrored key marks C; the practice version replaces its content with the mathematically correct time.",
+        "originalSeriesAQuestionVerified": true
+      }
+    ],
+    "preservedDrop": 3,
+    "source": "Official UPSC Series A NYRG-T-MTK booklet pages 3 and 11. Original question JSON unchanged. Mathematically corrected choices are practice-only adaptations; they do not certify the printed B/C answers as valid.",
+    "officialFinalKeyAuthenticated": false
   }
 }
