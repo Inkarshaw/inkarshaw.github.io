@@ -124,6 +124,7 @@
  <section class="pyq-note" aria-label="UPSC CDS previous year text quizzes" style="margin:0 0 16px"><strong>UPSC CDS I &amp; II · 17 General Knowledge Text Papers</strong><p>All 2,040 numbered English question-and-option sets from 2008–2020 are available in a year-wise ungraded practice player. Official source and final-answer verification is still in progress.</p><div class="pyq-links"><a href="pyq-cds.html">Open CDS exam &amp; choose year →</a> · <a href="pyq-cds.html?paper=cds-i-2020-gk">CDS I 2020 →</a> · <a href="pyq-cds.html?paper=cds-ii-2019-gk">CDS II 2019 →</a></div></section>
 <section class="pyq-note" aria-label="Typed PYQ quiz library" style="margin:0 0 16px"><strong>Typed PYQ Quiz Library · TNPSC &amp; TNUSRB</strong><p>Explore every indexed exam and year across TNPSC, TNUSRB, UPSC, SSC and Railways. Start available question-text quizzes or follow original-paper sources when transcription is missing. Missing question text is never replaced with guessed questions.</p><div class="pyq-links"><a href="pyq-typed-library.html">Explore all exams, years and text coverage →</a> · <a href="pyq-scoring-review.html">Scoring eligibility &amp; exact source-review gaps →</a></div></section>
  <section class="pyq-start" aria-label="Start practising previous year questions">
+  <a class="pyq-start-card" href="tnusrb-si-2025-quiz.html"><span>2025 · Open candidates · Series B</span><strong>TNUSRB SI · 140 questions</strong><small>English and Tamil practice with diagrams, a saved timer and explanations. Final key unverified.</small><b>Start practice →</b></a>
   <a class="pyq-start-card" href="pyq-cds.html"><span>UPSC · CDS I &amp; II · 2008–2020</span><strong>UPSC CDS General Knowledge · 17 Full Text Papers</strong><small>Choose from 17 CDS I/II papers, each with 120 provisional English question-and-option sets. Select a year and attempt the whole paper. Official-paper and answer-key verification remains pending; scoring is disabled.</small><b>Start CDS previous-year text quizzes →</b></a>
   <a class="pyq-start-card featured" href="tnpsc-g1-2026-source-quiz.html"><span>2026 · Group I prelims · English and Tamil</span><strong>TNPSC Group I · 200 bilingual questions</strong><small>Includes original figures and saved responses. Proofreading continues and the quiz is ungraded.</small><b>Start bilingual quiz →</b></a>
   <a class="pyq-start-card" href="tnpsc-g4-2022-quiz.html"><span>2022 · Group IV · 200-question text practice</span><strong>TNPSC Group IV 2022 · General Tamil + GS</strong><small>All 200 numbered questions imported from a supplied transcription. TNPSC final Version A key mapped; Q19 Tamil-numeral matching text restored from secondary printed and indexed sources; 4 ALL-key entries excluded from indicative scoring; 196 items provisionally gradable. Full original-paper proofreading remains open.</small><b>Start Group IV 2022 text quiz →</b></a>
@@ -243,6 +244,8 @@ function render(){
  const container=$("pyqItems");container.replaceChildren();
  for(const x of shown.slice(0,visibleLimit)){
   const count=reviewedCount(x);
+  const si=x.category==="TNUSRB"&&x.exam==="SI (Taluk / AR)"&&[2022,2023,2025].includes(x.year)&&
+    x.textQuiz==="tnusrb-si-"+x.year+"-quiz.html";
   const sections=(x.documents||[]).filter(doc=>doc.type==="practice"&&/^pyq-bulk-reader\.html\?paper=[a-z0-9-]+-reviewed$/.test(doc.url));
   const groupI=x.category==="TNPSC"&&x.exam==="Group I"&&Boolean(x.groupIQuiz);
   const fullText=groupI||x.category==="TNPSC"&&x.exam==="Group IV"&&
@@ -251,12 +254,24 @@ function render(){
   const card=document.createElement("article");card.className="pyq-card";
   const top=document.createElement("div");top.className="card-top";
   const year=document.createElement("strong");year.className="year-pill";year.textContent=x.year;
-  const kind=document.createElement("span");kind.className="source-kind";kind.textContent=fullText?"200 typed questions":sections.length?"Numbered study sections":original?"200 original Qs · PDF":count>=10?"Adapted quiz":x.category==="Banking"?"Memory-based references":"Official source";
+  const kind=document.createElement("span");kind.className="source-kind";kind.textContent=si?"140 study questions":fullText?"200 typed questions":sections.length?"Numbered study sections":original?"200 original Qs · PDF":count>=10?"Adapted quiz":x.category==="Banking"?"Memory-based references":"Official source";
   top.append(year,kind);
   const title=document.createElement("h3");title.textContent=x.category+" · "+x.exam;
   const paper=document.createElement("p");paper.textContent=x.paper;
   const actions=document.createElement("div");actions.className="pyq-actions";
   card.append(top,title,paper);
+  if(si){
+   const a=document.createElement("a");a.className="quiz";a.href=x.textQuiz;
+   a.textContent="Start SI "+x.year+" practice →";actions.append(a);
+   const note=document.createElement("p");note.className="pyq-warning";
+   note.textContent=x.year===2025?"140 practice grades · Adapted wording · Final key unverified":
+     x.year===2023?"122 editorial practice grades · 18 withheld":"122 provisional grades · 18 withheld";
+   card.append(note);
+   if(x.year===2025){
+    const checker=document.createElement("a");checker.className="paper";
+    checker.href="tnusrb-si-2025-response-checker.html";checker.textContent="A–D preliminary answer checker";actions.append(checker);
+   }
+  }
   if(fullText){
    const a=document.createElement("a");a.className="quiz";a.href=groupI?x.groupIQuiz:x.textQuiz;
    a.textContent="Start all 200 questions →";actions.append(a);

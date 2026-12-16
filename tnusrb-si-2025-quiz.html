@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#112e47">
+  <title>TNUSRB SI 2025 · Series B practice paper | ClearExams</title>
+  <meta name="description" content="Practise the TNUSRB SI 2025 main exam with 140 adapted questions, English and Tamil prompts, figures, a saved timer and explanations.">
+  <link rel="canonical" href="https://clearexams.ink/tnusrb-si-2025-quiz.html">
+  <link rel="stylesheet" href="assets/css/tnusrb-si-2025-quiz.css">
+  <script src="assets/js/tnusrb-si-2025-quiz.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main">
+  <a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#75e3c1"/><path fill="none" d="M6 14l5 5L22 8" stroke="#102e48" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg>ClearExams</a>
+  <a href="tnusrb/previous_year_questions.html">All SI papers</a>
+</nav></header>
+<main class="wrap">
+  <div class="heading">
+    <div><div class="label">Open candidates · Series B</div><h1>TNUSRB SI 2025</h1></div>
+    <label class="language">Language
+      <select id="language" aria-label="Question language">
+        <option value="en">English</option><option value="ta">தமிழ்</option><option value="both">Both</option>
+      </select>
+    </label>
+  </div>
+  <p id="storage" role="status" hidden></p>
+  <div id="loading" role="status">Loading the paper…</div>
+  <noscript>Enable JavaScript to take this paper.</noscript>
+  <section id="intro" hidden class="panel">
+    <div class="lead">
+      <div class="label">Main written examination · 21 Dec 2025</div>
+      <h2>Full paper practice</h2>
+      <p>Work through the paper in booklet order. Flag questions as you go and review the explanations after you submit.</p>
+      <div class="numbers"><div><b>140</b>questions</div><div><b>150</b>minutes</div><div><b>70</b>marks</div></div>
+    </div>
+    <div class="pad">
+      <div class="sectionline"><strong>General Knowledge</strong><span>Q1–80</span></div>
+      <div class="sectionline"><strong>Psychology</strong><span>Q81–140</span></div>
+      <p class="info">Each correct answer earns ½ mark. Wrong and blank answers earn zero. Your progress saves on this device when browser storage is available. The timer continues while the page is closed.</p>
+      <div class="row start"><button class="primary" id="timed">Start timed paper →</button><button id="untimed">Practise without timer</button></div>
+      <p class="info"><strong>Practice score only.</strong> ClearExams adapted the wording, choices and figures from Series B. The study key follows the preliminary letters except Q4. The final key is unverified. Explanations are in English.</p>
+    </div>
+  </section>
+  <div id="attempt" hidden>
+    <section id="summary" class="panel pad" tabindex="-1" hidden aria-label="Practice results">
+      <div class="label" id="finishType"></div>
+      <h2 id="mark"></h2><strong id="breakdown"></strong><p id="split"></p>
+      <p class="info">These marks apply to the adapted practice paper only. Q4 uses a corrected answer and Q88 has a repaired option. The original preliminary checker is separate.</p>
+      <div class="row"><button id="mistakes" class="primary">Review mistakes</button><button id="retry">New attempt</button></div>
+    </section>
+    <div class="toolbar">
+      <div class="row"><strong id="progressText"></strong><button id="jump" aria-controls="navigation">All questions</button><strong id="timer"></strong></div>
+      <progress max="140" value="0" id="progress" aria-label="Answered questions"></progress>
+    </div>
+    <div class="layout">
+      <div>
+        <section class="panel pad question">
+          <div class="row caption"><span id="section" class="label"></span><a id="pdf" target="_blank" rel="noopener noreferrer">Booklet ↗</a></div>
+          <div class="row"><h2 id="number" tabindex="-1"></h2><button id="flag" aria-pressed="false">Flag</button></div>
+          <div id="stem"></div>
+          <div id="visual" hidden></div>
+          <div id="choices" role="group" aria-labelledby="number"></div>
+          <div class="row"><button id="clear" class="plain">Clear answer</button><span id="saveState" class="info" role="status"></span></div>
+          <div id="solution" hidden><strong id="outcome"></strong><p id="why"></p><div id="note"></div></div>
+          <div class="row moves"><button id="prev">← Previous</button><button id="next" class="primary">Next →</button></div>
+        </section>
+        <div class="row end"><button id="restart" class="plain">Restart</button><button id="submit">Submit paper</button></div>
+      </div>
+      <aside class="panel pad" id="navigation" tabindex="-1">
+        <div class="row"><h2>Questions</h2><span class="info" id="flags"></span></div>
+        <label class="sr" for="filter">Filter questions</label>
+        <select id="filter"><option value="all">All questions</option><option value="blank">Unanswered</option><option value="flagged">Flagged</option></select>
+        <div id="palette"></div>
+        <p class="info" id="legend"></p>
+      </aside>
+    </div>
+  </div>
+  <footer>
+    <strong>Series B study edition</strong>
+    <p>Use the linked scan to check the original wording. The English exercises in Q81–90 retain English examples in Tamil mode. Your answers here stay separate from the PDF checker.</p>
+    <div class="row"><a href="pyq-typed-library.html">PYQ library</a><a id="book" target="_blank" rel="noopener noreferrer" hidden>Series B booklet ↗</a><a href="tnusrb-si-2025-response-checker.html">Original A–D checker</a><a id="prelim" hidden target="_blank" rel="noopener noreferrer">Preliminary key ↗</a></div>
+  </footer>
+</main>
+</body>
+</html>

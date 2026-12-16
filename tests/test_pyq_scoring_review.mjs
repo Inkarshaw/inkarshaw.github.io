@@ -2,6 +2,7 @@
 import {sourceCautiousCount, auditRouteMatches} from '../scripts/pyq-review-scope.mjs';
 import {checkCurrentMode} from './pyq-current-modes.mjs';
 import './test_pyq_release_key_inputs.mjs';
+import './test_tnusrb_si_2025_quiz.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -56,6 +57,8 @@ for(const entry of groupIV){
 }
 for(const entry of newTyped){
  if(checkCurrentMode(entry))continue;
+ // The dedicated study-paper test above compares each Series B slot to its printed page and preliminary letter.
+ if(entry.id==='tnusrb-si-2025-open-series-b')continue;
  if(/^tnusrb-si-202[23]-quiz\.html$|^pyq-cds-(?:i|ii)-\d{4}-(?:english|mathematics)-scored\.html$/.test(entry.link))continue;
  if(/^tnpsc-g4-201[234689]$/.test(entry.id)){
   const year=entry.year;
