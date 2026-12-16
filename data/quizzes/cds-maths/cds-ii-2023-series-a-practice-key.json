@@ -5,35 +5,29 @@
   "session": "II",
   "section": "Elementary Mathematics",
   "series": "A",
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "sourceFile": "data/quizzes/pyq-reader-drafts/editorial-source-pages/upsc-combined-defence-services-2023-cds-ii-2023-elementary-mathematics-30c1d1f4.json",
   "sourceBlob": "4aa80683168754e6e9b35d921d8d3c2aade57aa1",
   "sourceOriginalVerified": false,
   "officialFinalKeyAuthenticated": false,
   "status": "provisional-secondary-and-editorial",
   "positions": 100,
-  "scorable": 99,
-  "withheld": [
-    {
-      "number": 20,
-      "attemptlab": "C",
-      "byjus": "B",
-      "reason": "The divisor factors as (x−ay)(x−bz). For positive integer n and nonzero a,b, polynomial divisibility in independent x,y,z would require substitution x=ay to give p=aⁿ and q=0; substitution x=bz requires p=0 and q=−bⁿ. These are inconsistent. The displayed premise does not justify a unique listed answer. Secondary keys disagree; no official drop claimed."
-    }
-  ],
-  "answerLetters": "DADCAABBADADDBAACDDXCCBBCCAAABACBDCDAABBDADABBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBDBCBABCADDCBADDBAACDADCA",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "DADCAABBADADDBAACDDCCCBBCCAAABACBDCDAABBDADABBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBDBCBABCADDCBADDBAACDADCA",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2023-2/answer-key/",
     "https://byjusexamprep.com/liveData/f/2023/9/cds_2_2023_maths_paper_answer_key_set_a_1_76.pdf",
     "https://learnwithanil.in/upsc-cds/papers/upsc-cds-2-2023-elementary-mathematics-question-paper-with-answers.html",
-    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-5-1.pdf"
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-5-1.pdf",
+    "https://www.oswaal360.com/pluginfile.php/10939/mod_folder/content/0/pyp23/cds/CDS%20Math%20Paper%202%202023.pdf#page=13"
   ],
   "sourceAnswerTables": {
     "attemptlab": "DADCAABBADADDBAACDDCCCBBCCAAABACBDCDAABBDADABBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBDBCBABCADDCBADDBAACDADCA",
     "byjus": "DADCABDBDDDDDBAAAADBACBBCCAAABBDBDCDADBBAABABBCBAABBDBBCBDBDBCBCDDBCCCCDBCDBABCBABCADDCBADCBDBDDDDDA"
   },
   "archivedOfficialKeyLink": "https://web.archive.org/web/20250506113851id_/https%3A/upsc.gov.in/sites/default/files/AnsKey-CDS-II-2023-EL-MATHS-020724.pdf",
-  "verification": "Independent mathematical solutions for all 20 earlier disagreements, plus related Q44. Additional Learn with Anil published answers consulted for selected items; official indexed booklet text checked for Q20 and related wording. Official page screenshots and archived key retrieval failed. All 100 sequential positions, nonempty choices and key counts validated. JavaScript syntax and isolated scoring test passed; full verbatim/figure audit and live browser test pending. 15 Dec: restored Q43 and Q44 as explicitly conditional editorial practice items; Q20 remains excluded for inconsistent premise. Original final key not retrieved or authenticated.",
+  "verification": "Independent mathematical solutions for all 20 earlier disagreements, plus related Q44. Additional Learn with Anil published answers consulted for selected items; official indexed booklet text checked for Q20 and related wording. Official page screenshots and archived key retrieval failed. All 100 sequential positions, nonempty choices and key counts validated. JavaScript syntax and isolated scoring test passed; full verbatim/figure audit and live browser test pending. 15 Dec: restored Q43 and Q44 as explicitly conditional editorial practice items; Q20 remains excluded for inconsistent premise. Original final key not retrieved or authenticated. 16 Dec: Q20 restored as explicitly labelled corrected substitution-condition practice item; original question and options unchanged in the source reader. C follows directly, corroborated by AttemptLab and Oswaal. All previous grades retained. No official final key or full visual transcription audit newly authenticated.",
   "revalidation": {
     "previousScorable": 80,
     "restored": [
@@ -156,5 +150,22 @@
       20
     ],
     "scope": "Independent algebra checked against existing secondary tables; no new original-image or official-key authentication. Source reader unchanged."
+  },
+  "priorScorable": 99,
+  "correctedPracticeRevalidation": {
+    "number": 20,
+    "priorWithheld": {
+      "number": 20,
+      "attemptlab": "C",
+      "byjus": "B",
+      "reason": "The divisor factors as (x−ay)(x−bz). For positive integer n and nonzero a,b, polynomial divisibility in independent x,y,z would require substitution x=ay to give p=aⁿ and q=0; substitution x=bz requires p=0 and q=−bⁿ. These are inconsistent. The displayed premise does not justify a unique listed answer. Secondary keys disagree; no official drop claimed."
+    },
+    "practiceAnswer": "C",
+    "practiceStem": "Corrected practice item (adapted from Q20): Let n be a positive integer and a and b be nonzero. If xⁿ − pyⁿ + qzⁿ = 0 when x = ay = bz ≠ 0, what is p/aⁿ − q/bⁿ equal to? The original polynomial-divisibility premise is inconsistent for independent variables; this version states the intended substitution condition explicitly. The printed question is preserved in the source reader.",
+    "reason": "C. From x=ay=bz≠0, substitute y=x/a and z=x/b. Divide xⁿ−p(x/a)ⁿ+q(x/b)ⁿ=0 by xⁿ to obtain 1−p/aⁿ+q/bⁿ=0, hence p/aⁿ−q/bⁿ=1. The new premise is consistent (for example p=aⁿ and q=0). The original divisor (x−ay)(x−bz) would demand both p=aⁿ,q=0 and p=0,q=−bⁿ for independent variables, which is impossible. AttemptLab and Oswaal list C; the earlier BYJU'S table lists B. This is a corrected practice answer, not an authenticated official final key.",
+    "secondaryCorroboration": "Oswaal and AttemptLab list C; official final key not authenticated."
+  },
+  "practiceStemOverrides": {
+    "20": "Corrected practice item (adapted from Q20): Let n be a positive integer and a and b be nonzero. If xⁿ − pyⁿ + qzⁿ = 0 when x = ay = bz ≠ 0, what is p/aⁿ − q/bⁿ equal to? The original polynomial-divisibility premise is inconsistent for independent variables; this version states the intended substitution condition explicitly. The printed question is preserved in the source reader."
   }
 }
