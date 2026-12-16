@@ -12,16 +12,9 @@
   "officialFinalKeyAuthenticated": false,
   "status": "mirrored-key-with-editorial-practice-adaptations",
   "positions": 100,
-  "scorable": 99,
-  "withheld": [
-    {
-      "number": 3,
-      "mirroredAnswer": "X",
-      "reason": "The original booklet asks for the square root. Since 23−4√15 = (2√5−√3)², the principal root is 2√5−√3; printed C has the opposite sign, which is also a square root in the signed sense. The mirrored final key drops this question, so it earns no marks or penalty.",
-      "classification": "mirrored-final-key-drop"
-    }
-  ],
-  "answerLetters": "DDXABABCDBDADCDBABDDCCCDCCABCABDCBCAABCDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA",
+  "scorable": 100,
+  "withheld": [],
+  "answerLetters": "DDCABABCDBDADCDBABDDCCCDCCABCABDCBCAABCDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA",
   "sourceUrls": [
     "https://attemptlab.com/exams/cds/maths/pyq/2021-2/answer-key/",
     "https://upsc.gov.in/sites/default/files/AnsKey-CDS-II-21-Math-170822.pdf",
@@ -34,13 +27,15 @@
     "https://ssbcrackexams.com/wp-content/uploads/2021/11/CDS-2-2021-Maths-Question-Paper.pdf#page=11",
     "https://dzcots5lswgyq.cloudfront.net/uploads/1636961010CDS-2-2021-MATHS.pdf#page=9",
     "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-9-1.pdf#page=3",
-    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-9-1.pdf#page=11"
+    "https://www.upsc.gov.in/uploads/2026/07/elementary-mathematics-9-1.pdf#page=11",
+    "https://www.gomocks.com/previous-year-papers/upsc-cds-23/cds-ii-2021-maths-14-nov-2021-set-a-2047",
+    "https://previousyearquestions.app/cds/topics/cds-algebra/"
   ],
   "sourceAnswerTables": {
     "attemptlab": "DDXABABCDBDADCDBABDDCCCDCCABCABDCBCAABXDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA",
     "mirroredFinal": "DDXABABCDBDADCDBABDDCCCDCCABCABDCBCAABCDACCCBCACBACACACADCAABCDCCCCDACAABAAACDADCDCBABCBCCDBBDBADADA"
   },
-  "verification": "Visually transcribed all 100 entries in AglaSem's hosted image of the final Series A key, including 99 scoring positions and Q3 dropped. Compared the whole table with the earlier secondary key. Independently reviewed all seven previously withheld positions; Q22 and Q36 restored. Direct UPSC final PDF and mirror PDF download unavailable. Secondary question text corroborates Q22, Q30, Q36, Q39 and Q67. Full original booklet scan not inspected in this review. All 100 sequential questions and nonempty choices, JavaScript syntax and isolated scoring tests validated; live browser testing pending. 15 Dec: Q30=A and Q67=C restored with explicit practice clarifications. Q5 and Q39 photographed cross-series question text confirms inconsistent data; retain local exclusions. Q3 mirrored drop preserved.\n16 Dec: compared original Series A questions 3, 5 and 39 including choices against official UPSC booklet. Restored Q5 and Q39 as labelled practice-only corrected options; preserved Q3 drop. No full verbatim audit or new direct final-key authentication. JavaScript syntax, raw-score, exclusions and replacement-choice tests passed.",
+  "verification": "Visually transcribed all 100 entries in AglaSem's hosted image of the final Series A key, including 99 scoring positions and Q3 dropped. Compared the whole table with the earlier secondary key. Independently reviewed all seven previously withheld positions; Q22 and Q36 restored. Direct UPSC final PDF and mirror PDF download unavailable. Secondary question text corroborates Q22, Q30, Q36, Q39 and Q67. Full original booklet scan not inspected in this review. All 100 sequential questions and nonempty choices, JavaScript syntax and isolated scoring tests validated; live browser testing pending. 15 Dec: Q30=A and Q67=C restored with explicit practice clarifications. Q5 and Q39 photographed cross-series question text confirms inconsistent data; retain local exclusions. Q3 mirrored drop preserved.\n16 Dec: compared original Series A questions 3, 5 and 39 including choices against official UPSC booklet. Restored Q5 and Q39 as labelled practice-only corrected options; preserved Q3 drop. No full verbatim audit or new direct final-key authentication. JavaScript syntax, raw-score, exclusions and replacement-choice tests passed. Restored Q3 as an explicitly signed, practice-only adaptation; independent squaring verifies C. The previously transcribed mirrored final key remains unchanged (99 positions and Q3 dropped); direct official final-key authentication remains pending. No change to original source JSON.",
   "mirroredFinalKeyVisuallyChecked": true,
   "mirroredFinalKeyScoringPositions": 99,
   "mirroredFinalKeyDroppedQuestions": [
@@ -108,7 +103,7 @@
     ],
     "scope": "Independent mathematics, cross-series photographed wording for Q5 and Q39, existing mirrored-key transcription. No new official-host final key authentication."
   },
-  "priorScorable": 97,
+  "priorScorable": 99,
   "practiceOptionOverrides": {
     "5": {
       "B": "No such positive integers exist"
@@ -142,5 +137,21 @@
     "preservedDrop": 3,
     "source": "Official UPSC Series A NYRG-T-MTK booklet pages 3 and 11. Original question JSON unchanged. Mathematically corrected choices are practice-only adaptations; they do not certify the printed B/C answers as valid.",
     "officialFinalKeyAuthenticated": false
+  },
+  "practiceStemOverrides": {
+    "3": "Corrected practice item (adapted from Q3): What is the negative square root of 23−4√15? The original question is reported dropped in the mirrored final key. This explicitly signed version is scored only for practice; original options are unchanged."
+  },
+  "droppedQuestionPracticeRevalidation": {
+    "number": 3,
+    "originalDrop": {
+      "number": 3,
+      "mirroredAnswer": "X",
+      "reason": "The original booklet asks for the square root. Since 23−4√15 = (2√5−√3)², the principal root is 2√5−√3; printed C has the opposite sign, which is also a square root in the signed sense. The mirrored final key drops this question, so it earns no marks or penalty.",
+      "classification": "mirrored-final-key-drop"
+    },
+    "practiceAnswer": "C",
+    "practiceStem": "Corrected practice item (adapted from Q3): What is the negative square root of 23−4√15? The original question is reported dropped in the mirrored final key. This explicitly signed version is scored only for practice; original options are unchanged.",
+    "reason": "C. (√3−2√5)² = 3+20−4√15 = 23−4√15. Since √3<2√5, option C is the negative square root. The positive (principal) square root is 2√5−√3, which was not listed. The mirrored final key drops the original Q3. The adapted practice question explicitly asks for the negative root, so C earns practice marks only; the mirror's drop is retained in the validation report.",
+    "originalMirroredDropPreserved": true
   }
 }
