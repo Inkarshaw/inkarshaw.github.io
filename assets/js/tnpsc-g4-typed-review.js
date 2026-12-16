@@ -15,9 +15,9 @@ const historicalKeys=({"2013":{"62":"D","79":"C","80":"D","110":"C","113":"B","1
 const hasHistoricalKeys=Object.keys(historicalKeys).length>0;
 let examKeyMode=hasHistoricalKeys;
 let fullTentativeMode=ungradedPaper;
-const supportsCorrectedStudy=year==='2024';
+const correctionNumbers=({2024:[63,86,93,154],2025:[6,56,74,107,112,138,161,162]})[year]||[];
+const supportsCorrectedStudy=correctionNumbers.length>0;
 let correctedStudyMode=supportsCorrectedStudy;
-const correctionNumbers=[63,86,93,154];
 const LETTERS=splitBooklet?['A','B','C','D']:['A','B','C','D','E'];
 const file='data/quizzes/tnpsc-g4-'+year+'-typed-review.json';
 const storage='clearexams-tnpsc-g4-'+year+'-typed-review-v1';
@@ -28,7 +28,7 @@ const available=q=>q.sourceStatus==='typed-review-needed'&&q.textStatus==='edito
 const historicalGrade=q=>examKeyMode&&q.scoringCaution&&historicalKeys[q.number]===q.keyToken;
 // ALL is treated as A–D credit for practice; E and blank are not credited. Official E/blank policy is unconfirmed.
 const studyItem=q=>supportsCorrectedStudy&&correctedStudyMode?q.correctedStudy:null;
-const shownQuestion=q=>{const a=studyItem(q);return a?{...q,text:a.text??q.text,options:{...q.options,...a.options},optionsTamil:q.optionsTamil?{...q.optionsTamil,...a.optionsTamil}:undefined,explanation:a.explanation}:q;};
+const shownQuestion=q=>{const a=studyItem(q);return a?{...q,text:a.text??q.text,textTamil:a.textTamil??q.textTamil,options:{...q.options,...a.options},optionsTamil:q.optionsTamil?{...q.optionsTamil,...a.optionsTamil}:undefined,explanation:a.explanation}:q;};
 const allCredit=q=>!ungradedPaper&&q.keyToken==='ALL'&&!studyItem(q);
 const practiceAccepted=q=>studyItem(q)?[studyItem(q).answer]:ungradedPaper?(q.tentativeCaution&&!(fullTentativeMode&&q.tentativeMarkVisuallyChecked===true)?[]:[q.tentativeAnswer]):allCredit(q)?['A','B','C','D']:historicalGrade(q)?q.keyToken.split('/'):q.accepted;
 const sourceMissing=q=>q.sourceStatus==='source-pdf-required';
@@ -116,7 +116,7 @@ const url=document.createElement('a');url.href=src(q);url.textContent='Check thi
 $('score').textContent=right+' / '+graded;
 $('resultInfo').textContent=ungradedPaper?
  (fullTentativeMode?'Full tentative-key practice score: ':'Source-cautious tentative practice score: ')+(right*1.5)+' / '+(graded*1.5)+' marks, '+wrong+' incorrect, '+blank+' blank, '+ungraded+' disputed items ungraded. '+(fullTentativeMode?'Includes seven disputed booklet marks; consult the warnings. ':'')+'Not an official final-key score. '+auditText:
- (supportsCorrectedStudy?(correctedStudyMode?'Corrected study score: ':'Original ALL-credit practice score: '):examKeyMode?'Historical exam-key score: ':'Source-cautious study score: ')+(right*1.5)+' / '+(graded*1.5)+' marks, '+wrong+' incorrect, '+blank+' blank, '+ungraded+' ungraded. '+(examKeyMode?'Includes disputed historical keyed answers; see the cautions. ':'')+(supportsCorrectedStudy&&correctedStudyMode?'Includes four labelled corrected study items; original ALL entries retained separately. ': 'ALL practice credit: '+allMarks+' marks; A–D credited, E/blank not credited. Official treatment of E/blank not verified. ')+auditText;
+ (supportsCorrectedStudy?(correctedStudyMode?'Corrected study score: ':'Original ALL-credit practice score: '):examKeyMode?'Historical exam-key score: ':'Source-cautious study score: ')+(right*1.5)+' / '+(graded*1.5)+' marks, '+wrong+' incorrect, '+blank+' blank, '+ungraded+' ungraded. '+(examKeyMode?'Includes disputed historical keyed answers; see the cautions. ':'')+(supportsCorrectedStudy&&correctedStudyMode?'Includes '+correctionNumbers.length+' labelled corrected study items; original ALL entries retained separately. ': 'ALL practice credit: '+allMarks+' marks; A–D credited, E/blank not credited. Official treatment of E/blank not verified. ')+auditText;
 showResult(true);
 }
 $('prev').addEventListener('click',()=>goto(neighbor(-1,onlyTyped)));
@@ -171,9 +171,9 @@ for(const label of [typed.length+' questions',ungradedPaper?count+' tentative pr
 updateScoreLabels();
 if(supportsCorrectedStudy){
  const label=document.createElement('label');label.className='small';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=correctedStudyMode;
- label.append(toggle,document.createTextNode(' Corrected study mode (Q63, Q86, Q93 and Q154); uncheck for original ALL-credit mode. Switching clears answers only to these four items.'));
+ label.append(toggle,document.createTextNode(' Corrected study mode ('+correctionNumbers.map(n=>'Q'+n).join(', ')+'); uncheck for original ALL-credit mode. Switching clears answers only to these adapted items.'));
  $('loadStatus').after(label);
- toggle.addEventListener('change',()=>{if(correctionNumbers.some(n=>answers[n])&&!confirm('Switch practice modes and clear answers to the four adapted questions? Other answers remain saved.')){toggle.checked=correctedStudyMode;return;}for(const n of correctionNumbers)delete answers[n];correctedStudyMode=toggle.checked;save();updateScoreLabels();render();if(!$('results').hidden)review();});
+ toggle.addEventListener('change',()=>{if(correctionNumbers.some(n=>answers[n])&&!confirm('Switch practice modes and clear answers to the '+correctionNumbers.length+' adapted questions? Other answers remain saved.')){toggle.checked=correctedStudyMode;return;}for(const n of correctionNumbers)delete answers[n];correctedStudyMode=toggle.checked;save();updateScoreLabels();render();if(!$('results').hidden)review();});
 }
 if(ungradedPaper){const label=document.createElement('label');label.className='small';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=fullTentativeMode;label.append(toggle,document.createTextNode(' Full tentative-key scoring (includes 7 disputed marked answers; uncheck for 193 source-cautious grades)'));$('loadStatus').after(label);toggle.addEventListener('change',()=>{fullTentativeMode=toggle.checked;save();updateScoreLabels();render();if(!$('results').hidden)review();});}
 if(hasHistoricalKeys){const label=document.createElement('label');label.className='small';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=examKeyMode;label.append(toggle,document.createTextNode(' Historical exam-key scoring (includes '+Object.keys(historicalKeys).length+' disputed questions; uncheck for source-cautious study scoring)'));$('loadStatus').after(label);toggle.addEventListener('change',()=>{examKeyMode=toggle.checked;save();updateScoreLabels();render();if(!$('results').hidden)review();});}
@@ -186,7 +186,7 @@ $('companionLink').href=companion;$('fullPaper').href=companion;
 if(splitBooklet){$('paperLink').textContent=ungradedPaper?'General Knowledge PDF':'General Studies PDF';$('companionLink').textContent='General Tamil PDF';$('fullPaper').textContent='Open General Tamil PDF';}
 $('loadStatus').textContent=ungradedPaper?
  'Q1–100 General Knowledge · Q101–200 General Tamil. Full tentative-key practice: 200 items, including seven disputed marks individually checked against the updated TNPSC booklet. Source-cautious option: 193 grades. No final key; other transcribed answers have been sampled, not fully verified.':
- (supportsCorrectedStudy?'200 scorable positions in both modes: 196 ordinary key entries and four corrected study items or original ALL-credit items. Original key and question source retained. A–D selection credit in original ALL mode is a practice policy; E/blank treatment unconfirmed. ':(mirrored?'Booklet scan from a third-party mirror. ':'')+(hasHistoricalKeys?'Choose historical exam-key scoring or source-cautious study scoring. Disputed items retain factual/source cautions. ALL entries award practice credit for A–D; E/blank not credited.':(200-typed.filter(q=>practiceAccepted(q).length).length)+' ungraded questions. ALL entries award practice credit for A–D; E/blank not credited; official treatment unconfirmed.'));
+ (supportsCorrectedStudy?'200 scorable positions in both modes: '+(200-correctionNumbers.length)+' ordinary key entries and '+correctionNumbers.length+' corrected study items or original ALL-credit items. Original key and question source retained. A–D selection credit in original ALL mode is a practice policy; E/blank treatment unconfirmed. ':(mirrored?'Booklet scan from a third-party mirror. ':'')+(hasHistoricalKeys?'Choose historical exam-key scoring or source-cautious study scoring. Disputed items retain factual/source cautions. ALL entries award practice credit for A–D; E/blank not credited.':(200-typed.filter(q=>practiceAccepted(q).length).length)+' ungraded questions. ALL entries award practice credit for A–D; E/blank not credited; official treatment unconfirmed.'));
 $('quiz').hidden=false;render();
 }).catch(e=>{$('loadStatus').textContent='Could not load source-checked question data: '+e.message;});
 })();
