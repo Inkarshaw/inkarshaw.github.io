@@ -354,11 +354,12 @@ assert.match(html,/textbook-quiz\.html/,'Keep TN textbook quiz accessible');
 assert.match(js,/localStorage\.setItem/);
 assert.match(js,/encodeURIComponent|URLSearchParams/);
 assert.ok(!js.includes('innerHTML'),'Quiz options must be inserted as plain text, not HTML');
+assert.match(get('index.html'),/href="study-materials\.html"/,'Home links to the NCERT study resource menu');
 new vm.Script(js,{filename:'assets/js/ncert-school-book-quiz.js'});
-for(const page of ['index.html','practice.html','start.html','search.html','textbook-quiz.html']){
+for(const page of ['study-materials.html','practice.html','start.html','search.html','textbook-quiz.html']){
  const content=get(page);
  assert.match(content,page==='search.html'?/url:'ncert-school-book-quiz\.html'/:/href="ncert-school-book-quiz\.html"/,page+' must link to NCERT quiz');
- assert.match(content,/NCERT School Book Quiz/,page+' must use the student-facing name');
+ assert.match(content,page==='study-materials.html'?/NCERT Quizzes/:/NCERT School Book Quiz/,page+' must use the student-facing name');
 }
 assert.match(get('sitemap.xml'),/https:\/\/clearexams\.ink\/ncert-school-book-quiz\.html/,'NCERT route missing from sitemap');
 assert.match(get('textbook-quiz.html'),/TN School Book Quiz/,'Keep existing TN School Book Quiz');

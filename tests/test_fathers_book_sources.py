@@ -724,7 +724,9 @@ class FathersBookSourcesTests(unittest.TestCase):
             self.assertIn('id="' + filter_id + '"', self.page)
 
     def test_website_entrypoints(self):
-        for name in ("index.html", "textbook-quiz.html", "search.html", "sitemap.xml"):
+        self.assertIn('href="study-materials.html"', (ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertIn('href="textbook-quiz.html"', (ROOT / "study-materials.html").read_text(encoding="utf-8"))
+        for name in ("textbook-quiz.html", "search.html", "sitemap.xml"):
             with self.subTest(file=name):
                 self.assertIn("textbook-fathers.html", (ROOT / name).read_text(encoding="utf-8"))
         self.assertIn("84 unique", (ROOT / "textbook-quiz.html").read_text(encoding="utf-8"))
