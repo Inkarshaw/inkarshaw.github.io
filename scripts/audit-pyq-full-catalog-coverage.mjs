@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Catalog-wide, read-only scoring reconciliation. This does NOT authenticate keys.
+import {sourceCautiousCount} from './pyq-review-scope.mjs';
 import {readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -27,13 +28,13 @@ for(const p of entries){
  if(reviewed){
    const r=reviewById.get(p.id);
    if(![r.playable,r.provisionallyScorable,r.notScored].every(n=>Number.isInteger(n)&&n>=0)||
-      r.playable!==p.typed||r.provisionallyScorable!==p.scorable||r.notScored!==ungraded)
+      r.playable!==p.typed||r.provisionallyScorable!==sourceCautiousCount(p)||r.notScored!==p.typed-sourceCautiousCount(p))
      throw Error('Catalog/review scoring mismatch '+p.id);
  }
  totals.papers++;totals.typed+=p.typed;totals.provisionallyScorable+=p.scorable;totals.ungraded+=ungraded;
  totals[reviewed?'reviewedPapers':'unreviewedPapers']++;
  families[examFamily].papers++;families[examFamily].typed+=p.typed;families[examFamily].provisionallyScorable+=p.scorable;families[examFamily].ungraded+=ungraded;
- rows.push({id:p.id,exam:p.exam,examFamily,year:p.year,typed:p.typed,provisionallyScorable:p.scorable,ungraded,reviewed,keyStatus:p.keyStatus||'unspecified',sourceStatus:p.sourceStatus||null,autoScore:false});
+ rows.push({id:p.id,exam:p.exam,examFamily,year:p.year,typed:p.typed,provisionallyScorable:p.scorable,ungraded,reviewed,sourceCautiousScorable:reviewed?reviewById.get(p.id).provisionallyScorable:null,keyStatus:p.keyStatus||'unspecified',sourceStatus:p.sourceStatus||null,autoScore:false});
 }
 for(const id of reviewIds)if(!ids.has(id))throw Error('Review without catalog '+id);
 rows.sort((a,b)=>Number(a.reviewed)-Number(b.reviewed)||b.ungraded-a.ungraded||a.id.localeCompare(b.id));

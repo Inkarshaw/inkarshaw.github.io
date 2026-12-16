@@ -130,7 +130,7 @@ assert.equal(sourceII2008.grading,'disabled');assert.equal(sourceII2008.official
 assert.ok(sourceII2008.questions.every((q,i)=>q.number===i+1&&q.text?.trim()&&'ABCD'.split('').every(k=>q.options[k]?.trim())&&q.correctAnswer===null&&q.scoreEligible===false&&q.ungraded===true));
 assert.match(sourceII2008.questions[0].text,/DNA fingerprint/,'Q1 original source stem');
 assert.deepEqual(sourceII2008.questions[0].options,{A:'ELISA',B:'RIA',C:'Northern Blotting',D:'Southern Blotting'},'Q1 original third/fourth reprint labels were duplicated');
-assert.deepEqual(sourceII2008.questions[4].options,{A:'Red Phosphorus',B:'White Phosphorus',C:'Phosphorus Trioxide (PP3)',D:'Black Phosphorus'},'Q5 malformed printed fourth label');
+assert.deepEqual(sourceII2008.questions[4].options,{A:'Red Phosphorus',B:'White Phosphorus',C:'Phosphorus Trioxide (P₂O₃)',D:'Black Phosphorus'},'Q5 reviewed formula and malformed printed fourth label');
 assert.match(sourceII2008.questions[8].text,/Sarkaria Commission/,'Q9 missing source question restored');
 assert.equal(sourceII2008.questions[7].options.D,'Density','Q8 previously had Q9 stem mixed into option D');
 assert.match(sourceII2008.questions[17].text,/Jeev Milkha Singh/,'Q18 sports matching-list definition');
@@ -340,7 +340,8 @@ assert.deepEqual(sourceII2018.questions[71].options,sourceII2018.questions[74].o
 assert.deepEqual(sourceII2018.questions[70].options,{A:'Jowar (Hybrid)',B:'Bajra',C:'Maize',D:'Soya bean'},'Q71 must not absorb the next four questions directions');
 assert.match(sourceII2018.questions[113].text,/SWAYAM/);
 assert.match(sourceII2018.questions[119].text,/Haridwar Kumbh Mela/);
-assert.ok(sourceII2018.questions[1].issues.some(x=>/CH3/.test(x)),'Unverified scanned chemical formula must remain flagged');
+assert.match(sourceII2018.questions[1].text,/CH4\(g\)/,'Cross-checked CH4 formula retained');
+assert.ok(sourceII2018.questions[1].issues.some(x=>/CH4.*original scan image retrieval failed/.test(x)),'Distinguish secondary cross-check from original image verification');
 const source2019=JSON.parse(fs.readFileSync(path.join(base,'cds-i-2019-gk.json'),'utf8'));
 assert.match(source2019.questions[61].text,/vectors/);
 assert.match(source2019.questions[61].options.B,/>/);
@@ -568,9 +569,14 @@ assert.ok(typedLibrary.includes('UPSC CDS — 17 General Knowledge text papers i
 assert.ok(typedLibrary.includes('value="UPSC"'));
 assert.ok(typedCatalogJS.includes("fetchJSON('data/quizzes/cds-gk/index.json')"));
 assert.ok(typedCatalogJS.includes("paper:'CDS '+e.session+' · General Knowledge'"));
-assert.ok(typedCatalogJS.includes("link:'pyq-cds.html?paper='+e.id"));
-assert.ok(typedCatalogJS.includes("scorable:0"));
-assert.ok(typedCatalogJS.includes("e.exam==='Combined Defence Services'"));
+assert.ok(typedCatalogJS.includes(":'pyq-cds.html?paper='+e.id"),'Ungraded reader remains the fallback');
+assert.ok(typedCatalogJS.includes("cds.gradingEnabled===false"),'Source inventory cannot confer scoring');
+for(const p of idx.paperStatuses.filter(x=>x.scoredLink)){
+ assert.match(p.scoredLink,/^pyq-cds-(?:i|ii)-20\d{2}-gk-scored\.html$/);
+ assert.ok(fs.existsSync(path.join(root,p.scoredLink)));
+ assert.ok(Number.isInteger(p.indicativeScorable)&&p.indicativeScorable>0&&p.indicativeScorable<=p.provisionalFourOptionSets);
+}
+
 assert.ok(typedCatalogJS.includes("sort((a,b)=>b.year-a.year"),'Recent CDS papers should not be buried beneath older entries');
 assert.ok(idx.paperStatuses.every(p=>fs.existsSync(path.join(root,'data','quizzes','cds-gk',p.output))));
 

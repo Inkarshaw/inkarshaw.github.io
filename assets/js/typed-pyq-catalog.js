@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const expectedLink=/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/;
+const expectedLink=/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|tnpsc-group1-200[79]-paper\.html\?edition=practice|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/;
 let entries=[],catalogEntries=[];
 
 let adapted=[], archive=[], machineDrafts=[]; let archiveVisible=16;
@@ -118,14 +118,15 @@ card.append(element('p','',e.sourceStatus));
 const primary=preview?e.bilingualSourceTypedUrl:e.link;
 const alternate=preview?e.link:e.alternateLink;
 if(expectedLink.test(primary)){
- const a=element('a','play',e.ungradedLink?'Practise '+e.scorable+' scored items':alternate?'Start bilingual quiz':e.typed===e.total?'Start full text quiz':'Open available text');
+ const a=element('a','play',e.ungradedLink&&e.scorable?'Practise '+e.scorable+' reviewed scored items':e.practiceOnlyScorable?'Start provisional practice':alternate?'Start bilingual quiz':e.typed===e.total?'Start full text quiz':'Open available text');
  a.href=primary;card.append(a);
 }
 if(alternate&&expectedLink.test(alternate)){
  const a=element('a','official-link',preview?'Earlier study set':'English study set · ungraded');
  a.href=alternate;card.append(a);
 }
-if(e.ungradedLink&&expectedLink.test(e.ungradedLink)){const a=element('a','official-link','Read all '+e.typed+' items (remaining ungraded)');a.href=e.ungradedLink;card.append(a)}
+if(e.fullPaperPracticeLink&&expectedLink.test(e.fullPaperPracticeLink)){const a=element('a','official-link','Open full-paper practice · different scoring coverage');a.href=e.fullPaperPracticeLink;card.append(a)}
+if(e.ungradedLink&&expectedLink.test(e.ungradedLink)){const a=element('a','official-link','Read all '+e.typed+' items without scoring');a.href=e.ungradedLink;card.append(a)}
 cards.append(card);
 }
 for(const e of selectedAdapted){

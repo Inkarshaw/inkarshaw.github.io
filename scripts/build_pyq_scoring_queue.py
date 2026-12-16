@@ -30,7 +30,7 @@ def create_rows(payload):
                                 p["sourceUrl"], p["reviewNextStep"], "unverified"))
         for num in p["specialAllNumbers"]:
             rows.append(base + (num, "special_all_excluded",
-                                "Special ALL-key entry. Current practice score excludes it; check board marking policy.",
+                                "Special ALL-key entry. The source-cautious register excludes it; check board marking policy and separate practice disclosures.",
                                 p["sourceUrl"], p["reviewNextStep"], "policy_review"))
         for item in p["sourceDisputes"]:
             rows.append(base + (item["number"], "source_or_key_dispute",

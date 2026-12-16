@@ -622,7 +622,7 @@ assert.match(js,/originalQuestionCount!==200/);
 assert.match(js,/verified-partial/);
 assert.match(js,/p\.keyedAnswerCount!==scored/,'Only authentic mapped keys may determine the verified grade count');
 assert.match(js,/\bnew URLSearchParams\(location\.search\)/);
-assert.match(hub,/Start '\+x\.typedQuestionCount\+' typed questions/);
+assert.match(hub,/Earlier study edition · '\+x\.typedQuestionCount\+' questions/);
 assert.ok(!js.includes('innerHTML'),'Source text must be inserted as textContent');
 assert.ok(existsSync(new URL('../tnpsc-group1-typed-years.html',import.meta.url)));
 assert.match(read('sitemap.xml'),/tnpsc-group1-typed-years\.html/);

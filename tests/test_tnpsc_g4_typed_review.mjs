@@ -7,7 +7,7 @@ const keybook=JSON.parse(read('data/quizzes/original-final-keys.json'));
 const html=read('tnpsc-g4-typed-review.html');
 const js=read('assets/js/tnpsc-g4-typed-review.js');
 assert.match(html,/not a verified full-text paper/i);
-assert.match(html,/No invented questions/i);
+assert.match(html,/Original questions and keys are retained/i);
 assert.match(html,/source page/i);
 assert.match(js,/textStatus|sourceStatus/);
 assert.match(js,/sourcePdfPage/);
@@ -359,16 +359,16 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  const ids={},saved={};
  class El {
   constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
-  setAttribute(){} append(...v){this.children.push(...v);}
+  setAttribute(){} after(...nodes){this.afterNodes=nodes;} append(...v){this.children.push(...v);}
   replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
  }
  const get=id=>ids[id]??=new El();
  async function boot(){
   vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
-   localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},
-   document:{getElementById:get,createElement:()=>new El()},confirm:()=>true,window:{scrollTo(){}},
+   localStorage:{getItem:k=>saved[k]??JSON.stringify({answers:{},examKeyMode:false,correctedStudyMode:false}),setItem:(k,v)=>saved[k]=v},
+   document:{getElementById:get,createElement:()=>new El(),createTextNode:text=>({textContent:text})},confirm:()=>true,window:{scrollTo(){}},
    fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
-  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false);
+  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false,get('loadStatus').textContent);
  }
  await boot();
  for(let n=1;n<=200;n++){
@@ -383,11 +383,11 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  assert.match(get('qMeta').textContent,/Original question 200/);
  assert.match(get('answered').textContent,/200 \/ 200/);
  get('submit').events.click();
- assert.equal(get('score').textContent,'187 / 187');
- assert.match(get('resultInfo').textContent,/280\.5 \/ 280\.5 marks, 0 incorrect, 0 blank, 13 ungraded/);
+ assert.equal(get('score').textContent,'195 / 195');
+ assert.match(get('resultInfo').textContent,/292\.5 \/ 292\.5 marks, 0 incorrect, 0 blank, 5 ungraded/);
  assert.match(get('answerReview').children[106].children[0].textContent,/source caution/);
- assert.match(get('answerReview').children[100].children[0].textContent,/final key ALL/);
- console.log('PASS Group IV 2019 full-paper flow: four choices, 200 positions, resume, 187 scored, 13 excluded');
+ assert.match(get('answerReview').children[100].children[0].textContent,/ALL.*practice|Correct/);
+ console.log('PASS Group IV 2019 full-paper flow: four choices, 200 positions, resume, 195 practice grades including 8 ALL credits, 5 excluded');
 }
 
 {
@@ -425,16 +425,16 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  const ids={},saved={};
  class El {
   constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
-  setAttribute(){} append(...v){this.children.push(...v);}
+  setAttribute(){} after(...nodes){this.afterNodes=nodes;} append(...v){this.children.push(...v);}
   replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
  }
  const get=id=>ids[id]??=new El();
  async function boot(){
   vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
-   localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},
-   document:{getElementById:get,createElement:()=>new El()},confirm:()=>true,window:{scrollTo(){}},
+   localStorage:{getItem:k=>saved[k]??JSON.stringify({answers:{},examKeyMode:false,correctedStudyMode:false}),setItem:(k,v)=>saved[k]=v},
+   document:{getElementById:get,createElement:()=>new El(),createTextNode:text=>({textContent:text})},confirm:()=>true,window:{scrollTo(){}},
    fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
-  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false);
+  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false,get('loadStatus').textContent);
  }
  await boot();
  for(let n=1;n<=200;n++){
@@ -449,10 +449,10 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  assert.match(get('qMeta').textContent,/Original question 200/);
  assert.match(get('answered').textContent,/200 \/ 200/);
  get('submit').events.click();
- assert.equal(get('score').textContent,'191 / 191');
- assert.match(get('resultInfo').textContent,/286\.5 \/ 286\.5 marks, 0 incorrect, 0 blank, 9 ungraded/);
+ assert.equal(get('score').textContent,'198 / 198');
+ assert.match(get('resultInfo').textContent,/297 \/ 297 marks, 0 incorrect, 0 blank, 2 ungraded/);
  assert.match(get('answerReview').children[0].children[0].textContent,/source caution/);
- assert.match(get('answerReview').children[103].children[0].textContent,/final key ALL/);
+ assert.match(get('answerReview').children[103].children[0].textContent,/ALL.*practice|Correct/);
  get('backToQuiz').events.click();
  for(const n of [40,57,97,187]){
   get('palette').children[n-1].events.click();
@@ -460,9 +460,9 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
   get('options').children['ABCD'.indexOf(first)+1].children[0].events.change();
  }
  get('submit').events.click();
- assert.equal(get('score').textContent,'191 / 191');
+ assert.equal(get('score').textContent,'198 / 198');
 
- console.log('PASS Group IV 2018 full-paper flow: four choices, 200 positions, resume, 191 scored, 9 excluded');
+ console.log('PASS Group IV 2018 full-paper flow: four choices, 200 positions, resume, 198 practice grades including 7 ALL credits, 2 excluded');
 }
 
 {
@@ -503,16 +503,16 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  const ids={},saved={};
  class El {
   constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
-  setAttribute(){} append(...v){this.children.push(...v);}
+  setAttribute(){} after(...nodes){this.afterNodes=nodes;} append(...v){this.children.push(...v);}
   replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
  }
  const get=id=>ids[id]??=new El();
  async function boot(){
   vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
-   localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},
-   document:{getElementById:get,createElement:()=>new El()},confirm:()=>true,window:{scrollTo(){}},
+   localStorage:{getItem:k=>saved[k]??JSON.stringify({answers:{},examKeyMode:false,correctedStudyMode:false}),setItem:(k,v)=>saved[k]=v},
+   document:{getElementById:get,createElement:()=>new El(),createTextNode:text=>({textContent:text})},confirm:()=>true,window:{scrollTo(){}},
    fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
-  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false);
+  await new Promise(done=>setImmediate(done));assert.equal(get('quiz').hidden,false,get('loadStatus').textContent);
  }
  await boot();
  for(let n=1;n<=200;n++){
@@ -528,10 +528,10 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
  assert.match(get('qMeta').textContent,/Original question 200/);
  assert.match(get('answered').textContent,/200 \/ 200/);
  get('submit').events.click();
- assert.equal(get('score').textContent,'191 / 191');
- assert.match(get('resultInfo').textContent,/286\.5 \/ 286\.5 marks, 0 incorrect, 0 blank, 9 ungraded/);
+ assert.equal(get('score').textContent,'196 / 196');
+ assert.match(get('resultInfo').textContent,/294 \/ 294 marks, 0 incorrect, 0 blank, 4 ungraded/);
  assert.match(get('answerReview').children[75].children[0].textContent,/source caution/);
- assert.match(get('answerReview').children[36].children[0].textContent,/final key ALL/);
+ assert.match(get('answerReview').children[36].children[0].textContent,/ALL.*practice|Correct/);
  get('backToQuiz').events.click();
  for(const n of [32]){
   get('palette').children[n-1].events.click();
@@ -539,9 +539,9 @@ console.log('PASS Group IV 2024/2025 source-linked typed reviews: 200 and 200 dr
   get('options').children['ABCD'.indexOf(first)+1].children[0].events.change();
  }
  get('submit').events.click();
- assert.equal(get('score').textContent,'191 / 191');
+ assert.equal(get('score').textContent,'196 / 196');
 
- console.log('PASS Group IV 2016 full-paper flow: four choices, 200 positions, resume, 191 scored, 9 excluded');
+ console.log('PASS Group IV 2016 full-paper flow: four choices, 200 positions, resume, 196 practice grades including 5 ALL credits, 4 excluded');
 }
 
 // Page 5 of each TNPSC Tamil Series A final key, in printed columns of 50.
@@ -592,20 +592,21 @@ for(const {year,code,score,figures,pages,cautions} of cases){
  const elements={};
  class Element {
   constructor(){this.children=[];this.events={};this.style={};this.hidden=true;}
-  setAttribute(){} append(...v){this.children.push(...v);}
+  setAttribute(){} after(...nodes){this.afterNodes=nodes;} append(...v){this.children.push(...v);}
   replaceChildren(...v){this.children=v;} addEventListener(k,f){this.events[k]=f;}
  }
  const get=id=>elements[id]??=new Element();
  async function boot(){
   vm.runInNewContext(js,{URLSearchParams,location:{search:'?year='+year},
-   localStorage:{getItem:k=>savedAnswers.get(k),setItem:(k,v)=>savedAnswers.set(k,v)},
-   document:{getElementById:get,createElement:()=>new Element()},confirm:()=>true,window:{scrollTo(){}},
+   localStorage:{getItem:k=>savedAnswers.get(k)??JSON.stringify({answers:{},examKeyMode:false,correctedStudyMode:false,fullTentativeMode:false}),setItem:(k,v)=>savedAnswers.set(k,v)},
+   document:{getElementById:get,createElement:()=>new Element(),createTextNode:text=>({textContent:text})},confirm:()=>true,window:{scrollTo(){}},
    fetch:url=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(read(url)))})});
   await new Promise(done=>setImmediate(done));
   assert.equal(get('quiz').hidden,false,get('loadStatus').textContent);
  }
  await boot();
- assert.equal(get('keyLink').hidden,!score);
+ assert.equal(get('keyLink').hidden,false);
+ const practice=score?score+official.filter(x=>x==='ALL').length:193;
  assert.match(get('answered').textContent,/^0 \/ 200/,'No answers from other years');
  const visit=n=>get('palette').children[n-1].events.click();
  const select=k=>get('options').children['ABCD'.indexOf(k)+1].children[0].events.change();
@@ -629,28 +630,29 @@ for(const {year,code,score,figures,pages,cautions} of cases){
    assert.ok(q.sourceFigure.alt.trim());
    assert.equal(readFileSync(new URL('../'+q.sourceFigure.src,import.meta.url)).readUInt32BE(0),0x89504e47);
   }
-  select(q.accepted.at(-1)||'A');
+  select(q.accepted.at(-1)||q.tentativeAnswer||'A');
  }
  await boot();
- assert.match(get('qMeta').textContent,/question 200 /);
+ assert.match(get('qMeta').textContent,/[Qq]uestion 200 /);
  assert.match(get('answered').textContent,/^200 \/ 200/);
  get('submit').events.click();
  assert.equal(get('answerReview').children.length,200);
- assert.equal(get('score').textContent,score?score+' / '+score:'200 / 200 answered');
+ assert.equal(get('score').textContent,practice+' / '+practice);
  if(score){
-  assert.ok(get('resultInfo').textContent.includes('0 incorrect, 0 blank, '+(200-score)+' ungraded'));
+  assert.ok(get('resultInfo').textContent.includes('0 incorrect, 0 blank, '+(200-practice)+' ungraded'));
   get('backToQuiz').events.click();
   for(const q of data.questions.filter(q=>q.accepted.length>1)){
    visit(q.number);select(q.accepted[0]);
   }
-  get('submit').events.click();assert.equal(get('score').textContent,score+' / '+score);
+  get('submit').events.click();assert.equal(get('score').textContent,practice+' / '+practice);
   get('backToQuiz').events.click();visit(1);select('A');visit(2);get('clearAnswer').events.click();
   get('submit').events.click();
-  assert.equal(get('score').textContent,(score-2)+' / '+score);
+  assert.equal(get('score').textContent,(practice-2)+' / '+practice);
   assert.match(get('resultInfo').textContent,/1 incorrect, 1 blank/);
  }else{
-  assert.match(get('resultInfo').textContent,/No marks/);
-  assert.ok(get('answerReview').children.every(el=>el.children[0].textContent.includes('ungraded')&&!el.children.some(c=>/Official final key/.test(c.textContent||''))));
+  assert.match(get('resultInfo').textContent,/193|289\.5/);
+  assert.match(get('resultInfo').textContent,/7 disputed items ungraded.*Not an official final-key score/);
+  assert.ok(get('answerReview').children.every(el=>!el.children.some(c=>/Official final key/.test(c.textContent||''))));
  }
- console.log('PASS Group IV '+year+': 200 questions, '+score+' scored, '+figures.length+' source figures and per-year resume');
+ console.log('PASS Group IV '+year+': 200 questions, '+practice+' practice-scored, '+figures.length+' source figures and per-year resume');
 }
