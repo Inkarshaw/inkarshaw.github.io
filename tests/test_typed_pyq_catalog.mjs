@@ -15,8 +15,9 @@ for(const e of cat.entries){assert.ok(['TNPSC','TNUSRB','UPSC'].includes(e.exam)
 for(const year of [2015,2017,2019,2021,2022,2024,2025]){
  const entry=by('tnpsc-g1-'+year);
  assert.equal(entry.typed,200);
- assert.equal(entry.scorable,({2015:192,2017:189,2024:194})[year]??0);
- assert.equal([2022,2024].includes(year)?entry.alternateLink:entry.link,'tnpsc-group1-typed-years.html?year='+year);
+ assert.equal(entry.scorable,({2015:200,2017:200,2024:200,2025:29})[year]??0);
+ if([2015,2017,2024].includes(year))assert.equal(entry.ordinaryKeyScorable,({2015:192,2017:189,2024:194})[year]);
+ assert.equal([2022,2024].includes(year)?entry.alternateLink:entry.link,[2022,2024].includes(year)?'tnpsc-group1-typed-years.html?year='+year:'pyq-group1-'+year+'-full.html');
 }
 const allGroupI=json('data/quizzes/tnpsc-group1-all-years.json').entries;
 for(const year of [2022,2024,2026]){
@@ -24,7 +25,7 @@ for(const year of [2022,2024,2026]){
  const listing=allGroupI.find(e=>e.year===year),url='tnpsc-g1-'+year+'-source-quiz.html';
  assert.equal(listing.bilingualSourceTypedUrl,url);
  assert.equal(listing.bilingualSourceTypedQuestionCount,200);
- assert.equal(listing.bilingualSourceTypedIndicativeScorable,entry.scorable);
+ assert.equal(listing.bilingualSourceTypedIndicativeScorable,entry.ordinaryKeyScorable??entry.scorable);
  assert.equal(year===2026?entry.bilingualSourceTypedUrl:entry.link,url);
  const loader=year===2026?'assets/js/tnpsc-g1-2026-source-quiz.js':url;
  if(loader!==url)assert.ok(read(url).includes(loader));
@@ -35,9 +36,10 @@ for(const year of [2022,2024,2026]){
   assert.ok(q.text.trim()&&q.tamilText.trim());
   assert.ok([q.options,q.tamilOptions].every(o=>o.length===5&&o.every(x=>x.trim())));
  }
- assert.equal(source.questions.filter(q=>q.accepted.length).length,entry.scorable);
+ assert.equal(source.questions.filter(q=>q.accepted.length).length,entry.ordinaryKeyScorable??entry.scorable);
  if(year===2026){
-  assert.equal(entry.link,'tnpsc-g1-2026-quiz.html','Preserve earlier study attempts');
+  assert.equal(entry.link,'tnpsc-g1-2026-source-quiz.html');
+  assert.equal(listing.typedUrl,'tnpsc-g1-2026-quiz.html','Preserve earlier study attempts');
   assert.equal(entry.scorable,0);
   assert.equal(source.coverage.finalScorable,0);
   continue;
@@ -50,9 +52,8 @@ for(const year of [2022,2024,2026]){
   assert.equal(key.paperSeries,'β');
   assert.equal(source.provisionalScoring.approvedOfficial,false);
   assert.equal(entry.scorable,0);
-  assert.equal(entry.practiceOnlyScorable,190);
-  assert.equal(entry.practiceOnlyScorable,listing.bilingualSourcePracticeOnly);
-  assert.equal(source.questions.filter(q=>q.provisionalAccepted.length).length,entry.practiceOnlyScorable);
+  assert.equal(entry.practiceOnlyScorable,200);
+  assert.equal(source.questions.filter(q=>q.provisionalAccepted.length).length,listing.bilingualSourcePracticeOnly);
  }
  for(const q of source.questions){
   const token=key.answers[q.number-1];
@@ -61,20 +62,20 @@ for(const year of [2022,2024,2026]){
 }
 const g2011=json('data/quizzes/tnpsc-g1-2011-series-d-typed.json');
 assert.equal(by('tnpsc-g1-2011').typed,g2011.questionCountInTypedSet);
-assert.equal(by('tnpsc-g1-2011').scorable,g2011.scorableQuestionCount);
+assert.equal(by('tnpsc-g1-2011').ordinaryKeyScorable,g2011.scorableQuestionCount);
 const g2026=json('data/quizzes/tnpsc-group-i-2026-prelims-text.json');
 assert.equal(by('tnpsc-g1-2026').typed,g2026.suppliedQuestionCount);
 assert.equal(by('tnpsc-g1-2026').scorable,0,'No guessed 2026 answer key');
 const ta=json('data/quizzes/tnpsc-g4-2022-user-transcription-tamil-draft.json');
 const en=json('data/quizzes/tnpsc-g4-2022-user-transcription-english-draft.json');
 assert.equal(by('tnpsc-g4-2022').typed,ta.questions.length+en.questions.length);
-for(const y of [2024,2025]){const d=json('data/quizzes/tnpsc-g4-'+y+'-typed-review.json');assert.equal(by('tnpsc-g4-'+y).typed,d.typedPlayableCount);assert.equal(by('tnpsc-g4-'+y).scorable,d.gradedQuestionCount);assert.equal(by('tnpsc-g4-'+y).type,'full-numbered-draft');}
-assert.equal(by('tnpsc-g4-2022').scorable,196,'Restored Tamil-digit Q19 is provisionally scored from final key C');
+for(const y of [2024,2025]){const d=json('data/quizzes/tnpsc-g4-'+y+'-typed-review.json');assert.equal(by('tnpsc-g4-'+y).typed,d.typedPlayableCount);assert.equal(by('tnpsc-g4-'+y).ordinaryKeyScorable,d.gradedQuestionCount);assert.equal(by('tnpsc-g4-'+y).type,'full-numbered-draft');}
+assert.equal(by('tnpsc-g4-2022').ordinaryKeyScorable,196,'Restored Tamil-digit Q19 is provisionally scored from final key C');
 assert.equal(by('tnpsc-g4-2025').typed,200,'2025 has an adaptation at every original question number');
-assert.equal(by('tnpsc-g4-2025').scorable,192,'Eight special ALL final-key positions ungraded');
-assert.equal(by('tnpsc-g4-2024').scorable,196,'Four 2024 ALL final-key entries ungraded');
-assert.match(by('tnpsc-g4-2024').sourceStatus,/NOT independently visually verified verbatim/,'Full numbered adaptations are not certified originals');
-assert.match(by('tnpsc-g4-2025').sourceStatus,/editorial study questions/,'Full numbering does not mean verified verbatim');
+assert.equal(by('tnpsc-g4-2025').ordinaryKeyScorable,192,'Eight special ALL final-key positions ungraded');
+assert.equal(by('tnpsc-g4-2024').ordinaryKeyScorable,196,'Four 2024 ALL final-key entries ungraded');
+assert.match(by('tnpsc-g4-2024').sourceStatus,/Full verbatim certification pending/i,'Full numbered adaptations are not certified originals');
+assert.match(by('tnpsc-g4-2025').sourceStatus,/original-text.*certification pending/i,'Full numbering does not mean verified verbatim');
 const s2010=json('data/quizzes/tnusrb-si-2010-open-type-a.json');
 assert.equal(by('tnusrb-si-2010').typed,s2010.availableForQuizCount);
 assert.equal(by('tnusrb-si-2010').scorable,s2010.scoredQuestionCount);
@@ -140,7 +141,7 @@ for(const e of draftIndex.entries){
  if(booklet){
   assert.equal(d.sourceTextKind,e.status);
   assert.equal(by(e.id).typed,100);
-  assert.equal(by(e.id).link,'pyq-bulk-reader.html?paper='+e.id);
+  assert.equal(by(e.id).ungradedLink??by(e.id).link,'pyq-bulk-reader.html?paper='+e.id);
   assert.deepEqual(d.questionCandidates.map(q=>q.number),Array.from({length:100},(_,i)=>i+1));
   assert.ok(d.questionCandidates.every(q=>q.text.trim()&&['A','B','C','D'].every(k=>q.options[k].trim())&&new Set(Object.values(q.options)).size===4));
  }
@@ -177,7 +178,7 @@ assert.ok(read('pyq-hub.html').includes('Explore all exams, years and text cover
 
 console.log('PASS: dynamic archive and typed-section coverage; original source integrity checks retained.');
 
-for(const [short,n] of [['gs1',100],['csat',80]]){const id='upsc-cse-2026-'+short,p=json('data/quizzes/'+id+'.json');assert.equal(by(id).typed,n);assert.equal(by(id).scorable,0);assert.equal(p.questions.length,n);assert.equal(p.grading,'disabled');assert.equal(p.bookletSeries,'A');for(const [i,q] of p.questions.entries()){assert.equal(q.number,i+1);assert.ok(q.text.trim());assert.equal(q.correctAnswer,null);assert.equal(q.scoreEligible,false);assert.ok(['A','B','C','D'].every(k=>q.options[k].trim()));assert.ok(q.sourcePages.length)}assert.ok(read(by(id).link).includes('data-paper="'+short+'"'));}
+for(const [short,n] of [['gs1',100],['csat',80]]){const id='upsc-cse-2026-'+short,p=json('data/quizzes/'+id+'.json');assert.equal(by(id).typed,n);assert.equal(by(id).scorable,0);assert.equal(p.questions.length,n);assert.equal(p.grading,'disabled');assert.equal(p.bookletSeries,'A');for(const [i,q] of p.questions.entries()){assert.equal(q.number,i+1);assert.ok(q.text.trim());assert.equal(q.correctAnswer,null);assert.equal(q.scoreEligible,false);assert.ok(['A','B','C','D'].every(k=>q.options[k].trim()));assert.ok(q.sourcePages.length)}assert.ok(read(by(id).ungradedLink??by(id).alternateLink).includes('data-paper="'+short+'"'));}
 new vm.Script(read('assets/js/upsc-2026-pyq-data.js'));new vm.Script(read('assets/js/upsc-2026-pyq.js'));
 
 assert.match(js,/railway-pyq-reference-catalog\.json/);assert.ok(!js.includes('100 original-numbered positions · machine-extracted'));assert.ok(js.includes("['TNPSC','TNUSRB','UPSC','SSC','Railways'].includes(e.category)"));

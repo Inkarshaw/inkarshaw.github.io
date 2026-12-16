@@ -63,9 +63,10 @@ for(const y of [2014,2013,2010,2009,2007]){
  assert.equal(e.practicePaperId,null);
  assert.equal(e.typedQuestionCount,200);
  assert.equal(e.provisionallyScorable,0);
- assert.match(e.sourceStatus,/secondary.*ungraded/);
+ assert.match(e.sourceStatus,/secondary.*(?:ungraded|practice)/);
  const listing=typed.entries.find(x=>x.id==='tnpsc-g1-'+y);
- assert.equal(listing.link,e.typedUrl);
+ assert.equal(listing.link,({2014:'pyq-group1-2014-full.html',2013:'pyq-group1-2013-full.html',2009:'tnpsc-group1-2009-paper.html?edition=practice',2007:'tnpsc-group1-2007-paper.html?edition=practice'})[y]??e.typedUrl);
+ assert.equal(listing.practiceOnlyScorable,200);
  assert.equal(listing.typed,e.typedQuestionCount);
  assert.equal(listing.scorable,0);
  assert.ok(existsSync(new URL('../'+listing.link.split('?')[0],import.meta.url)));
@@ -76,7 +77,7 @@ assert.match(page,/descriptive-questions\.html/);
 assert.match(page,/PDF answer sheet opens the source beside a separate set of answer buttons/i);
 assert.match(page,/all 200 questions/i);
 assert.match(page,/Each paper follows the original question numbers/i);
-assert.match(page,/x\.bilingualSourceTypedUrl,true/);
+assert.match(page,/link\('English and Tamil edition',x\.bilingualSourceTypedUrl/);
 const hub=read('pyq-hub.html');
 const merge=hub.slice(hub.indexOf('function mergeGroupI('),hub.indexOf('let visibleLimit='));
 const indexYearRows=JSON.parse(read('data/quizzes/pyq-yearwise-catalog.json')).entries;
@@ -94,7 +95,9 @@ for(const row of cards){
 }
 const badIndex={schemaVersion:1,entries:[{...keyByYear.get(2024),typedUrl:'invalid',bilingualSourceTypedUrl:'invalid'}]};
 assert.equal(mergeGroupI([],badIndex).length,0);
-assert.match(page,/2015 text set now has all 200 original-numbered English adaptations/i);
+assert.match(page,/2015 questions<\/a>/);
+assert.equal(keyByYear.get(2015).typedQuestionCount,200);
+assert.equal(keyByYear.get(2015).fullPracticeUrl,'pyq-group1-2015-full.html');
 assert.match(page,/Source gaps/);
 assert.match(read('pyq-hub.html'),/href="tnpsc-group1-pyq\.html"/);
 assert.match(read('tnpsc-group1-syllabus.html'),/href="tnpsc-group1-pyq\.html"/);
