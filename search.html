@@ -15,7 +15,7 @@
 <section class="hero"><div class="wrap"><p class="eyebrow">Find it fast</p><h1>Search ClearExams</h1><p>Search exam hubs, syllabus, PYQs, current affairs, notifications, mocks and preparation resources.</p></div></section>
 <main class="wrap"><section class="panel"><p><strong>Looking for individual MCQs?</strong> <a href="question-search.html">Search individual questions with exam, subject and language filters →</a></p><div class="searchbar"><input id="q" type="search" aria-label="Search exams, subjects and study resources" placeholder="Try: TNPSC Group IV, Indian Polity, TNUSRB, current affairs…" autocomplete="off"><button id="go" type="button">Search</button></div><div class="filter-row"><label for="resourceType">Filter resources</label><select id="resourceType"><option value="">All resource types</option><option value="Practice">Practice</option><option value="Special Topic Quiz">Special Topic Quiz</option><option value="School Textbook">School Textbook</option><option value="PYQ">Previous-year questions</option><option value="Exam Hub">Exam hubs</option><option value="Current Affairs">Current Affairs</option><option value="Syllabus">Syllabus</option><option value="Other">Other resources</option></select><span class="source">Filters cover resource pages, not individual MCQs. Language and difficulty filters will follow question-level indexing.</span></div><p id="count" class="source">Type a topic or exam to search.</p><div id="results" class="result-list" aria-live="polite"></div></section></main>
 <footer class="footer">© 2026 ClearExams.ink · Search study resources</footer>
-<script src="assets/js/pyq-paper-cards.js"></script>
+<script src="assets/js/pyq-paper-cards.js?v=20261217booklets"></script>
 <script>
 const base=[
 {title:'TNPSC Group IV Diagnostic',type:'Practice',url:'group4-diagnostic.html',desc:'200 questions · 3 hours · 2024 official paper and digital answer sheet.',keys:'free test tamil general studies'},
@@ -83,14 +83,14 @@ async function addPapers(name){
  if(!response.ok||typeof window.pyqPapers!=='function')return;
  const data=await response.json();
  for(const paper of window.pyqPapers(data.entries)){
-  const aliases=paper.paper.startsWith('Police Constable')?'pc':paper.paper.startsWith('SI ')?'sub inspector':paper.paper.startsWith('Civil Services')?'cse ias':'';
+  const aliases=paper.exam==='Railways'?'rrb':paper.paper.startsWith('Police Constable')?'pc':paper.paper.startsWith('SI ')?'sub inspector':paper.paper.startsWith('Civil Services')?'cse ias':'';
   items.push({title:paper.exam+' '+paper.paper+' · '+paper.year,type:'PYQ',year:paper.year,
-   url:paper.link,desc:[paper.typed+' questions',paper.notice].filter(Boolean).join(' · '),
-   keys:'previous year question papers quiz practice '+aliases});
+   url:paper.link,desc:paper.label||[paper.typed+' questions',paper.notice].filter(Boolean).join(' · '),
+   keys:'previous year question papers quiz practice '+aliases+(paper.paper.includes('General Knowledge')?' gk':'')+(paper.paper.includes('General Ability Test')?' gat':'')+(paper.paper.includes('Mathematics')?' maths':'')});
  }
  render(true);
 }
-Promise.allSettled(['typed-pyq-catalog','tnusrb-pc-catalog'].map(addPapers));
+Promise.allSettled(['typed-pyq-catalog','tnusrb-pc-catalog','pyq-booklets'].map(addPapers));
 document.getElementById('go').onclick=render;resourceType.addEventListener('change',render);q.addEventListener('input',()=>{clearTimeout(window.__st);window.__st=setTimeout(render,180)});q.addEventListener('keydown',e=>{if(e.key==='Enter')render()});
 Promise.allSettled([fetch('current-affairs/text/editions.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Text edition index unavailable');return r.json()}),fetch('data/exams/exam-notifications.json',{cache:'no-store'}).then(r=>r.json())]).then(([ca,notices])=>{if(ca.status==='fulfilled'&&Array.isArray(ca.value))items.push(...ca.value.filter(e=>/^\d{4}-\d{2}-\d{2}\.html$/.test(e.file||'')).slice(0,25).map(e=>({title:e.title,type:'Current Affairs Text',url:'current-affairs/text/'+e.file,desc:e.description,keys:'current affairs text '+e.date})));if(notices.status==='fulfilled')items.push(...(notices.value.entries||[]).map(e=>({title:e.title,type:'Exam Notification',url:'exam-notifications.html',desc:e.note||'',keys:(e.category||'')+' '+(e.exams||[]).join(' ')})));render(true)});</script>
 </body></html>

@@ -114,7 +114,7 @@
   <a class="pyq-exam-tile" href="pyq-hub.html?exam=SSC#filterHeading"><strong>SSC</strong><small>CGL, CHSL</small></a>
   <a class="pyq-exam-tile" href="pyq-hub.html?exam=Railways#filterHeading"><strong>RRB</strong><small>NTPC, Group D</small></a>
   <a class="pyq-exam-tile" href="pyq-cds.html"><strong>CDS</strong><small>CDS I &amp; II · text papers</small></a>
-  <a class="pyq-exam-tile" href="#capf-pyq"><strong>CAPF</strong><small>Assistant Commandants · official papers</small></a>
+  <a class="pyq-exam-tile" href="pyq-hub.html?exam=UPSC&amp;paperExam=CAPF%20%28AC%29#filterHeading"><strong>CAPF</strong><small>Assistant Commandants · Paper I</small></a>
   <a class="pyq-exam-tile" href="#afcat-pyq"><strong>AFCAT</strong><small>Official model papers · PYQs pending</small></a>
 </nav>
 <div class="pyq-links"><a href="tnpsc-group1-pyq.html">Group I · All years</a><a href="pyq-typed-library.html">Explore all exams, years and text coverage</a></div>
@@ -160,7 +160,7 @@
 <p id="emptyState" hidden>No matching year-wise entries found. Try a different board or year.</p></section>
 <section class="pyq-note" id="capf-pyq" aria-labelledby="capfHeading">
 <h2 id="capfHeading" class="pyq-section-title">CAPF · Assistant Commandants</h2>
-<p>Open Paper I and Paper II by year on the UPSC website.</p>
+<p>Practise Paper I here or browse both papers on the UPSC website.</p>
 <div class="pyq-links"><a href="https://cms.upsc.gov.in/previous-exam-details/?q=Central+Armed+Police+Forces+%28ACs%29+Examination" target="_blank" rel="noopener noreferrer">Official CAPF exam-year papers →</a><a href="https://cms.upsc.gov.in/archived-exam-documents/question-papers/" target="_blank" rel="noopener noreferrer">UPSC older paper archive →</a></div>
 </section>
 <section class="pyq-note" id="afcat-pyq" aria-labelledby="afcatHeading">
@@ -174,7 +174,7 @@
 <section class="pyq-note"><strong>More preparation:</strong><div class="pyq-links"><a href="pyq-full-quiz.html">Mixed previous-year practice</a><a href="tnusrb/previous_year_questions.html">TNUSRB legacy papers</a><a href="tnpsc-group1-syllabus.html">Group I syllabus</a><a href="pyq-bulk-reader.html">Paper reader</a><a href="syllabus.html">Syllabus notes</a><a href="dashboard.html">Track progress</a></div></section>
 </main>
 <footer class="footer">© 2026 ClearExams · Plan • Learn • Practise • Analyse • Revise</footer>
-<script src="assets/js/pyq-paper-cards.js"></script>
+<script src="assets/js/pyq-paper-cards.js?v=20261217booklets"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),filters={search:$("pyqSearch"),family:$("pyqFamily"),exam:$("pyqExam"),year:$("pyqYear")};
@@ -226,25 +226,29 @@ function searchTerms(value){
 function addQuizzes(rows, quizzes){
  const map=new Map(rows.map(row=>[[row.category,row.exam,row.year].join('|'),{...row,sets:[]}]));
  for(const q of quizzes){
-  const exam=q.paper.startsWith('Group I Prelims')||q.paper.startsWith('Group I ·')?'Group I':
+  const exam=q.categoryName|| (q.paper.startsWith('Group I Prelims')||q.paper.startsWith('Group I ·')?'Group I':
     q.paper.startsWith('Group II / IIA')?'Group II / IIA':q.paper.startsWith('Group IV')?'Group IV':
     q.paper.startsWith('SI ')?'SI (Taluk / AR)':q.paper.startsWith('Police Constable')?'Police Constable / Common Recruitment':
-    q.paper.startsWith('Civil Services Prelims')?'Civil Services Prelims':q.paper.startsWith('CDS ')?'Combined Defence Services':null;
+    q.paper.startsWith('Civil Services Prelims')?'Civil Services Prelims':q.paper.startsWith('NDA / NA ')?'NDA / NA':q.paper.startsWith('CAPF ')?'CAPF (AC)':q.paper.startsWith('CDS ')?'Combined Defence Services':null);
   if(!exam)continue;
   const id=[q.exam,exam,q.year].join('|');
   if(!map.has(id))map.set(id,{category:q.exam,exam,year:q.year,documents:[],sets:[]});
   map.get(id).sets.push(q);
+  if(q.id==='tnusrb-si-2020'){
+   const recruitment=map.get('TNUSRB|SI (Taluk / AR)|2019');
+   if(recruitment)recruitment.alias=q;
+  }
  }
  return [...map.values()];
 }
 function render(){
  const q=filters.search.value.trim().toLowerCase(),f=filters.family.value,e=filters.exam.value,y=filters.year.value;
  const terms=searchTerms(q);
- const priority=x=>x.sets?.length||x.groupIQuiz||hasGK(x)?0:reviewedCount(x)>=10?1:2;
+ const priority=x=>x.sets?.length||x.alias||x.groupIQuiz||hasGK(x)?0:reviewedCount(x)>=10?1:2;
  const shown=catalog.filter(x=>{
-   if((f&&x.category!==f)||(e&&x.exam!==e)||(y&&String(x.year)!==y)||(quizOnly.checked&&priority(x)===2))return false;
+   if((f&&x.category!==f)||(e&&x.exam!==e)||(y&&String(x.year)!==y)||(quizOnly.checked&&(priority(x)===2||x.sets?.every(q=>q.written)&&x.sets.length)))return false;
    const words=searchTerms([x.category,x.exam,x.paper,x.year,x.exam==='Combined Defence Services'?'CDS':'',
-     ...(x.sets||[]).map(item=>item.paper),...(x.documents||[]).map(doc=>doc.label)].join(' '));
+     ...(x.sets||[]).map(item=>item.paper+(item.paper.includes('General Ability Test')?' GAT':'')+(item.paper.includes('Mathematics')?' Maths':'')+(item.paper.includes('General Knowledge')?' GK':'')),...(x.documents||[]).map(doc=>doc.label)].join(' '));
    return terms.every(term=>words.some(word=>term.length<=2?word===term:word.startsWith(term)));
  })
    .sort((a,b)=>priority(a)-priority(b)||b.year-a.year||a.exam.localeCompare(b.exam));
@@ -256,7 +260,7 @@ function render(){
   const top=document.createElement("div");top.className="card-top";
   const year=document.createElement("strong");year.className="year-pill";year.textContent=x.year;
   const kind=document.createElement("span");kind.className="source-kind";
-  kind.textContent=sets.length===1?sets[0].typed+" questions":sets.length?sets.length+" quizzes":hasGK(x)||x.groupIQuiz?"Quiz":count>=10?"Adapted quiz":"Source";
+  kind.textContent=sets.length===1?(sets[0].typed||sets[0].total)+" questions":sets.length?sets.length+(sets.every(q=>q.shift)?" shifts":" papers"):x.alias?"Held in 2020":hasGK(x)||x.groupIQuiz?"Quiz":count>=10?"Adapted quiz":"Source";
   top.append(year,kind);
   const title=document.createElement("h3");title.textContent=x.category+" · "+x.exam;
   const paper=document.createElement("p");
@@ -266,12 +270,27 @@ function render(){
   function action(label,url,style="quiz"){
    const a=document.createElement("a");a.className=style;a.href=url;a.textContent=label;actions.append(a);return a;
   }
-  for(const q of sets){
-   const name=q.paper.replace(/^(Group II \/ IIA|Civil Services Prelims) · /,"");
-   action(sets.length===1?"Start Quiz":name+" · "+q.typed+" questions",q.link);
+  if(sets.length>1&&sets.every(q=>q.shift)){
+   const label=document.createElement('label');
+   label.textContent='Exam date and shift';
+   label.style.cssText='display:grid;gap:6px;width:100%;min-width:0';
+   const select=document.createElement('select');
+   select.style.cssText='font:inherit;padding:10px 4px;max-width:100%;width:100%;min-width:0;border:1px solid #afc2d5;border-radius:8px;color:#143959;background:white';
+   for(const q of sets)select.add(new Option(q.paper.split(' · ').slice(-2).join(' · '),q.link));
+   label.append(select);actions.append(label);
+   const open=action('Start PDF practice',sets[0].link);
+   const choose=()=>{open.href=select.value;paper.textContent=sets[select.selectedIndex].label};
+   select.onchange=choose;choose();
+  }else for(const q of sets){
+   const name=q.paper.replace(/^(Group II \/ IIA|Civil Services Prelims|Civil Services Mains) · /,"");
+   action(sets.length===1?(q.booklet?'Start PDF practice':'Start Quiz'):name+' · '+(q.label||q.typed+' questions'),q.link);
   }
-  if(sets.length>1)paper.textContent=[...new Set(sets.map(q=>q.notice).filter(Boolean))].join(" · ");
-  if(hasGK(x))action("General Knowledge","pyq-cds.html?year="+x.year);
+  if(sets.length>1&&!sets.every(q=>q.shift))paper.textContent=[...new Set(sets.filter(q=>!q.label).map(q=>q.notice).filter(Boolean))].join(" · ");
+  if(x.alias&&!sets.length){
+   paper.textContent='2019 recruitment · Written exam held in January 2020';
+   action('Open January 2020 quiz',x.alias.link);
+  }
+  if(hasGK(x)&&!sets.some(q=>q.gk))action("General Knowledge","pyq-cds.html?year="+x.year);
   if(!actions.childElementCount&&x.groupIQuiz){
    action("Start Quiz",x.groupIQuiz);paper.textContent+=" · Provisional answer key";
   }
@@ -305,7 +324,7 @@ function render(){
    }
   }
   docs.append(summary,links);
-  if(x.access==="login-or-limited"){
+  if(x.access==="login-or-limited"&&!sets.length){
    const caution=document.createElement("p");caution.className="pyq-warning";caution.textContent="Candidate login or limited access window may apply.";card.append(caution);
   }
   card.append(actions);
@@ -337,7 +356,7 @@ $("clearFilters").addEventListener("click",()=>{visibleLimit=12;quizOnly.checked
   try{const railwayRows=await fetch("data/quizzes/railway-pyq-reference-catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Railway references unavailable");return r.json()});if(railwayRows.schemaVersion===1&&railwayRows.referenceOnly===true&&railwayRows.gradingEnabled===false&&Array.isArray(railwayRows.entries)){const merged=new Map(catalog.map(e=>[e.category+"|"+e.exam+"|"+e.year,e]));for(const e of railwayRows.entries){if(e.category==="Railways"&&["NTPC","Group D"].includes(e.exam)&&Number.isInteger(e.year)&&/^https:\/\/www\.rrbcdg\.gov\.in\//.test(e.url))merged.set(e.category+"|"+e.exam+"|"+e.year,e)}catalog=[...merged.values()]}}catch(error){console.warn("Railway reference index unavailable",error)}
   try{const r=await fetch("data/quizzes/banking-pyq-reference-catalog.json",{cache:"no-store"});if(r.ok){const d=await r.json();if(d.schemaVersion===1&&d.referenceOnly===true&&d.gradingEnabled===false&&Array.isArray(d.entries)){const map=new Map(catalog.map(e=>[e.category+"|"+e.exam+"|"+e.year,e]));for(const e of d.entries)if(e.category==="Banking"&&e.access==="reference-only"&&Number.isInteger(e.year)&&/^https:\/\/(?:www\.)?(?:ibps\.in|sbi\.bank\.in|rbi\.org\.in|opportunities\.rbi\.org\.in)\//i.test(e.url))map.set(e.category+"|"+e.exam+"|"+e.year,e);catalog=[...map.values()]}}}catch(error){console.warn("Banking reference index unavailable",error)}
   try{const r=await fetch("data/quizzes/verified-pyqs.json",{cache:"no-store"});if(r.ok){const list=await r.json();quizzes=Array.isArray(list)?list:[]}}catch(error){console.warn("Quiz counts unavailable",error)}
-  const feeds=await Promise.allSettled(["typed-pyq-catalog","tnusrb-pc-catalog"].map(async name=>{
+  const feeds=await Promise.allSettled(["typed-pyq-catalog","tnusrb-pc-catalog","pyq-booklets"].map(async name=>{
    const data=await (await fetch("data/quizzes/"+name+".json",{cache:"no-store"})).json();
    return data.schemaVersion===1&&Array.isArray(data.entries)?data.entries:[];
   }));

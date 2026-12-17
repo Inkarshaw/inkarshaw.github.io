@@ -3,7 +3,7 @@ window.pyqPapers = function(rows) {
  const papers=new Map();
  for(const row of rows){
   const link=row.fullPaperPracticeLink||row.link;
-  if(!/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|tnpsc-group1-200[79]-paper\.html\?edition=practice|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/.test(link)||papers.has(link))continue;
+  if(!/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|tnpsc-group1-200[79]-paper\.html\?edition=practice|pyq-booklet\.html\?paper=[a-z0-9-]+|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/.test(link)||papers.has(link))continue;
   const entry={...row,link};
   const full=link.match(/^pyq-group2-20\d{2}-(ta|en)-full\.html$/);
   if(full){
@@ -15,6 +15,12 @@ window.pyqPapers = function(rows) {
   if(/^tnpsc-g1-(2007|2009|2010)$/.test(row.id))entry.notice='Adapted practice · Unofficial answers';
   if(row.id==='tnusrb-si-2025-open-series-b')entry.notice='Adapted practice · Provisional answer key';
   if(/^tnpsc-g1-(2011|2015|2017|2024)$/.test(row.id))entry.notice='';
+  if(row.booklet||row.gk){
+   entry.notice=(row.booklet?'PDF practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
+   if(row.written)entry.notice='Written practice · Self-review';
+   entry.label=row.total+' questions · '+entry.notice;
+  }
+  if(row.id==='tnusrb-si-2020')entry.paper+=' · 2019 recruitment';
   papers.set(link,entry);
  }
  return [...papers.values()];
