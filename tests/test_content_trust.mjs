@@ -78,7 +78,7 @@ assert.match(daily,/ALLOWED_COUNTS=\[10,20,25,50,100\]/);
 assert.match(hub,/Start 10-question quiz/);
 assert.match(hub,/count=10&start=1/);
 assert.match(read('pyq-full-quiz.html'),/id="lengthSelect"/);
-assert.match(hub,/Official final-key check incomplete or not documented/);
+assert.match(hub,/Provisional answer key/);
 const bank=JSON.parse(read('data/quizzes/verified-pyqs.json'));
 assert.equal(bank.length,160,'Ten more sourced 2024 Group IV adaptations digitized');
 const group42024=bank.filter(q=>q.SourceExam==='TNPSC Group IV'&&q.SourceYear==='2024');

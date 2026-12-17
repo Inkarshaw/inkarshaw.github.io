@@ -348,7 +348,7 @@ assert.match(source2019.questions[61].options.B,/>/);
 assert.match(source2019.questions[61].options.C,/</);
 assert.match(source2019.questions[61].options.D,/−/);
 
-assert.match(fs.readFileSync(path.join(root,'pyq-cds.html'),'utf8'),/120 numbered positions per paper/);
+assert.match(fs.readFileSync(path.join(root,'pyq-cds.html'),'utf8'),/120 questions per paper/);
 const js=fs.readFileSync(path.join(root,'assets','js','pyq-cds.js'),'utf8');
 assert.match(js,/correctAnswer!==null/);assert.match(js,/scoreEligible!==false/);
 assert.match(js,/cacheKey/);assert.match(js,/exportResponses/);
@@ -554,10 +554,8 @@ assert.deepEqual(status2020.candidateKeyConflicts.map(q=>q.number),[10,87]);
 const hub=fs.readFileSync(path.join(root,'pyq-hub.html'),'utf8');
 const typedLibrary=fs.readFileSync(path.join(root,'pyq-typed-library.html'),'utf8');
 const typedCatalogJS=fs.readFileSync(path.join(root,'assets','js','typed-pyq-catalog.js'),'utf8');
-assert.ok(hub.includes('class="pyq-start-card" href="pyq-cds.html"'));
-assert.ok(hub.includes('UPSC CDS General Knowledge'));
-assert.ok(hub.includes('UPSC CDS I &amp; II'));
-assert.ok(hub.includes('a.href="pyq-cds.html?year="+x.year'),'Archive CDS links must open the selected year');
+assert.ok(hub.includes('class="pyq-exam-tile" href="pyq-cds.html"'));
+assert.ok(hub.includes('action("General Knowledge","pyq-cds.html?year="+x.year)'),'Open CDS GK for the selected year');
 assert.ok(hub.includes('availableCDSYears.has(x.year)'),'Only uploaded CDS years may advertise text quizzes');
 const cdsYearsFromHub=hub.split('availableCDSYears=new Set([')[1]?.split('])')[0];
 assert.ok(cdsYearsFromHub,'Hub must declare the set of available CDS years');
@@ -565,7 +563,7 @@ assert.deepEqual(cdsYearsFromHub.split(',').map(Number).sort((a,b)=>a-b),
  [...new Set(idx.paperStatuses.map(p=>p.year))].sort((a,b)=>a-b));
 assert.ok(js.includes("const year=params.get('year'),session=params.get('session')"),'CDS reader must accept year/session deep links');
 assert.ok(js.includes("if(linked){$('yearFilter').value=String(linked.year);$('sessionFilter').value=linked.session;}"),'Direct paper links must focus the correct year and session');
-assert.ok(typedLibrary.includes('UPSC CDS — 17 General Knowledge text papers indexed'));
+assert.ok(typedLibrary.includes('assets/js/pyq-paper-cards.js'));
 assert.ok(typedLibrary.includes('value="UPSC"'));
 assert.ok(typedCatalogJS.includes("fetchJSON('data/quizzes/cds-gk/index.json')"));
 assert.ok(typedCatalogJS.includes("paper:'CDS '+e.session+' · General Knowledge'"));
@@ -599,8 +597,8 @@ assert.deepEqual(coverage.missingSessionLabels,[
  'CDS I 2016'
 ]);
 const readerHtml=fs.readFileSync(path.join(root,'pyq-cds.html'),'utf8');
-assert.ok(readerHtml.includes('17 of the 26 CDS I/II General Knowledge sittings'));
-assert.ok(readerHtml.includes('Nine sessions in that period are not yet available locally.'));
+assert.ok(readerHtml.includes('17 GK papers'));
+assert.ok(readerHtml.includes('2008–2020'));
 const institutional2020=verification.papers.find(p=>p.id==='cds-i-2020-gk').institutionalQuestionPaperListing;
 assert.match(institutional2020.url,/ndl\.iitkgp\.ac\.in/);
 assert.equal(institutional2020.questionPaperPdfInspected,false);
@@ -620,7 +618,8 @@ assert.match(typedII2020.questions[101].text,/converging lens/);
 assert.match(typedII2020.questions[119].text,/environmental emergency/);
 assert.equal(typedII2020.questions[119].options.B,'Mauritius');
 assert.ok(typedII2020.questions.every(q=>q.correctAnswer===null&&q.scoreEligible===false&&q.ungraded===true&&q.extraction==='provisional-four-options'&&q.issues.length>=2));
-assert.ok(readerHtml.includes('Start all 120 CDS II 2020 text questions (ungraded)'));
+assert.ok(js.includes("if(scored)start.href=p.scoredLink"));
+assert.ok(js.includes("()=>openPaper(p.id)"));
 
 const simplifiedReaderHTML=fs.readFileSync(path.join(root,'pyq-cds.html'),'utf8');
 const simplifiedReaderJS=fs.readFileSync(path.join(root,'assets/js/pyq-cds.js'),'utf8');

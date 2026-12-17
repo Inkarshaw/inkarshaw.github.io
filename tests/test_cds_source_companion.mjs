@@ -21,8 +21,8 @@ assert.equal(source.officialSourcePdf,'https://www.upsc.gov.in/sites/default/fil
 const html=read('pyq-cds-source.html'), js=read('assets/js/pyq-cds-source.js'),library=read('pyq-cds.html');
 for(const v of ['id="paperTitle"','id="officialPdf"','id="pdfFrame"','id="practice"','id="choices"','id="palette"','id="exportAnswers"','id="clearAnswers"','id="attemptCount"'])
  assert.ok(html.includes(v),'Original-source practice UI is missing '+v);
-assert.ok(library.includes('href="pyq-cds-source.html?paper=cds-ii-2020-gk"'));
-assert.ok(library.includes('All 120 English question stems and A–D options have now been imported'));
+assert.ok(library.includes('assets/js/pyq-cds.js'));
+assert.ok(read('assets/js/pyq-cds.js').includes('https://www.upsc.gov.in/sites/default/files/QP-CDS2-20-GENERAL_KNOWLEDGE.pdf'));
 assert.ok(html.includes('not a typed or scored quiz'));
 assert.ok(!js.includes('innerHTML'),'PDF source and stored answers must not be injected as HTML');
 new vm.Script(js,{filename:'assets/js/pyq-cds-source.js'});

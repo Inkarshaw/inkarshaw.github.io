@@ -236,7 +236,7 @@ function render(){
   if(!actions.childElementCount&&x.groupIQuiz){
    action("Start Quiz",x.groupIQuiz);paper.textContent+=" · Provisional answer key";
   }
-  if(!actions.childElementCount&&count>=10)action("10 adapted questions","pyq-full-quiz.html?exam="+encodeURIComponent(expectedSourceExam(x))+"&year="+x.year+"&count=10");
+  if(!actions.childElementCount&&count>=10){paper.textContent+=" · Provisional answer key";action("Start 10-question quiz · Adapted","pyq-full-quiz.html?exam="+encodeURIComponent(expectedSourceExam(x))+"&year="+x.year+"&count=10&start=1");}
   const papers=(x.documents||[]).filter(d=>d.type==="paper"&&/^https:\/\//.test(d.url));
   if(papers.length===1){
    const a=action(/secondary|mirror/i.test(papers[0].label)?"Paper reference":"Original Question Paper",papers[0].url,"paper");

@@ -265,5 +265,5 @@ for(const text of ['1,156 / 1,420','200','31','33','id="paperSelect"','id="selec
 }
 assert.ok(!js.includes('innerHTML'),'Never insert source-review text as HTML');
 assert.ok(js.includes('cache:\'no-store\''),'Use fresh source-backed scoring register');
-assert.ok(read('pyq-typed-library.html').includes('pyq-scoring-review.html'),'Published library links scoring review');
+assert.ok(!read('pyq-typed-library.html').includes('pyq-scoring-review.html'),'Keep the audit separate from candidate listings');
 console.log('PASS scoring transparency: 1,420 playable; 1,156 provisional scores; 200 unmapped; 31 special ALL; 33 source disputes, all number lists source-backed.');

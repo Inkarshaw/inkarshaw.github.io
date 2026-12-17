@@ -33,5 +33,5 @@ const js=read('assets/js/pyq-group2-2024-ge-scored.js');new vm.Script(js);
 assert.match(js,/gradeStatus!=='provisional-source-reviewed-final-key'/);
 assert.match(js,/questions\.length!==61/);
 assert.match(read('pyq-group2-2024-ge-scored.html'),/other 39.*ungraded study text/);
-assert.match(read('assets/js/typed-pyq-catalog.js'),/const total=catalogEntries\.reduce/,'Scoring percentage must use catalog positions, not supplemental CDS and Police Constable sets');
+assert.doesNotMatch(read('assets/js/typed-pyq-catalog.js'),/positions provisionally scorable/,'Do not present an aggregate scoring percentage across different editions');
 console.log('PASS: 61 provisionally scored 2024 General English items match reviewed source and official key; 39 remain ungraded.');

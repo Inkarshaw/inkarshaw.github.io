@@ -38,30 +38,26 @@ const fetch=async url=>{
  assert.match(clean,/^data\/quizzes\/[a-z0-9/_-]+\.json$/);
  return {ok:true,json:async()=>JSON.parse(read(clean))};
 };
-const js=read('assets/js/typed-pyq-catalog.js');
+const js=read('assets/js/pyq-paper-cards.js').replace('window.pyqPapers','globalThis.pyqPapers')+'\n'+read('assets/js/typed-pyq-catalog.js');
 new vm.Script(js,{filename:'assets/js/typed-pyq-catalog.js'}).runInNewContext({document,fetch,URLSearchParams,console},{timeout:4000});
 await new Promise(resolve=>setImmediate(resolve));
-assert.equal(nodes.dataNotice.textContent,'All indexed examination years loaded.');
+assert.equal(nodes.dataNotice.textContent,'');
 function cdsCards(){
  return nodes.cards.children.filter(card=>card.children.some(child=>child.tagName==='h2'&&/^CDS (?:I|II) · General Knowledge$/.test(child.textContent)));
 }
 function links(card){return card.children.filter(child=>child.tagName==='a').map(child=>child.href);}
 assert.equal(cdsCards().length,17,'All 17 CDS paper cards must load on the initial PYQ library screen');
-const nonCds = ['typed-pyq-catalog', 'tnusrb-pc-catalog']
- .flatMap(name => JSON.parse(read('data/quizzes/'+name+'.json')).entries)
- .reduce((sum, entry) => sum + entry.typed, 0);
+const allLinks=['typed-pyq-catalog','tnusrb-pc-catalog'].flatMap(name=>JSON.parse(read('data/quizzes/'+name+'.json')).entries.map(e=>e.fullPaperPracticeLink||e.link));
 const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provisionalFourOptionSets, 0);
 assert.equal(cdsPositions,2040);
-assert.ok(nodes.stats.textContent.includes((nonCds+cdsPositions)+' typed question positions'),
- 'Library totals must include every CDS and non-CDS typed position');
+assert.equal(nodes.stats.textContent,(new Set(allLinks).size+cds.paperStatuses.length)+' quizzes');
 const expected=cds.paperStatuses.map(x=>x.scoredLink??'pyq-cds.html?paper='+x.id).sort();
 assert.deepEqual(cdsCards().flatMap(links).sort(),expected,'Every CDS card must deep-link to its own question paper');
 for(const paper of cds.paperStatuses){
  const href=paper.scoredLink??'pyq-cds.html?paper='+paper.id;
  const card=cdsCards().find(c=>links(c).includes(href));
  assert.ok(card,'Missing matching CDS GK route '+paper.id);
- if(paper.scoredLink)assert.ok(card.textContent.includes(paper.indicativeScorable+' positions with provisional key scoring'));
- else assert.ok(card.textContent.includes('Scoring disabled / not verified'));
+ assert.match(card.textContent,paper.scoredLink?/Provisional answer key/:/Ungraded practice/);
 }
 
 nodes.examFilter.value='UPSC';nodes.examFilter.dispatch('change');
@@ -69,18 +65,16 @@ assert.equal(cdsCards().length,17,'UPSC board filter must show all 17 CDS papers
 
 nodes.examFilter.value='TNPSC';nodes.examFilter.dispatch('change');
 nodes.yearFilter.value='2024';nodes.yearFilter.dispatch('change');
-const group2English=nodes.cards.children.find(c=>c.children.some(child=>child.tagName==='h2'&&child.textContent==='Group II / IIA · General English'));
-assert.ok(group2English);
-assert.ok(links(group2English).includes('pyq-group2-2024-ge-scored.html'));
-assert.ok(links(group2English).includes('pyq-group2-2024-en-full.html'));
-assert.match(group2English.textContent,/Practise 61 reviewed scored items/);
-assert.match(group2English.textContent,/Open full-paper practice · different scoring coverage/);
+const group2English=nodes.cards.children.filter(c=>c.children.some(child=>child.tagName==='h2'&&child.textContent==='Group II / IIA · General English + General Studies'));
+assert.equal(group2English.length,1);
+assert.deepEqual(links(group2English[0]),['pyq-group2-2024-en-full.html']);
+assert.match(group2English[0].textContent,/200 questions.*Start Quiz/);
 nodes.examFilter.value='UPSC';nodes.examFilter.dispatch('change');
 nodes.yearFilter.value='2026';nodes.yearFilter.dispatch('change');
 const upsc2026=nodes.cards.children.filter(card=>card.children.some(child=>child.tagName==='h2'&&/^Civil Services Prelims · /.test(child.textContent)));
 assert.equal(upsc2026.length,2,'Both UPSC 2026 full papers must be discoverable');
-assert.deepEqual(upsc2026.flatMap(links).sort(),['pyq-upsc-2026-csat-scored.html','pyq-upsc-2026-csat.html','pyq-upsc-2026-gs1-scored.html','pyq-upsc-2026-gs1.html']);
-assert.ok(upsc2026.every(card=>/provisional practice grades.*final key pending/.test(card.textContent)));
+assert.deepEqual(upsc2026.flatMap(links).sort(),['pyq-upsc-2026-csat-scored.html','pyq-upsc-2026-gs1-scored.html']);
+assert.ok(upsc2026.every(card=>/Provisional answer key/.test(card.textContent)));
 nodes.yearFilter.value='2019';nodes.yearFilter.dispatch('change');
 assert.deepEqual(cdsCards().map(x=>x.children.find(y=>y.tagName==='h2').textContent).sort(),
  ['CDS I · General Knowledge','CDS II · General Knowledge']);
