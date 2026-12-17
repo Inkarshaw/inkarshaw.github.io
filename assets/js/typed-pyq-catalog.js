@@ -65,23 +65,16 @@ const card=element('article','card');
 card.append(element('div','cat',e.category+' · '+e.year+(e.category==='Banking'?' · Memory-based references':' · Original source index')));
 card.append(element('h2','',e.exam));
 card.append(element('p','',e.paper));
-card.append(element('div','status','Question-text quiz not yet available'));
-card.append(element('p','',e.category==='Banking'?e.notes:'No source-checked question text has been published for this examination year. Do not mistake a paper listing for a typed quiz.'));
-if(e.access==='login-or-limited')card.append(element('p','','Candidate login or a limited access period may be required.'));
+card.append(element('div','status',e.access==='login-or-limited'?'Candidate login may be required':'Source only'));
+
 const sources=element('div','archive-links');
 for(const d of e.documents||[]){if(['paper','key','official-notices'].includes(d.type))external(sources,d.url,d.label,'source-action');else if(['Railways','Banking'].includes(e.category)&&d.type==='reference'&&/^https:\/\/(?:testbook\.com|career\.aglasem\.com|rank\.qmaths\.in|onlyprepy\.org|www\.handwrittennotes\.store|www\.careerpower\.in)\//.test(d.url)){const a=element('a','source-action',d.label+' · external');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}}
 external(sources,e.url,e.category==='Banking'?'Official recruitment information / policy':e.access==='login-or-limited'?'Official candidate-access notices':'Official paper archive','source-action');
-if((e.documents||[]).some(d=>d.type==='paper')){const reader=element('a','source-action','Read machine-extracted text (import JSON)');reader.href='pyq-bulk-reader.html';sources.append(reader)}
 card.append(sources);return card;
 }
 
 function refreshStats(){
-const total=catalogEntries.reduce((n,e)=>n+e.typed,0),full=entries.filter(e=>e.typed===e.total).length;
-const scorable=catalogEntries.reduce((n,e)=>n+e.scorable,0);
-const sourceCount=adapted.reduce((n,e)=>n+e.count,0);
-const missing=archive.filter(e=>!hasTextFor(e)).length;
-$('stats').replaceChildren();
-for(const label of [scorable+' / '+total+' catalog positions provisionally scorable ('+(total?(100*scorable/total).toFixed(2):'0.00')+'%)',full+' complete numbered text quizzes · '+entries.reduce((n,e)=>n+e.typed,0)+' typed question positions',archive.length+' indexed exam-year sources',adapted.length+' adapted sets · '+sourceCount+' questions',machineDrafts.length+' incomplete machine-text paper readers',missing+' archived years without local text'])$('stats').append(element('span','',label));
+$('stats').replaceChildren(element('span','',entries.length+' quizzes'));
 }
 
 function element(tag,className,txt){const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el}
@@ -89,7 +82,7 @@ function render(){
 const q=$('search').value.trim().toLowerCase(),board=$('examFilter').value,coverage=$('coverageFilter').value,year=$('yearFilter').value;
 const yearOK=e=>year==='all'||String(e.year)===year;
 const selected=entries.filter(e=>(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage===e.type||coverage==='text')&&(!q||[e.exam,e.paper,String(e.year),e.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year||a.exam.localeCompare(b.exam)||a.paper.localeCompare(b.paper));
-const selectedAdapted=adapted.filter(e=>(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage==='adapted'||coverage==='text')&&(!q||[e.exam,e.paper,String(e.year),'adapted'].join(' ').toLowerCase().includes(q)));
+const selectedAdapted=adapted.filter(e=>(coverage==='adapted'||!entries.some(q=>q.exam===e.exam&&q.year===e.year&&e.paper.startsWith(q.exam+' '+q.paper.split(' · ')[0])))&&(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage==='adapted'||coverage==='text')&&(!q||[e.exam,e.paper,String(e.year),'adapted'].join(' ').toLowerCase().includes(q)));
 const selectedDrafts=machineDrafts.filter(e=>(board==='all'||board===e.category)&&yearOK(e)&&
  (coverage==='all'||coverage==='partial'||coverage==='text')&&
  (!q||[e.exam,e.paperName,String(e.year),'machine extracted incomplete ungraded'].join(' ').toLowerCase().includes(q)));
@@ -98,64 +91,35 @@ const cards=$('cards');cards.replaceChildren();
 for(const e of selected){
 const card=element('article','card');
 const tag=element('div','cat',e.exam+' · '+e.year);card.append(tag);
-const title=element('h2','',e.paper);card.append(title);
-const metrics=element('div','metrics');const large=element('strong','',String(e.typed));const small=element('span','', 'of '+e.total+' question positions available as text');metrics.append(large,small);card.append(metrics);
-const track=element('div','track');track.setAttribute('aria-label',e.typed+' of '+e.total+' positions typed');
-const fill=element('span');fill.style.width=(100*e.typed/e.total).toFixed(1)+'%';track.append(fill);card.append(track);
-const preview=e.id==='tnpsc-g1-2026'&&e.bilingualSourceTypedUrl==='tnpsc-g1-2026-source-quiz.html';
-const practiceOnly=e.id==='tnpsc-g1-2022'&&e.practiceOnlyScorable===200;
-const tentative2012=e.id==='tnpsc-g4-2012'&&Number.isInteger(e.practiceOnlyScorable)&&e.practiceOnlyScorable>0&&e.practiceOnlyScorable<=e.typed;
-const historical=Number.isInteger(e.historicalKeyScorable)&&e.historicalKeyScorable>e.scorable&&e.historicalKeyScorable<=e.typed;
-const group2Tentative=(/^tnpsc-group-ii-iia-(2025|2017)-/.test(e.id))&&Number.isInteger(e.practiceOnlyScorable)&&e.practiceOnlyScorable>0&&e.practiceOnlyScorable<=e.typed;
-const g1Tentative=e.id==='tnpsc-g1-2026'&&e.practiceOnlyScorable===200;
-const g1VersionD=e.id==='tnpsc-g1-2021'&&e.practiceOnlyScorable===200;
-const g1VersionA2019=e.id==='tnpsc-g1-2019'&&e.practiceOnlyScorable===200;
-const g1SeriesA2014=e.id==='tnpsc-g1-2014'&&e.practiceOnlyScorable===200;
-const g1SeriesA2013=e.id==='tnpsc-g1-2013'&&e.practiceOnlyScorable===200;
-const editorial2010=e.id==='tnpsc-g1-2010'&&e.editorialPracticeScorable===160;
-const siPractice=e.exam==='TNUSRB'&&e.paper.startsWith('SI Open')&&e.practiceOnlyScorable>0&&e.scorable===0;
-const scoring=siPractice?e.practiceOnlyScorable+' practice grades · final key unverified':e.id==='upsc-cse-2026-csat'&&e.practiceOnlyScorable===80?'80 provisional practice grades · final key pending':e.id==='upsc-cse-2026-gs1'&&e.practiceOnlyScorable===99?'99 provisional practice grades · 1 dropped · final key pending':editorial2010?'160 editorial practice grades · 40 ungraded · no authenticated official key':g1SeriesA2013?'200 provisional DC12 practice grades · 90 source-review flags · original unavailable':g1SeriesA2014?'200 provisional A-series practice grades · secondary-source mapping · 54 source-required':g1VersionA2019?'200 provisional Version A practice grades · 49 source-required · booklet crosswalk pending':g1VersionD?'200 provisional Version D practice grades · 69 source-required · booklet crosswalk pending':g1Tentative?'200 provisional booklet-mark grades · no final key':group2Tentative?e.practiceOnlyScorable+' practice grades · '+(e.secondaryScorable?e.secondaryScorable+' secondary-only · ':'')+'tentative key · full 200-question paper':historical?e.historicalKeyScorable+' exam-key practice grades · '+e.scorable+' ordinary source-cautious grades'+(e.allOptionPracticeScorable?' · '+e.allOptionPracticeScorable+' ALL credits':''):tentative2012?e.practiceOnlyScorable+' tentative practice grades · no final key':practiceOnly?'200 provisional practice grades · 10 ALL credits · formal booklet crosswalk pending':e.scorable?e.scorable+' positions with provisional key scoring':'Scoring disabled / not verified';
-card.append(element('div','status',e.level+' · '+scoring));
-card.append(element('p','',e.sourceStatus));
-const primary=preview?e.bilingualSourceTypedUrl:e.link;
-const alternate=preview?e.link:e.alternateLink;
-if(expectedLink.test(primary)){
- const a=element('a','play',e.ungradedLink&&e.scorable?'Practise '+e.scorable+' reviewed scored items':e.practiceOnlyScorable?'Start provisional practice':alternate?'Start bilingual quiz':e.typed===e.total?'Start full text quiz':'Open available text');
- a.href=primary;card.append(a);
-}
-if(alternate&&expectedLink.test(alternate)){
- const a=element('a','official-link',preview?'Earlier study set':'English study set · ungraded');
- a.href=alternate;card.append(a);
-}
-if(e.fullPaperPracticeLink&&expectedLink.test(e.fullPaperPracticeLink)){const a=element('a','official-link','Open full-paper practice · different scoring coverage');a.href=e.fullPaperPracticeLink;card.append(a)}
-if(e.ungradedLink&&expectedLink.test(e.ungradedLink)){const a=element('a','official-link','Read all '+e.typed+' items without scoring');a.href=e.ungradedLink;card.append(a)}
+card.append(element('h2','',e.paper));
+const count=e.typed===e.total?e.total+' questions':e.typed+' of '+e.total+' questions';
+card.append(element('div','status',[count,e.notice].filter(Boolean).join(' · ')));
+const start=element('a','play','Start Quiz');
+start.href=e.link;card.append(start);
+const original=groupPapers.get(e.id);
+if(original)external(card,original,'Original Question Paper','official-link');
 cards.append(card);
 }
 for(const e of selectedAdapted){
 const card=element('article','card');
-card.append(element('div','cat',e.exam+' · '+e.year+' · Adapted source-attributed PYQs'));
+card.append(element('div','cat',e.exam+' · '+e.year));
 card.append(element('h2','',e.paper));
-const metrics=element('div','metrics');
-metrics.append(element('strong','',String(e.count)),element('span','','adapted text questions available'));
-card.append(metrics);
-card.append(element('div','status','Question text · Four options · Answer review'));
-card.append(element('p','','Adapted wording only. Not a full or verbatim original paper; consult the official question paper for exact wording.'));
-const a=element('a','play','Practise '+e.count+' adapted PYQs');
+card.append(element('div','status',e.count+' adapted questions'));
+const a=element('a','play','Start Quiz');
 a.href='pyq-full-quiz.html?'+new URLSearchParams({exam:e.paper,year:String(e.year),count:'all'}).toString();
 card.append(a);cards.append(card);
 }
 for(const e of selectedDrafts){
 const card=element('article','card');
-card.append(element('div','cat',e.category+' · '+e.year+' · Incomplete source-text draft'));
+card.append(element('div','cat',e.category+' · '+e.year));
 card.append(element('h2','',e.exam+' · '+e.paperName));
-card.append(element('div','status',e.textPages+' extracted PDF text pages'+(Number.isInteger(e.machineCandidateCount)&&e.machineCandidateCount>0?' · '+e.machineCandidateCount+' machine-detected MCQ candidates':'')+' · ungraded'));
-card.append(element('p','',e.paperName+' · '+e.textPages+' pages with extracted text. Question stems, choices, figures and original wording may be missing or OCR-damaged. This is not a certified full original paper.'));
-const a=element('a','play',e.machineCandidateCount>0?'Practise detected MCQs (ungraded)':'Open ungraded text reader');
+card.append(element('div','status','Incomplete · Ungraded'));
+const a=element('a','play','Open study text');
 a.href='pyq-bulk-reader.html?paper='+encodeURIComponent(e.id);
 card.append(a);cards.append(card);
 }
 for(const e of selectedArchive.slice(0,archiveVisible))cards.append(makeArchiveCard(e));
-$('showing').textContent='Showing '+selected.length+' numbered text sets, '+selectedAdapted.length+' adapted quiz sets, '+selectedDrafts.length+' partial PDF-text readers and '+Math.min(selectedArchive.length,archiveVisible)+' of '+selectedArchive.length+' source-only years';
+$('showing').textContent=cards.childElementCount+' results shown';
 $('empty').hidden=selected.length+selectedAdapted.length+selectedDrafts.length+selectedArchive.length>0;
 $('showMore').hidden=selectedArchive.length<=archiveVisible;
 $('showMore').textContent='Show more source-only exam years ('+(selectedArchive.length-archiveVisible)+' remaining)';
@@ -164,6 +128,7 @@ $('showMore').textContent='Show more source-only exam years ('+(selectedArchive.
 for(const name of ['search','examFilter','coverageFilter','yearFilter'])
  $(name).addEventListener(name==='search'?'input':'change',()=>{archiveVisible=16;render()});
 $('showMore').addEventListener('click',()=>{archiveVisible+=16;render()});
+const groupPapers=new Map();
 const fetchJSON=url=>fetch(url,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
 Promise.allSettled([
  fetchJSON('data/quizzes/typed-pyq-catalog.json'),
@@ -173,7 +138,8 @@ Promise.allSettled([
  fetchJSON('data/quizzes/cds-gk/index.json'),
  fetchJSON('data/quizzes/pyq-reader-drafts/index.json'),
  fetchJSON('data/quizzes/railway-pyq-reference-catalog.json'),
- fetchJSON('data/quizzes/banking-pyq-reference-catalog.json')
+ fetchJSON('data/quizzes/banking-pyq-reference-catalog.json'),
+ fetchJSON('data/quizzes/tnpsc-group1-all-years.json')
 ]).then(results=>{
  if(results[0].status==='fulfilled'){
  const d=results[0].value;
@@ -243,8 +209,10 @@ if(results[7].status==='fulfilled'){
  }
 }
 if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)throw Error('All PYQ indexes unavailable');
+ for(const row of results[8].value?.entries||[])if(officialLink(row.paperUrl))groupPapers.set('tnpsc-g1-'+row.year,row.paperUrl);
+ entries=pyqPapers(entries);
  refreshYears();refreshStats();render();
  const failed=results.filter(x=>x.status==='rejected').length;
- $('dataNotice').textContent=failed?'Some PYQ feeds could not be loaded; available records are still shown.':'All indexed examination years loaded.';
+ $('dataNotice').textContent=failed?'Some PYQ feeds could not be loaded; available records are still shown.':'';
 }).catch(e=>{$('showing').textContent='Could not load PYQ library: '+e.message});
 })();
