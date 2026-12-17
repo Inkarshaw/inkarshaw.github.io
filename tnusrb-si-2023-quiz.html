@@ -1,25 +1,247 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TNUSRB SI 2023 · Series B | ClearExams</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182638;font:16px/1.55 system-ui,sans-serif}header{background:#143455;color:white;padding:20px}main,header>div{max-width:900px;margin:auto}main{padding:16px}h1{font-size:1.6rem;margin:5px 0}a{color:#1556a0}header a{color:white}.panel{background:white;border:1px solid #dbe3ec;border-radius:12px;padding:16px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}button{font:inherit;padding:10px 13px;border:1px solid #b9c9dd;border-radius:8px;background:white;color:inherit;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,a:focus-visible{outline:3px solid #6297c4}.primary{background:#143455;color:white}.option{display:block;width:100%;text-align:left;margin:8px 0;white-space:pre-wrap}.chosen{background:#e5f0ff;border-color:#3973ad}.correct{border:2px solid #22824b}.wrong{border:2px solid #ac3030}.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}.pal button{padding:8px 2px}.done{background:#dcefe5}.flag{box-shadow:inset 0 -4px #d59a38}.current{outline:2px solid #143455}.muted{color:#52647a;font-size:.9rem}#stem{white-space:pre-wrap;overflow-wrap:anywhere}#result{font-weight:700}progress{width:100%}[hidden]{display:none!important}
-</style></head><body><header><div><a href="pyq-typed-library.html">ClearExams · PYQ library</a><h1>TNUSRB SI 2023 · Open Candidates · Series B</h1>140 positions · 150-minute practice timer · 122 editorial practice grades</div></header><main><div class="panel"><p>Full numbered study session: 122 positions receive practice marks only (0.5 correct, zero wrong or blank; maximum 61). 18 positions are withheld. The secondary highlighted booklet has errors: eight clear conflicts were independently corrected for study, and three original diagrams are described in text. The official final key could not be retrieved; zero official-final-key grades are certified. The bilingual study wording is adapted, not certified verbatim. Read the original PDF for source-linked questions.</p><p><a id="book" href="https://cdn-images.prepp.in/public/image/SI_question_paper_2023_08_26__1a1afb375a9cef66e0af77730c65f747.pdf" target="_blank" rel="noopener">Series B question booklet</a> · <a href="https://cdn-images.prepp.in/public/image/SI_Aswer_Key_2023_08_26_15e8a34ead0529488ef9008b6aeaf0bd.pdf">Secondary marked booklet (not official)</a> · <a href="https://tnusrb.tn.gov.in/pdfs/JR-2023FinalAnswerKeyOPEN.pdf">Official final-key URL (access pending)</a> · <a href="data/quizzes/tnusrb-si-2023-series-b-practice-key.json">Per-position validation report</a> · <a href="pyq-bulk-reader.html?paper=tnusrb-si-2023-open-series-b-reviewed">Ungraded source reader</a></p></div><p id="status" role="status">Loading questions…</p><div id="quiz" hidden><div class="row"><strong id="count" class="grow"></strong><strong id="clock"></strong></div><progress id="progress" max="122" value="0"></progress><section class="panel"><div class="row"><strong id="qno" class="grow"></strong><a id="source" target="_blank" rel="noopener">Source PDF page</a></div><p id="stem"></p><div id="options"></div><p id="feedback" role="status"></p><div class="row"><button id="clear">Clear answer</button><button id="flag">Review flag</button><span class="grow"></span><button id="prev">Previous</button><button id="next" class="primary">Next</button></div></section><section class="panel"><div class="row"><strong class="grow">Question navigation</strong><button id="submit" class="primary">Submit paper</button><button id="reset">Reset attempt</button></div><p id="result" role="status"></p><div id="palette" class="pal"></div><p class="muted">Answers, flags, current question and timer deadline are saved on this device where local storage is available. After submission, review the provisional answer or withheld status for every question.</p></section></div></main>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182638;font:16px/1.55 system-ui,sans-serif}header{background:#143455;color:white;padding:20px}main,header>div{max-width:900px;margin:auto}main{padding:16px}h1{font-size:1.6rem;margin:5px 0}a{color:#1556a0}header a{color:white}.panel{background:white;border:1px solid #dbe3ec;border-radius:12px;padding:16px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}button{font:inherit;padding:10px 13px;border:1px solid #b9c9dd;border-radius:8px;background:white;color:inherit;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,a:focus-visible{outline:3px solid #6297c4}.primary{background:#143455;color:white}.option{display:block;width:100%;text-align:left;margin:8px 0;white-space:pre-wrap}.chosen{background:#e5f0ff;border-color:#3973ad}.correct{border:2px solid #22824b}.wrong{border:2px solid #ac3030}.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}.pal button{padding:8px 2px}.done{background:#dcefe5}.flag{box-shadow:inset 0 -4px #d59a38}.current{outline:2px solid #143455}.muted{color:#52647a;font-size:.9rem}#stem{white-space:pre-wrap;overflow-wrap:anywhere}#result{font-weight:700}progress{width:100%}#label{display:block;color:#88520b;margin-top:12px}#switch{display:inline-block;font-weight:650;margin-bottom:12px}summary{cursor:pointer;color:#1556a0}#feedback{white-space:pre-line}[hidden]{display:none!important}
+</style></head><body><header><div><a href="pyq-typed-library.html">ClearExams · PYQ library</a><h1>TNUSRB SI 2023 · Open Candidates · Series B</h1>140 positions · 150-minute practice timer · <span id="mode">122 editorial practice grades</span></div></header><main><div class="panel"><p id="summary">Full numbered study session: 122 positions receive practice marks only (0.5 correct, zero wrong or blank; maximum 61). 18 positions are withheld. The secondary highlighted booklet has errors: eight clear conflicts were independently corrected for study, and three original diagrams are described in text. The official final key could not be retrieved; zero official-final-key grades are certified. The bilingual study wording is adapted, not certified verbatim. Read the original PDF for source-linked questions.</p><a id="switch" href="?mode=practice">Try all 140 in practice mode · 122 graded items + 18 new exercises</a><details><summary>Sources and grading notes</summary><p><a id="book" href="https://cdn-images.prepp.in/public/image/SI_question_paper_2023_08_26__1a1afb375a9cef66e0af77730c65f747.pdf" target="_blank" rel="noopener">Series B question booklet</a> · <a href="https://cdn-images.prepp.in/public/image/SI_Aswer_Key_2023_08_26_15e8a34ead0529488ef9008b6aeaf0bd.pdf">Secondary marked booklet (not official)</a> · <a href="https://tnusrb.tn.gov.in/pdfs/JR-2023FinalAnswerKeyOPEN.pdf">Official final-key URL (access pending)</a> · <a href="data/quizzes/tnusrb-si-2023-series-b-practice-key.json">Per-position validation report</a> · <a href="pyq-bulk-reader.html?paper=tnusrb-si-2023-open-series-b-reviewed">Ungraded source reader</a></p></details></div><p id="status" role="status">Loading questions…</p><div id="quiz" hidden><div class="row"><strong id="count" class="grow"></strong><strong id="clock"></strong></div><progress id="progress" max="122" value="0"></progress><section class="panel"><div class="row"><strong id="qno" class="grow"></strong><a id="source" target="_blank" rel="noopener">Source PDF page</a></div><strong id="label" hidden>Supplementary exercise · பயிற்சி வினா</strong><p id="stem"></p><div id="options"></div><p id="feedback" role="status"></p><div class="row"><button id="clear">Clear answer</button><button id="flag">Review flag</button><span class="grow"></span><button id="prev">Previous</button><button id="next" class="primary">Next</button></div></section><section class="panel"><div class="row"><strong class="grow">Question navigation</strong><button id="submit" class="primary">Submit paper</button><button id="reset">Reset attempt</button></div><p id="result" role="status"></p><div id="palette" class="pal"></div><p class="muted">Answers, flags, current question and timer deadline are saved on this device where local storage is available. After submission, review the provisional answer or withheld status for every question.</p></section></div></main>
 <script>
 'use strict';
-const KEY='DBAAABACCABACXXCAABBAAACACBDCCDCBBXACXDBDXCDCACBBXDAAABCXADBCCAADBXBACADBBCBXACXCCBDCBXACCCDBAXXXXDXBDXCDCBCBDBACDCCCDDACCACBCBCDACCDBDXBBAC', STORE='clearexams-tnusrb-si-2023-b-v1', $=x=>document.getElementById(x);
+const originalKey='DBAAABACCABACXXCAABBAAACACBDCCDCBBXACXDBDXCDCACBBXDAAABCXADBCCAADBXBACADBBCBXACXCCBDCBXACCCDBAXXXXDXBDXCDCBCBDBACDCCCDDACCACBCBCDACCDBDXBBAC';
+const drills = {
+  "14": {
+    "text": "Karur is especially known for exporting which product?\n\nகரூரிலிருந்து பெருமளவில் ஏற்றுமதி செய்யப்படும் பொருள் எது?",
+    "options": {
+      "A": "Tea / தேயிலை",
+      "B": "Leather shoes / தோல் காலணிகள்",
+      "C": "Home textiles / வீட்டு உபயோகத் துணிகள்",
+      "D": "Coffee / காபி"
+    },
+    "answer": "C",
+    "why": "Karur produces bed linen, curtains and table linen. This exercise omits the undated software ranking."
+  },
+  "15": {
+    "text": "Where is the headquarters of the New Development Bank founded by BRICS countries?\n\nபிரிக்ஸ் நாடுகள் நிறுவிய புதிய வளர்ச்சி வங்கியின் தலைமையகம் எங்கு உள்ளது?",
+    "options": {
+      "A": "New Delhi / புதுதில்லி",
+      "B": "Shanghai / ஷாங்காய்",
+      "C": "Moscow / மாஸ்கோ",
+      "D": "Brasília / பிரேசிலியா"
+    },
+    "answer": "B",
+    "why": "Shanghai is the bank’s headquarters. The question refers specifically to the bank."
+  },
+  "35": {
+    "text": "Match the pure forms of carbon in order — graphite, diamond.\n\nதூய கார்பனின் வடிவங்களான கிராஃபைட், வைரம் ஆகியவற்றின் நிறங்களை வரிசைப்படுத்துக.",
+    "options": {
+      "A": "White, red / வெள்ளை, சிவப்பு",
+      "B": "Colourless, black / நிறமற்றது, கருப்பு",
+      "C": "Green, blue / பச்சை, நீலம்",
+      "D": "Dark grey, colourless / அடர் சாம்பல், நிறமற்றது"
+    },
+    "answer": "D",
+    "why": "Graphite absorbs visible light. A pure, defect-free diamond transmits it."
+  },
+  "38": {
+    "text": "UHF cellular signals belong to which broad class of electromagnetic waves?\n\nசெல்பேசியில் பயன்படும் UHF அலைகள் எந்த மின்காந்த அலை வகையைச் சேர்ந்தவை?",
+    "options": {
+      "A": "Radio waves / வானொலி அலைகள்",
+      "B": "X-rays / எக்ஸ் கதிர்கள்",
+      "C": "Visible light / கண்ணுறு ஒளி",
+      "D": "Gamma rays / காமா கதிர்கள்"
+    },
+    "answer": "A",
+    "why": "UHF is a radio band. Microwaves overlap this range, so they are excluded as a competing option."
+  },
+  "42": {
+    "text": "I. The Vijayanagara army lost at Talikota in 1565. II. Chandragiri later served as a Vijayanagara capital. Which statements are correct?\n\nI. 1565 தலைக்கோட்டைப் போரில் விஜயநகரப் படை தோற்றது. II. பிற்காலத்தில் சந்திரகிரி விஜயநகர அரசின் தலைநகராக இருந்தது. எவை சரி?",
+    "options": {
+      "A": "I only / I மட்டும்",
+      "B": "II only / II மட்டும்",
+      "C": "Both / இரண்டும்",
+      "D": "Neither / இரண்டும் இல்லை"
+    },
+    "answer": "C",
+    "why": "Penukonda preceded Chandragiri as a capital after the defeat. Statement II allows for that interval."
+  },
+  "50": {
+    "text": "Which spice contains capsaicin, the compound responsible for its pungency?\n\nகாரத்திற்குக் காரணமான கேப்சைசின் எந்தப் பொருளில் உள்ளது?",
+    "options": {
+      "A": "Clove / கிராம்பு",
+      "B": "Red chilli / சிவப்பு மிளகாய்",
+      "C": "Cardamom / ஏலக்காய்",
+      "D": "Cinnamon / இலவங்கப்பட்டை"
+    },
+    "answer": "B",
+    "why": "Capsaicin produces the burning sensation of chilli. This drill avoids unverified claims about cures."
+  },
+  "57": {
+    "text": "A town has 48,000 residents in 12 km². What is its population density per km²?\n\n12 சதுர கி.மீ. பரப்பில் 48,000 பேர் வசிக்கும் நகரின் மக்கள் அடர்த்தி ஒரு சதுர கி.மீ.க்கு எவ்வளவு?",
+    "options": {
+      "A": "400",
+      "B": "576",
+      "C": "4,800",
+      "D": "4,000"
+    },
+    "answer": "D",
+    "why": "Population divided by area gives 48,000 ÷ 12 = 4,000."
+  },
+  "67": {
+    "text": "Which pair of metals forms a traditional low-melting fuse alloy?\n\nகுறைந்த வெப்பநிலையில் உருகும் மரபுவழி மின்உருகிக் கலவையில் உள்ள உலோகங்கள் எவை?",
+    "options": {
+      "A": "Copper and iron / தாமிரம், இரும்பு",
+      "B": "Lead and tin / ஈயம், வெள்ளீயம்",
+      "C": "Nickel and chromium / நிக்கல், குரோமியம்",
+      "D": "Copper and zinc / தாமிரம், துத்தநாகம்"
+    },
+    "answer": "B",
+    "why": "A lead–tin alloy melts at a relatively low temperature, interrupting the circuit."
+  },
+  "77": {
+    "text": "Which structures help a snake grip the ground during rectilinear movement?\n\nபாம்பு நேர்கோட்டில் நகரும்போது தரையைப் பற்றிக்கொள்ள உதவுபவை எவை?",
+    "options": {
+      "A": "Belly scales / வயிற்றுச் செதில்கள்",
+      "B": "Eyelids / இமைகள்",
+      "C": "Fangs / நச்சுப் பற்கள்",
+      "D": "Tongue / நாக்கு"
+    },
+    "answer": "A",
+    "why": "Muscles move the ventral scales, which grip the surface in sequence."
+  },
+  "80": {
+    "text": "In 2023, how many more elected seats did the Lok Sabha have than the Tamil Nadu Legislative Assembly (543 and 234 respectively)?\n\n2023 இல் மக்களவையின் தேர்ந்தெடுக்கப்படும் இடங்கள் 543, தமிழகச் சட்டமன்றத்தில் 234. வேறுபாடு எவ்வளவு?",
+    "options": {
+      "A": "299",
+      "B": "319",
+      "C": "309",
+      "D": "777"
+    },
+    "answer": "C",
+    "why": "543 − 234 = 309 seats."
+  },
+  "87": {
+    "text": "Which word can follow “key” to form the name of a computer input device?",
+    "options": {
+      "A": "paper",
+      "B": "door",
+      "C": "stone",
+      "D": "board"
+    },
+    "answer": "D",
+    "why": "Key + board forms keyboard. A keystone is part of an arch."
+  },
+  "95": {
+    "text": "பேச்சுவழக்கிலுள்ள “அவங்க நேத்து வந்தாங்க” என்பதன் சரியான எழுத்துவழக்கு எது?",
+    "options": {
+      "A": "அவர்கள் நாளை வந்தார்கள்.",
+      "B": "அவர்கள் நேற்று வருவார்கள்.",
+      "C": "அவர்கள் நேற்று வந்தார்கள்.",
+      "D": "அவர்கள் இன்று வருகின்றார்கள்."
+    },
+    "answer": "C",
+    "why": "“நேத்து” என்பதன் எழுத்துவழக்கு “நேற்று”. “வந்தார்கள்” என்பது இறந்தகால வினைமுற்று."
+  },
+  "96": {
+    "text": "“சென்னையில் பல கல்வி நிறுவனங்கள் உள்ளன” என்ற விடையில் இடத்தை அறிய உதவும் வினா எது?",
+    "options": {
+      "A": "பல கல்வி நிறுவனங்கள் எங்கு உள்ளன?",
+      "B": "கல்வி நிறுவனங்கள் எப்போது தொடங்கப்பட்டன?",
+      "C": "கல்வி நிறுவனங்களை நிறுவியவர் யார்?",
+      "D": "கல்வி நிறுவனங்கள் ஏன் தேவை?"
+    },
+    "answer": "A",
+    "why": "“எங்கு” என்ற வினாச்சொல்லுக்குச் “சென்னையில்” என்பது இடத்தைக் குறிக்கும் விடை."
+  },
+  "97": {
+    "text": "“மலர்ந்த பூ” என்ற தொடரில் “மலர்ந்த” என்பதன் இலக்கணக் குறிப்பு எது?",
+    "options": {
+      "A": "வினையெச்சம்",
+      "B": "பெயரெச்சம்",
+      "C": "வினைமுற்று",
+      "D": "தொழிற்பெயர்"
+    },
+    "answer": "B",
+    "why": "“மலர்ந்த” என்பது “பூ” என்ற பெயரைக் கொண்டு முடிவதால் இறந்தகாலப் பெயரெச்சம்."
+  },
+  "98": {
+    "text": "“சலசல என நீர் ஓடியது” என்ற தொடரில் “சலசல” என்பதன் இலக்கண வகை எது?",
+    "options": {
+      "A": "அடுக்குத்தொடர்",
+      "B": "உவமைத்தொகை",
+      "C": "இரட்டைக்கிளவி",
+      "D": "வினைத்தொகை"
+    },
+    "answer": "C",
+    "why": "ஒலியைக் குறிக்கும் “சலசல” என்பதைப் பிரித்தால் தனித்தனிப் பொருள் கிடைக்காது."
+  },
+  "100": {
+    "text": "ஏறுகோள் பற்றிக் குறிப்பிடும் இலக்கண நூல் எது?",
+    "options": {
+      "A": "புறப்பொருள் வெண்பாமாலை",
+      "B": "சிலப்பதிகாரம்",
+      "C": "பரிபாடல்",
+      "D": "மணிமேகலை"
+    },
+    "answer": "A",
+    "why": "புறப்பொருள் வெண்பாமாலை புறத்திணை இலக்கண நூல். சிலப்பதிகாரம் ஒரு காப்பியம்."
+  },
+  "103": {
+    "text": "How often do the hour and minute hands form a right angle in 12 hours?\n\n12 மணி நேரத்தில் கடிகாரத்தின் மணி முள்ளும் நிமிட முள்ளும் எத்தனை முறை செங்கோணத்தை உருவாக்கும்?",
+    "options": {
+      "A": "12",
+      "B": "16",
+      "C": "18",
+      "D": "22"
+    },
+    "answer": "D",
+    "why": "The minute hand gains 11 full turns in 12 hours. Each relative turn gives two right angles. The printed choices omit 22."
+  },
+  "136": {
+    "text": "Which number is the only even number in this set?\n\nகீழ்க்கண்ட எண்களில் ஒரே இரட்டை எண் எது?",
+    "options": {
+      "A": "3",
+      "B": "4",
+      "C": "5",
+      "D": "9"
+    },
+    "answer": "B",
+    "why": "Only 4 is divisible by 2. Specifying parity removes the ambiguity in the original classification."
+  }
+};
+const extended = new URLSearchParams(location.search).get('mode') === 'practice';
+const KEY = extended ? [...originalKey].map((v,i)=>v==='X'?drills[i+1]?.answer:v).join('') : originalKey;
+const total = extended ? 140 : 122;
+const STORE='clearexams-tnusrb-si-2023-b-v1'+(extended?'-practice':''),
+ $=x=>document.getElementById(x);
 const fresh=()=>({answers:Array(140).fill(null),flags:Array(140).fill(false),index:0,deadline:Date.now()+9000000,submitted:false});
 const REASONS={"14":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","15":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","35":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","38":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","42":"Both statements are historically defensible: capital moved through Penukonda to Chandragiri. Secondary mark A conflicts; final key needed.","50":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","57":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","67":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","77":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","80":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","87":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","95":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","96":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","97":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","98":"Source-linked original wording or options require resolution; refer to booklet. No practice marks.","100":"Source-specific Tamil literature attribution: secondary mark A; independent textbook/final-key confirmation needed.","103":"Clock hands form right angles 22 times per 12 hours; no printed option gives 22. No secondary highlight.","136":"4 is the only even number, but 9 is the only odd composite. Classification ambiguous; final key required."};
 const CORRECTIONS={"83":"Singular subjects joined by neither/nor take the singular verb here: was.","84":"Simple past slept takes the tag didn't he.","86":"Conventional past-tense reported speech after told uses wanted. Adapted exercise explicitly asks this construction.","89":"Once in a blue moon means very rarely.","90":"Both idiom meanings are correct.","104":"2¾ + 2½ + 1¼ = 6½ m.","113":"180 + 100 + 240 + 210 + 220 = 950; the highlighted 930 is wrong.","129":"Total = 15 + 4 − 1 = 18; new rank = 18 − 7 + 1 = 12."};
 const OVERLAYS={"108":{"text":"Which set diagram best represents leaf, seed and root?\n\nஇலை, விதை, வேர் ஆகியவற்றின் தொடர்பைச் சரியாகக் காட்டும் வரைபடம் எது?","options":{"A":"One circle inside another, third separate / ஒரு வட்டம் மற்றொன்றுக்குள், மூன்றாவது தனியாக","B":"Three circles overlapping in a chain / சங்கிலித் தொடராக மேற்பொருந்தும் மூன்று வட்டங்கள்","C":"Three separate circles / மூன்று தனித்தனி வட்டங்கள்","D":"Two separate circles inside one larger circle / பெரிய வட்டத்துக்குள் இரண்டு தனித்தனி வட்டங்கள்"}},"126":{"text":"Count the squares in the figure: two concentric axis-aligned squares, with horizontal and vertical centre lines crossing both from edge to edge of the outer square. See original diagram on PDF page 33.\n\nஒரே மையம் கொண்ட இரண்டு சதுரங்களின் மையத்தில் கிடைமட்ட மற்றும் செங்குத்துக் கோடுகள் வெளிச்சதுரத்தின் விளிம்புவரை செல்கின்றன. மூலப் படம் பக்கம் 33. சதுரங்களின் எண்ணிக்கை என்ன?","options":{"A":"12","B":"9","C":"10","D":"11"}},"130":{"text":"Which diagram best represents elephants, wolves and animals?\n\nயானைகள், ஓநாய்கள், விலங்குகள் ஆகியவற்றின் தொடர்பைச் சரியாகக் காட்டும் வரைபடம் எது?","options":{"A":"Two separate circles within a larger circle / ஒரு பெரிய வட்டத்துக்குள் இரண்டு தனித்தனி வட்டங்கள்","B":"Three circles overlapping in a chain / சங்கிலித் தொடராக மேற்பொருந்தும் மூன்று வட்டங்கள்","C":"One circle inside another, with a third crossing both / ஒரு வட்டம் மற்றொன்றுக்குள், மூன்றாவது இரண்டுடனும் மேற்பொருந்துகிறது","D":"Two overlapping circles and one separate / இரண்டு மேற்பொருந்தும் வட்டங்கள், ஒன்று தனியாக"}}};
 let state,questions;
+if(extended){
+  $('mode').textContent='140 graded practice questions';
+  $('summary').textContent='122 adapted questions and 18 supplementary exercises. Stars identify new exercises in place of withheld questions. Each correct answer earns 0.5 practice marks. Wrong or blank answers earn zero. This score is separate from the original paper and has no official status.';
+  $('switch').textContent='Return to the original session with 18 ungraded items';
+  $('switch').href='tnusrb-si-2023-quiz.html';
+  $('progress').max=140;
+  $('source').textContent='Compare with original PDF';
+  document.querySelector('.muted').textContent='Each mode saves its own answers, flags and deadline on this device when storage is available. Submit to see answers and review the starred exercises.';
+} else {
+  $('summary').textContent+=' A star marks an ungraded item.';
+}
 function valid(s){return s&&Array.isArray(s.answers)&&s.answers.length===140&&s.answers.every(a=>a===null||['A','B','C','D'].includes(a))&&Array.isArray(s.flags)&&s.flags.length===140&&s.flags.every(a=>typeof a==='boolean')&&Number.isInteger(s.index)&&s.index>=0&&s.index<140&&Number.isFinite(s.deadline)&&typeof s.submitted==='boolean'}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
-function stats(){let right=0,wrong=0;state.answers.forEach((a,i)=>{if(KEY[i]==='X')return;if(a===KEY[i])right++;else if(a)wrong++});return {right,wrong,blank:122-right-wrong,marks:right/2}}
+function stats(){let right=0,wrong=0;state.answers.forEach((a,i)=>{if(KEY[i]==='X')return;if(a===KEY[i])right++;else if(a)wrong++});return {right,wrong,blank:total-right-wrong,marks:right/2}}
 function tick(){const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));if(!left&&!state.submitted){state.submitted=true;save();render()}$('clock').textContent=state.submitted?'Submitted':String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}
-function render(){const i=state.index,q=questions[i],answered=state.answers.filter((a,n)=>a&&KEY[n]!=='X').length;$('count').textContent=answered+' / 122 practice-scorable answered';$('progress').value=answered;$('qno').textContent='Question '+(i+1)+' of 140';$('source').href=$('book').href+'#page='+q.sourcePdfPage;$('stem').textContent=q.text;$('options').replaceChildren();
-for(const a of 'ABCD'){const b=document.createElement('button');b.className='option'+(state.answers[i]===a?' chosen':'')+(state.submitted&&KEY[i]===a?' correct':'')+(state.submitted&&KEY[i]!=='X'&&state.answers[i]===a&&KEY[i]!==a?' wrong':'');b.textContent=a+'. '+q.options[a];b.setAttribute('aria-pressed',String(state.answers[i]===a));b.disabled=state.submitted;b.onclick=()=>{state.answers[i]=a;save();render()};$('options').append(b)}
-$('feedback').textContent=KEY[i]==='X'?(REASONS[i+1]+' No practice marks.') :state.submitted?('Practice answer: '+KEY[i]+' · '+(state.answers[i]===KEY[i]?'Correct':state.answers[i]?'Incorrect':'Unanswered')+(CORRECTIONS[i+1]?' · Editorial correction: '+CORRECTIONS[i+1]:'')):'';
+function render(){const i=state.index,q=questions[i],answered=state.answers.filter((a,n)=>a&&KEY[n]!=='X').length;$('count').textContent=answered+' / '+total+' practice-scorable answered';$('progress').value=answered;$('qno').textContent='Question '+(i+1)+' of 140';$('source').href=$('book').href+'#page='+q.sourcePdfPage;$('label').hidden=!(extended && drills[i+1]);
+$('stem').textContent=q.text;$('options').replaceChildren();
+for(const a of 'ABCD'){const b=document.createElement('button');b.className='option'+(state.answers[i]===a?' chosen':'')+(state.submitted&&KEY[i]===a?' correct':'')+(state.submitted&&KEY[i]!=='X'&&state.answers[i]===a&&KEY[i]!==a?' wrong':'');b.textContent=a+'. '+q.options[a];b.setAttribute('aria-pressed',String(state.answers[i]===a));b.disabled=state.submitted;b.onclick=()=>{tick();if(state.submitted)return;state.answers[i]=a;save();render()};$('options').append(b)}
+$('feedback').textContent=KEY[i]==='X'?(REASONS[i+1]+' No practice marks.') :state.submitted?('Practice answer: '+KEY[i]+' · '+(state.answers[i]===KEY[i]?'Correct':state.answers[i]?'Incorrect':'Unanswered')+(extended&&drills[i+1]?' · '+drills[i+1].why:'')+(CORRECTIONS[i+1]?' · Editorial correction: '+CORRECTIONS[i+1]:'')):'';
 $('clear').disabled=state.submitted;$('flag').disabled=state.submitted;$('flag').textContent=state.flags[i]?'Remove review flag':'Mark for review';$('prev').disabled=i===0;$('next').disabled=i===139;$('submit').disabled=state.submitted;
-$('palette').replaceChildren();for(let n=0;n<140;n++){let b=document.createElement('button');b.textContent=n+1+(KEY[n]==='X'?'*':'');b.className=(state.answers[n]?'done ':'')+(state.flags[n]?'flag ':'')+(n===i?'current':'');b.setAttribute('aria-label','Question '+(n+1)+(state.answers[n]?', answered':'')+(state.flags[n]?', marked for review':''));b.onclick=()=>go(n);$('palette').append(b)}
-const t=stats();$('result').textContent=state.submitted?'Score: '+t.marks.toFixed(2)+' / 61 practice marks · 18 withheld · '+t.right+' correct · '+t.wrong+' incorrect · '+t.blank+' unanswered':'';}
-function go(i){state.index=Math.max(0,Math.min(139,i));save();render()}
-$('prev').onclick=()=>go(state.index-1);$('next').onclick=()=>go(state.index+1);$('clear').onclick=()=>{if(!state.submitted){state.answers[state.index]=null;save();render()}};$('flag').onclick=()=>{if(!state.submitted){state.flags[state.index]=!state.flags[state.index];save();render()}};$('submit').onclick=()=>{if(!state.submitted&&confirm('Submit this paper and reveal the practice answers?')){state.submitted=true;save();render();tick()}};$('reset').onclick=()=>{if(confirm('Clear this attempt and restart the timer?')){state=fresh();save();render();tick()}};
-fetch('data/quizzes/pyq-reader-drafts/tnusrb-si-2023-open-series-b-reviewed.json').then(r=>{if(!r.ok)throw Error('Paper unavailable');return r.json()}).then(d=>{questions=d.questionCandidates.map(q=>({...q,...(OVERLAYS[q.number]||{})}));if(d.id!=='tnusrb-si-2023-open-series-b-reviewed'||d.year!==2023||questions.length!==140||!questions.every((q,i)=>q.number===i+1&&q.text?.trim()&&[...'ABCD'].every(a=>q.options[a]?.trim()))||!/^[ABCDX]{140}$/.test(KEY)||[...KEY].filter(a=>a==='X').length!==18)throw Error('Paper validation failed');try{const old=JSON.parse(localStorage.getItem(STORE));state=valid(old)?old:fresh()}catch{state=fresh()}save();$('quiz').hidden=false;$('status').hidden=true;render();tick();setInterval(tick,1000)}).catch(e=>{$('status').textContent='Cannot load this paper. '+e.message});
+$('palette').replaceChildren();for(let n=0;n<140;n++){let b=document.createElement('button');b.textContent=n+1+(originalKey[n]==='X'?'*':'');b.className=(state.answers[n]?'done ':'')+(state.flags[n]?'flag ':'')+(n===i?'current':'');b.setAttribute('aria-label','Question '+(n+1)+(state.answers[n]?', answered':'')+(state.flags[n]?', marked for review':''));b.onclick=()=>go(n);$('palette').append(b)}
+const t=stats();$('result').textContent=state.submitted?'Score: '+t.marks.toFixed(2)+(extended?' / 70 practice marks · ':' / 61 practice marks · 18 withheld · ')+t.right+' correct · '+t.wrong+' incorrect · '+t.blank+' unanswered':'';
+if(extended&&state.submitted){
+  const extra=Object.keys(drills).filter(n=>state.answers[n-1]===KEY[n-1]).length;
+  $('result').textContent+=' · Adapted questions '+(t.right-extra)+'/122 correct · Supplementary exercises '+extra+'/18 correct';
+}
+}
+function go(i){tick();state.index=Math.max(0,Math.min(139,i));save();render()}
+$('prev').onclick=()=>go(state.index-1);$('next').onclick=()=>go(state.index+1);$('clear').onclick=()=>{tick();if(!state.submitted){state.answers[state.index]=null;save();render()}};$('flag').onclick=()=>{tick();if(!state.submitted){state.flags[state.index]=!state.flags[state.index];save();render()}};$('submit').onclick=()=>{tick();if(!state.submitted&&confirm('Submit this paper and reveal the practice answers?')){state.submitted=true;save();render();tick()}};$('reset').onclick=()=>{if(confirm('Clear this attempt and restart the timer?')){state=fresh();save();render();tick()}};
+fetch('data/quizzes/pyq-reader-drafts/tnusrb-si-2023-open-series-b-reviewed.json').then(r=>{if(!r.ok)throw Error('Paper unavailable');return r.json()}).then(d=>{questions=d.questionCandidates.map(q=>({...q,...(OVERLAYS[q.number]||{}),...(extended?drills[q.number]:{})}));if(d.id!=='tnusrb-si-2023-open-series-b-reviewed'||d.year!==2023||questions.length!==140||!questions.every((q,i)=>q.number===i+1&&q.text?.trim()&&[...'ABCD'].every(a=>q.options[a]?.trim()))||!/^[ABCDX]{140}$/.test(KEY)||[...KEY].filter(a=>a==='X').length!==(extended?0:18)||!Object.keys(drills).every(n=>originalKey[n-1]==='X')||Object.keys(drills).length!==18)throw Error('Paper validation failed');try{const old=JSON.parse(localStorage.getItem(STORE));state=valid(old)?old:fresh()}catch{state=fresh()}save();$('quiz').hidden=false;$('status').hidden=true;render();tick();setInterval(tick,1000)}).catch(e=>{$('status').textContent='Cannot load this paper. '+e.message});
 </script></body></html>
