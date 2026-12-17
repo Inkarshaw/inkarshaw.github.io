@@ -33,7 +33,7 @@ assert.match(editor,/kind:'clearexams-local-original-transcription'/);
 assert.match(editor,/records\[String\(current\)\]/,'Source question numbers must index drafts');
 assert.ok(!editor.includes('innerHTML'),'Do not interpolate original text as arbitrary HTML');
 assert.ok(!editor.includes('XMLHttpRequest')&&!editor.includes("method:'POST'"),'No backend transmission');
-assert.match(hub,/pyq-digitize\.html/,'PYQ hub must link to the new staging tool');
+assert.doesNotMatch(hub,/pyq-digitize\.html/,'Staging tools stay separate from candidate practice');
 new vm.Script(editor,{filename:'assets/js/pyq-digitize.js'});
 const ctx={window:{}};
 vm.runInNewContext(schema,ctx,{timeout:1000});

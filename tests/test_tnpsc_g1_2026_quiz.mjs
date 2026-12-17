@@ -162,5 +162,5 @@ assert.equal(idsHtml.length,new Set(idsHtml).size,'No duplicate HTML IDs');
 for(const x of new Set(refs))assert.ok(idsHtml.includes(x),'Referenced UI element '+x+' exists');
 new vm.Script(js,{filename:'assets/js/tnpsc-g1-2026-quiz.js'});
 for(const path of ['pyq-hub.html','tnpsc.html','sitemap.xml'])assert.match(read(path),/tnpsc-g1-2026-quiz\.html/);
-assert.match(read('pyq-hub.html'),/Group I 2011 original-paper quiz/,'Retain earlier Group I 2011 session');
+assert.match(read('pyq-hub.html'),/tnpsc-g1-2011-quiz\.html/);
 console.log('PASS TNPSC Group I 2026: 200 study positions, two independently illustrated secondary-checked figures and editorial Tamil readings, 0 official mapped answer keys.');

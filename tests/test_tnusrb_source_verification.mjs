@@ -57,7 +57,7 @@ assert.match(html,/fetch\(path,\{cache:'no-store'\}\)/,'Live data, not hand-code
 assert.doesNotMatch(html,/innerHTML/,'Never insert untrusted source question text into HTML');
 const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(ids.length,new Set(ids).size,'No duplicate HTML IDs');
-assert.match(read('pyq-hub.html'),/tnusrb-source-verification\.html/,'Hub exposes verified source gap tracker');
+assert.ok(!read('pyq-hub.html').includes('tnusrb-source-verification.html'),'Separate editorial checks from quiz listings');
 assert.match(read('tnusrb\/previous_year_questions.html'),/\.\.\/tnusrb-source-verification\.html/,'Year archive links the source tracker');
 assert.match(read('sitemap.xml'),/tnusrb-source-verification\.html/,'SEO sitemap includes status page');
 console.log('PASS TNUSRB Open Candidates: 2010 140; 2015 140 with six comparison-only ungraded graph items; 2020 140 with Q114–116 recovered from a Series C scan; no unsupported marks.');

@@ -97,6 +97,7 @@
 #capf-pyq,#afcat-pyq,#filterHeading{scroll-margin-top:90px}
 @media(max-width:800px){.pyq-exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){.pyq-exam-grid{gap:8px}.pyq-exam-tile{padding:13px 10px;min-height:94px}}
+#fallbackPapers[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="assets/css/mobile-navigation.css">
 <link rel="stylesheet" href="assets/css/clear-pathways.css"></head>
@@ -116,7 +117,7 @@
   <a class="pyq-exam-tile" href="#capf-pyq"><strong>CAPF</strong><small>Assistant Commandants · official papers</small></a>
   <a class="pyq-exam-tile" href="#afcat-pyq"><strong>AFCAT</strong><small>Official model papers · PYQs pending</small></a>
 </nav>
-<div class="pyq-links"><a href="tnpsc-group1-pyq.html">Group I · All years</a><a href="pyq-typed-library.html">All quizzes</a></div>
+<div class="pyq-links"><a href="tnpsc-group1-pyq.html">Group I · All years</a><a href="pyq-typed-library.html">Explore all exams, years and text coverage</a></div>
 </section>
 <section aria-labelledby="filterHeading"><h2 id="filterHeading" class="pyq-section-title">Find an exam and year</h2>
 <div class="pyq-bar">
@@ -131,6 +132,27 @@
 
 <section aria-labelledby="resultsHeading"><h2 id="resultsHeading" class="pyq-section-title">Year-wise paper collection</h2>
 <div class="pyq-items" id="pyqItems"><p>Loading question-paper index…</p></div>
+<nav id="fallbackPapers" class="pyq-links" hidden aria-label="Quick links when the catalogue is unavailable">
+<a href="tnpsc-g4-typed-review.html?year=2025">TNPSC Group IV · General Tamil / GS · 2025</a>
+<a href="tnpsc-g4-typed-review.html?year=2024">TNPSC Group IV · General Tamil / GS · 2024</a>
+<a href="tnpsc-g4-2022-quiz.html">TNPSC Group IV · General Tamil / GS · 2022</a>
+<a href="tnpsc-g4-typed-review.html?year=2019">TNPSC Group IV · General Tamil / GS · 2019</a>
+<a href="tnpsc-g4-typed-review.html?year=2018">TNPSC Group IV · General Tamil / GS · 2018</a>
+<a href="tnpsc-g4-typed-review.html?year=2016">TNPSC Group IV · General Tamil / GS · 2016</a>
+<a href="tnpsc-g4-typed-review.html?year=2014">TNPSC Group IV · General Tamil / GS · 2014</a>
+<a href="tnpsc-g4-typed-review.html?year=2013">TNPSC Group IV · General Tamil / GS · 2013</a>
+<a href="tnpsc-g4-typed-review.html?year=2012">TNPSC Group IV · General Knowledge / Tamil · 2012</a>
+<a href="tnpsc-g1-2011-quiz.html">TNPSC Group I Prelims · Series D · 2011</a>
+<a href="tnusrb-si-2020-quiz.html">TNUSRB SI Open · Series C · 2020</a>
+<a href="tnusrb-si-2015-quiz.html">TNUSRB SI Open Candidates · 2015</a>
+<a href="tnusrb-si-2010-quiz.html">TNUSRB SI Open · Type A · 2010</a>
+<a href="tnusrb-si-2025-quiz.html">TNUSRB SI Open Candidates · Series B · 2025</a>
+<a href="tnusrb-si-2022-quiz.html">TNUSRB SI Open Candidates · Series C · 2022</a>
+<a href="tnusrb-si-2023-quiz.html">TNUSRB SI Open Candidates · Series B · 2023</a>
+<a href="tnusrb-si-2020-series-compare.html">Compare SI 2020 series</a>
+<a href="tnpsc-g1-2026-quiz.html">Group I 2026 · Study edition</a>
+<a href="pyq-original-paper.html">PDF practice</a>
+</nav>
 <button type="button" id="showMorePapers" class="pyq-more-btn" hidden>Show more papers</button>
 <p id="emptyState" hidden>No matching year-wise entries found. Try a different board or year.</p></section>
 <section class="pyq-note" id="capf-pyq" aria-labelledby="capfHeading">
@@ -146,7 +168,7 @@
 <section aria-labelledby="moreHeading"><h2 id="moreHeading" class="pyq-section-title">Other exam boards and original sources</h2>
 <div class="pyq-note"><p><strong>SSC:</strong> <a href="https://ssc.gov.in/home/answer-key" target="_blank" rel="noopener noreferrer">official answer-key notices</a> may contain response sheets, often with limited access. <strong>Railways:</strong> <a href="https://www.rrbcdg.gov.in/" target="_blank" rel="noopener noreferrer">RRB official website</a> provides recruitment-specific CBT and answer-key notices. <strong>IBPS banking exams:</strong> <a href="https://www.ibps.in/index.php/faq/" target="_blank" rel="noopener noreferrer">IBPS says it does not provide actual papers or official answer keys</a>. Memory-based reconstruction must be labelled separately, not as an official paper.</p></div>
 </section>
-<section class="pyq-note"><strong>More preparation:</strong><div class="pyq-links"><a href="pyq-full-quiz.html">Mixed previous-year practice</a><a href="tnusrb/previous_year_questions.html">TNUSRB legacy papers</a><a href="syllabus.html">Syllabus notes</a><a href="dashboard.html">Track progress</a></div></section>
+<section class="pyq-note"><strong>More preparation:</strong><div class="pyq-links"><a href="pyq-full-quiz.html">Mixed previous-year practice</a><a href="tnusrb/previous_year_questions.html">TNUSRB legacy papers</a><a href="tnpsc-group1-syllabus.html">Group I syllabus</a><a href="pyq-bulk-reader.html">Paper reader</a><a href="syllabus.html">Syllabus notes</a><a href="dashboard.html">Track progress</a></div></section>
 </main>
 <footer class="footer">© 2026 ClearExams · Plan • Learn • Practise • Analyse • Revise</footer>
 <script src="assets/js/pyq-paper-cards.js"></script>
@@ -305,7 +327,7 @@ $("clearFilters").addEventListener("click",()=>{visibleLimit=12;filters.search.v
   const matchingPaper=[...filters.exam.options].find(o=>o.value&&o.value.toLowerCase()===requestedPaper);
   if(matchingPaper){filters.exam.value=matchingPaper.value;updateChoices();}
   if(initial.has("year"))filters.year.value=initial.get("year");render();
- }catch(error){$("pyqItems").textContent="Year-wise catalog could not load. Use the TNPSC, TNUSRB and UPSC official links below.";const block=document.createElement("p");block.className="pyq-links";for(const [name,url] of [["TNPSC","https://tnpsc.gov.in/english/answerkeys.aspx"],["TNUSRB","https://www.tnusrb.tn.gov.in/archivesquestionpapers-tnusrb.php"],["UPSC","https://www.upsc.gov.in/examinations/previous-question-papers"]]){const a=document.createElement("a");a.href=url;a.textContent=name+" official papers ↗";block.append(a)}$("pyqItems").append(block);$("catalogStats").textContent="Official archives remain available; the ClearExams index could not be loaded."}
+ }catch(error){$("fallbackPapers").hidden=false;$("pyqItems").textContent="Year-wise catalog could not load. Use the TNPSC, TNUSRB and UPSC official links below.";const block=document.createElement("p");block.className="pyq-links";for(const [name,url] of [["TNPSC","https://tnpsc.gov.in/english/answerkeys.aspx"],["TNUSRB","https://www.tnusrb.tn.gov.in/archivesquestionpapers-tnusrb.php"],["UPSC","https://www.upsc.gov.in/examinations/previous-question-papers"]]){const a=document.createElement("a");a.href=url;a.textContent=name+" official papers ↗";block.append(a)}$("pyqItems").append(block);$("catalogStats").textContent="Official archives remain available; the ClearExams index could not be loaded."}
 })();
 </script>
 </body>

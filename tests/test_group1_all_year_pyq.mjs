@@ -74,10 +74,10 @@ for(const y of [2014,2013,2010,2009,2007]){
 assert.match(page,/data\/quizzes\/tnpsc-group1-all-years\.json/);
 assert.match(page,/tnpsc-group1-syllabus\.html/);
 assert.match(page,/descriptive-questions\.html/);
-assert.match(page,/PDF answer sheet opens the source beside a separate set of answer buttons/i);
+assert.doesNotMatch(page,/PDF answer sheet|Earlier study edition/);
 assert.match(page,/all 200 questions/i);
-assert.match(page,/Each paper follows the original question numbers/i);
-assert.match(page,/link\('English and Tamil edition',x\.bilingualSourceTypedUrl/);
+assert.match(page,/Original Question Paper/);
+assert.match(page,/hasBilingual\(x\)\?'English & Tamil'/);
 const hub=read('pyq-hub.html');
 const merge=hub.slice(hub.indexOf('function mergeGroupI('),hub.indexOf('let visibleLimit='));
 const indexYearRows=JSON.parse(read('data/quizzes/pyq-yearwise-catalog.json')).entries;
@@ -95,10 +95,10 @@ for(const row of cards){
 }
 const badIndex={schemaVersion:1,entries:[{...keyByYear.get(2024),typedUrl:'invalid',bilingualSourceTypedUrl:'invalid'}]};
 assert.equal(mergeGroupI([],badIndex).length,0);
-assert.match(page,/2015 questions<\/a>/);
+assert.match(page,/link\('Start Quiz',fullPath,true\)/);
 assert.equal(keyByYear.get(2015).typedQuestionCount,200);
 assert.equal(keyByYear.get(2015).fullPracticeUrl,'pyq-group1-2015-full.html');
-assert.match(page,/Source gaps/);
+assert.match(page,/Original papers/);
 assert.match(read('pyq-hub.html'),/href="tnpsc-group1-pyq\.html"/);
 assert.match(read('tnpsc-group1-syllabus.html'),/href="tnpsc-group1-pyq\.html"/);
 assert.match(read('sitemap.xml'),/tnpsc-group1-pyq\.html/);

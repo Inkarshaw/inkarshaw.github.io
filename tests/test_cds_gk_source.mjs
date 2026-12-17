@@ -524,7 +524,7 @@ assert.deepEqual(seriesBSecondPass.flatMap((v,i)=>v==='X'?[i+1]:[]),[53]);
 
 // Source filter must include manually transcribed scan items as well as OCR scans.
 assert.ok(js.includes("source==='scan'?p.sourceMode.includes('scan'):p.sourceMode.includes('pdf-text')"));
-assert.ok(js.includes("Manually transcribed English scan (not officially verified)"));
+assert.ok(js.includes("Provisional answer key"));
 for(const id of ['cds-ii-2019-gk','cds-i-2020-gk']){
  const e=idx.paperStatuses.find(x=>x.id===id);
  assert.ok(e.sourceMode.includes('scan'));

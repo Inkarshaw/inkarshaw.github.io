@@ -74,7 +74,7 @@ for(const exam of ["CGL","CHSL"]) for(const year of [2024,2025]){
  assert.equal(record.access,"login-or-limited");
  assert.ok(!record.quiz,"No invented full-paper quiz");
 }
-assert.ok(hub.includes("No typed ClearExams quiz or automatic score is claimed."));
+assert.ok(hub.includes('Candidate login or limited access window may apply.'));
 
 const railwayRefs=JSON.parse(read("data/quizzes/railway-pyq-reference-catalog.json"));
 assert.equal(railwayRefs.referenceOnly,true);assert.equal(railwayRefs.gradingEnabled,false);
