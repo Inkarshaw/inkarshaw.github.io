@@ -90,7 +90,7 @@ assert.equal(stemsAfter,300);
 assert.equal(optionsBefore,152);
 assert.equal(optionsAfter,167);
 assert.equal(count,20);
-const html=read('pyq-typed-library.html');
+const html=read('_review/pyq-transcription.html');
 assert.match(html,/300 of 300 A–D option sets/);
 assert.match(html,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 assert.match(read('assets/js/pyq-bulk-reader.js'),/visual-study-recovery-2026-11-24-gs-161-180\.json/);

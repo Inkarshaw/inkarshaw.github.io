@@ -99,7 +99,7 @@ assert.equal(apply(original,bad).added,0,'Do not accept any scoring-enabled over
 const badSource=structuredClone(original);
 badSource.source='https://example.invalid/not-the-original.pdf';
 assert.equal(apply(badSource,latest).added,0,'The exact original official PDF is required');
-const lib=read('pyq-typed-library.html');
+const lib=read('_review/pyq-transcription.html');
 assert.match(lib,/All 300 original-numbered positions now have readable English study stems/);
 assert.match(lib,/300 of 300 A–D option sets/);
 const reader=read('assets/js/pyq-bulk-reader.js');

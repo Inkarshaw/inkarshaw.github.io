@@ -122,7 +122,7 @@ changedStem.questions.find(q=>q.number===101).text='different source text unexpe
 changedStem.questions.find(q=>q.number===101).sourceStatus='machine-split-partial-unverified';
 assert.equal(apply(changedStem,reviewed).added,0,
  'A reviewed overlay must never overwrite arbitrary nonmatching text');
-const lib=read('pyq-typed-library.html');
+const lib=read('_review/pyq-transcription.html');
 assert.match(lib,/300 of 300 A–D option sets/);
 assert.match(lib,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 const reader=read('assets/js/pyq-bulk-reader.js');

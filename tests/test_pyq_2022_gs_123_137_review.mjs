@@ -135,7 +135,7 @@ const mismatched={
  }))
 };
 assert.equal(apply(mismatched,current).added,0,'Exact source PDF link required');
-const lib=read('pyq-typed-library.html');
+const lib=read('_review/pyq-transcription.html');
 assert.match(lib,/300 of 300 A–D option sets/);
 assert.match(lib,/All numbered option sets are present, but Q40 General English retains an unusual sentence and Group IV Q195 has ambiguous arithmetic notation/);
 const reader=read('assets/js/pyq-bulk-reader.js');

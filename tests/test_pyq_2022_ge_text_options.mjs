@@ -93,7 +93,7 @@ assert.match(reader,/text-source-editorial-study-not-verbatim/);
 assert.match(reader,/stored-text-only/);
 assert.match(reader,/text-study-recovery-2026-11-24-ge-a\.json/);
 assert.match(reader,/text-study-recovery-2026-11-24-ge-b\.json/);
-const html=read('pyq-typed-library.html');
+const html=read('_review/pyq-transcription.html');
 assert.match(html,/100 of 100 provisionally readable A–D sets/);
 assert.match(html,/300 of 300 A–D option sets/);
 assert.match(html,/Q40 General English retains an unusual sentence/);
