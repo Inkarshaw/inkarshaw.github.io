@@ -41,8 +41,6 @@ function showOnly(section) {
 }
 function setNotice() {
  const provisionalCount = bank.questions.filter(provisional).length;
- const allCount = bank.questions.filter(q => q.scoringStatus === 'ungraded_all_options_accepted').length;
- const figureCount = bank.questions.filter(q => q.scoringStatus === 'ungraded_missing_original_figure').length;
  $('heading').textContent = 'TNUSRB Police Constable ' + year + ' · Booklet ' + bank.bookletSeries;
  document.title = 'TNUSRB PC ' + year + ' PYQ Study Quiz | ClearExams';
  document.querySelectorAll('.papers a[data-year]').forEach(link => {
@@ -55,18 +53,26 @@ function setNotice() {
   (bank.questionCount - provisionalCount) + ' ungraded',
   'Booklet ' + bank.bookletSeries]
   .forEach(message => $('meta').append(newElement('span', message)));
- if (year === '2022') {
-  $('sourceNote').textContent = '2022 Booklet A: the supplied final key supports indicative scoring only for ' + provisionalCount +
-  ' questions. ' + allCount + ' all-options-accepted entries and ' + figureCount +
-  ' figure-dependent entries without reproduced original artwork are ungraded. Tamil study text and tables are normalized, not certified as verbatim official wording.';
-  $('sourceNote').classList.add('verified');
- } else {
-  const disputes = bank.questions.filter(q => q.studyAnswerReliability === 'disputed').length;
-  $('sourceNote').textContent = year + ' Booklet ' + bank.bookletSeries +
-   ': all 80 questions can be answered, but study answers come from an unverified workbook, not an official final key. ' +
-   disputes + ' contested worked answers are withheld from answer review; those questions remain playable. ' +
-   'No exam marks or correct/incorrect claims are made. Some original figures are not yet reproduced.';
+ $('sourceNote').textContent = bank.sourceKeyNote + ' Original figures open full size. Tamil wording is normalized for practice.';
+ if (bank.keyMirror) {
+  const link = newElement('a', ' View mirrored final key');
+  link.href = bank.keyMirror;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  $('sourceNote').append(link);
  }
+}
+function addFigure(q, container) {
+ if (!q.figureRef) return;
+ const link = newElement('a');
+ link.href=q.figurePath; link.target='_blank'; link.rel='noopener noreferrer';
+ const image = newElement('img');
+ image.alt='Q'+q.number+' · '+q.figureRef+' · Open full-size scan';
+ image.src=q.figurePath;
+ image.style.cssText='display:block;width:100%;max-width:1060px;height:auto;margin:12px auto';
+ image.loading='lazy';
+ link.append(image);
+ container.append(link);
 }
 function drawPalette() {
  const palette = $('palette'); palette.replaceChildren();
@@ -91,16 +97,8 @@ function drawQuestion() {
  $('section').textContent = q.section + ' · ' + q.topic + (provisional(q) ? ' · provisional key' : ' · ungraded');
  $('questionText').textContent = q.question;
  $('questionSource').replaceChildren(newElement('span', 'Source: ' + q.source));
- if (q.figureRef) {
-  $('questionSource').append(newElement('p', 'Original figure reference: ' + q.figureRef +
-   '. The source visual is not reproduced here; interpret this question using the original paper. ' +
-   (provisional(q) ? '' : 'This item is not graded.')));
- }
- if (q.editorialNote) $('questionSource').append(newElement('p', 'Editorial note: ' + q.editorialNote));
+ addFigure(q, $('questionSource'));
  if (q.sourceCaution) $('questionSource').append(newElement('p', 'Source limitation: ' + q.sourceCaution));
- if (q.studyAnswerReliability === 'disputed') {
-  $('questionSource').append(newElement('p', 'Source dispute: this worked answer is withheld from review and earns no marks. The original text and choices are preserved for comparison.'));
- }
  if (q.figureRef && bank.sourcePaperUrl) {
   const page = /PDF p\.\s*(\d+)/i.exec(q.source);
   const link = newElement('a', 'Open externally hosted 2022 source PDF' + (page ? ' near page ' + page[1] : ''));
@@ -126,21 +124,8 @@ function drawQuestion() {
  drawPalette();
 }
 function explanationText(q) {
- if (q.studyAnswerReliability === 'disputed') {
-  return 'Ungraded source dispute: the workbook answer is ambiguous, contradictory or insufficiently supported. No choice is endorsed and no marks are awarded.';
- }
- if (q.scoringStatus === 'ungraded_unverified_final_key') {
-  return 'Unofficial worked-study answer from the supplied workbook: ' +
-   (q.studyAnswer.join(' / ') || 'not stated') +
-   '. Original-board final key not verified. No exam marks awarded.';
- }
- if (q.scoringStatus === 'ungraded_missing_original_figure') {
-  return 'Ungraded: original figure ' + q.figureRef +
-   ' has not been reproduced or visually reconciled. Source-key letters are not treated as certified correctness.';
- }
- if (q.scoringStatus === 'ungraded_all_options_accepted') {
-  return 'Ungraded: the supplied final key accepts all choices. This is excluded from indicative marking.';
- }
+ if (q.scoringStatus === 'ungraded_all_options_accepted') return 'Ungraded · All four answers were accepted in the key.';
+ if (!provisional(q)) return 'Ungraded · The wording or workbook solution is disputed. No answer is endorsed.';
  const selected = answers[q.number];
  const accepted = q.acceptedAnswers;
  if (!selected) return 'Not answered. Accepted for provisional practice marks: ' + accepted.join(' / ') + '.';
@@ -153,12 +138,9 @@ function explain(q, target, includeReason) {
  target.append(newElement('p', explanationText(q)));
  if (!includeReason) return;
  if (q.editorialNote) target.append(newElement('p', 'Source caution: ' + q.editorialNote));
- if (q.studyAnswerReliability === 'disputed') {
-  target.append(newElement('p', 'Option-by-option worked solutions are withheld until the source wording and key can be independently resolved. The question remains available to practise.'));
+ if (!provisional(q)) {
+  target.append(newElement('p','Option-by-option worked solutions are withheld for excluded items.'));
   return;
- }
- if (q.scoringStatus === 'ungraded_missing_original_figure') {
-  target.append(newElement('p', 'Option explanations are withheld until the exact source figure is compared.')); return;
  }
  const list = newElement('ul');
  for (const letter of letters) list.append(newElement('li', letter + ': ' + q.optionExplanations[letter]));
@@ -180,12 +162,16 @@ function openResult() {
   const panel = newElement('details');
   const state = provisional(q) ? (
    answers[q.number] ? (q.acceptedAnswers.includes(answers[q.number]) ? 'Indicative correct' : 'Indicative incorrect') : 'Unanswered'
-  ) : (q.studyAnswerReliability === 'disputed' ? 'Ungraded · source dispute' : 'Ungraded');
+  ) : (q.scoringStatus === 'ungraded_source_dispute' ? 'Ungraded · source dispute' : 'Ungraded · all accepted');
   panel.append(newElement('summary', 'Q' + q.number + ' · ' + state +
    ' · Chosen: ' + (answers[q.number] || '—') + (flags[q.number] ? ' · flagged' : '')));
   const body = newElement('div', undefined, 'resultBody');
   body.append(newElement('p', q.question));
-  explain(q, body, true);
+  addFigure(q, body);
+  for (const letter of letters) body.append(newElement('p',letter+'. '+q.options[letter]));
+  const review=newElement('div');
+  explain(q, review, true);
+  body.append(review);
   panel.append(body); list.append(panel);
  }
 }
@@ -201,20 +187,23 @@ function validateBank(data) {
    !q.optionExplanations || letters.some(letter=>!String(q.optionExplanations[letter]||'').trim())) {
    throw Error('Incomplete question Q' + (i+1));
   }
-  if (q.studyAnswerReliability !== undefined &&
-      (q.studyAnswerReliability !== 'disputed' || year === '2022' ||
-       q.scoringStatus !== 'ungraded_unverified_final_key' || !String(q.editorialNote||'').trim())) {
-   throw Error('Invalid disputed-answer review guard Q'+q.number);
-  }
-  if (q.scoringStatus==='provisional_key') {
-   if (year!=='2022' || q.figureRef || !q.acceptedAnswers.length ||
-    q.acceptedAnswers.some(letter=>!letters.includes(letter))) throw Error('Unsafe graded answer Q'+q.number);
+  if (q.figureRef && (!/^F(0[1-9]|1[0-4])$/.test(q.figureRef) || q.figurePath!=='assets/tnusrb-pc/'+q.figureRef+'.webp')) throw Error('Invalid figure for Q'+q.number);
+  const disputed = q.studyAnswerReliability === 'disputed';
+  if (disputed && (!q.editorialNote || provisional(q))) throw Error('Invalid disputed-answer review guard Q'+q.number);
+  if (year !== '2022') {
+   const key=q.mirrorToken;
+   if (![...letters,'X'].includes(key)) throw Error('Missing key Q'+q.number);
+   const status=key==='X'?'ungraded_all_options_accepted':
+     disputed || q.studyAnswer.length!==1 || q.studyAnswer[0]!==key?'ungraded_source_dispute':'provisional_key';
+   if (q.scoringStatus!==status || (provisional(q)?q.acceptedAnswers.length!==1 || q.acceptedAnswers[0]!==key:q.acceptedAnswers.length!==0)) throw Error('Key mismatch Q'+q.number);
+  } else if ([17,25].includes(q.number) ? q.scoringStatus!=='ungraded_all_options_accepted' : !provisional(q)) throw Error('Unexpected 2022 status');
+  if (provisional(q)) {
+   if (!q.acceptedAnswers.length || q.acceptedAnswers.length>2 || q.acceptedAnswers.some(a=>!letters.includes(a))) throw Error('Unsafe graded answer Q'+q.number);
    scored++;
-  } else if (year!=='2022' && (q.scoringStatus!=='ungraded_unverified_final_key'||q.acceptedAnswers.length)) {
-   throw Error('Unofficial key must not score Q'+q.number);
   }
  });
- if (scored!==(year==='2022'?141:0)) throw Error('Scoring audit failed');
+ const [series,expected] = {2019:['B',62],2020:['D',74],2022:['A',148]}[year];
+ if (data.bookletSeries!==series || scored!==expected || data.provisionallyScorable!==expected || data.ungraded!==count-expected) throw Error('Scoring audit failed');
 }
 $('start').addEventListener('click', () => { mode = $('mode').value==='exam'?'exam':'practice'; finished = false; save(); drawQuestion(); });
 $('restart').addEventListener('click', () => {

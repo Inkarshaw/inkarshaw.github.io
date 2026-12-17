@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json = p => JSON.parse(read(p));
-const years = [{year:2019,count:80,scored:0,figures:[56,60],series:'B'},
- {year:2020,count:80,scored:0,figures:[56,58,67,68,69,75,76,79],series:'D'},
- {year:2022,count:150,scored:141,figures:[48,51,65,66,67,68,69],series:'A'}];
+const years = [{year:2019,count:80,scored:62,figures:[56,60],series:'B'},
+ {year:2020,count:80,scored:74,figures:[56,58,67,68,69,75,76,79],series:'D'},
+ {year:2022,count:150,scored:148,figures:[48,51,65,66,67,68,69],series:'A'}];
 const cat=json('data/quizzes/tnusrb-pc-catalog.json');
 assert.equal(cat.schemaVersion,1);
 assert.equal(cat.entries.length,3);
@@ -33,7 +33,7 @@ for(const meta of years){
   'Contested workbook answers must be explicitly identified for '+meta.year);
  for (const n of disputed) {
   const item=d.questions[n-1];
-  assert.equal(item.scoringStatus,'ungraded_unverified_final_key');
+  assert.ok(['ungraded_source_dispute','ungraded_all_options_accepted'].includes(item.scoringStatus));
   assert.deepEqual(item.acceptedAnswers,[]);
   assert.ok(item.editorialNote?.length>20,'Source dispute explanation required at Q'+n);
  }
@@ -46,15 +46,24 @@ for(const meta of years){
   }
   assert.ok(Array.isArray(q.acceptedAnswers));
   assert.ok(Array.isArray(q.studyAnswer));
+  if(q.figureRef){
+   assert.equal(q.figurePath,'assets/tnusrb-pc/'+q.figureRef+'.webp');
+   const img=readFileSync(new URL('../'+q.figurePath,import.meta.url));
+   assert.equal(img.toString('ascii',8,12),'WEBP');
+   assert.ok(img.length>1000);
+  }
   if(meta.year!==2022){
-   assert.deepEqual(q.acceptedAnswers,[],'No official scoring letter for '+meta.year+' Q'+q.number);
-   assert.equal(q.scoringStatus,'ungraded_unverified_final_key');
+   const mirror=meta.year===2019?'BCBDADACADDBAXAABDCDDACDBCCBAXBBACBBABXACCXACCCABABDABBXBDCCCABAABCCAXDBDBXADCCA':'CADXAAABDCCBBBCAAAAABCDDAACACBBDBXCDABACBBABBBCBCABACDDCBCCCDBCDBDBBCBBBDBABCDAD';
+   const key=mirror[q.number-1];
+   assert.equal(q.mirrorToken,key);
+   const blocked=disputed.includes(q.number)||key==='X'||q.studyAnswer.join('')!==key;
+   assert.deepEqual(q.acceptedAnswers,blocked?[]:[key]);
+   assert.equal(q.scoringStatus,key==='X'?'ungraded_all_options_accepted':blocked?'ungraded_source_dispute':'provisional_key');
    assert.ok(q.studyAnswer.every(a=>['A','B','C','D'].includes(a)));
   }else{
    assert.deepEqual(q.studyAnswer,[]);
    assert.ok(q.acceptedAnswers.length>0 && q.acceptedAnswers.every(a=>['A','B','C','D'].includes(a)));
-   if(q.figureRef) assert.equal(q.scoringStatus,'ungraded_missing_original_figure','Do not score a missing figure');
-   else if([17,25].includes(q.number)) assert.equal(q.scoringStatus,'ungraded_all_options_accepted','No mark for ALL');
+   if([17,25].includes(q.number)) assert.equal(q.scoringStatus,'ungraded_all_options_accepted','No mark for ALL');
    else assert.equal(q.scoringStatus,'provisional_key','Other 2022 items are provisionally marked');
   }
  }
@@ -73,7 +82,7 @@ assert.deepEqual(q(48).acceptedAnswers,['B','C']);
 assert.deepEqual(q(108).acceptedAnswers,['A','B']);
 assert.equal(q(108).scoringStatus,'provisional_key');
 assert.equal(all,310);
-assert.equal(scoredTotal,141);
+assert.equal(scoredTotal,284);
 const html=read('tnusrb-pc-quiz.html'),js=read('assets/js/tnusrb-pc-quiz.js');
 for(const value of ['id="questionText"','id="palette"','id="feedback"','id="resultList"','id="start"','id="finish"','id="check"','id="prev"','id="next"','id="mode"','tnusrb-pc-quiz.js']){
  assert.ok(html.includes(value),'Missing quiz UI '+value);
@@ -96,4 +105,4 @@ assert.ok(typedLibrary.includes('UPSC CDS — 17 General Knowledge text papers i
 assert.ok(typedLibrary.includes('tnusrb')||typedLibrary.includes('TNUSRB'),'TNUSRB must remain discoverable');
 assert.ok(lib.includes("fetchJSON('data/quizzes/tnusrb-pc-catalog.json')"),'Three police constable papers must remain loaded');
 assert.ok(read('sitemap.xml').includes('/tnusrb-pc-quiz.html'));
-console.log('PASS TNUSRB PC: 310 questions / 3 booklets / 141 provisional marks; 2019–2020 entirely ungraded; 2022 source-figure and ALL exclusions enforced.');
+console.log('PASS TNUSRB PC: 310 questions, 284 provisional grades, 26 exclusions and all source diagrams.');
