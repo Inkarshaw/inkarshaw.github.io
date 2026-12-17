@@ -41,7 +41,7 @@ button:disabled{opacity:.4}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.timer-setting{display:flex;align-items:center;gap:7px;font-weight:760}.timer-setting input{accent-color:#1463ff;width:18px;height:18px}.clock{font-weight:800;color:#7e4a0c;background:#fff4dc;border-radius:7px;padding:7px 12px}
 #count{font-size:.87rem;color:var(--muted)}
 .answer-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin:20px 0}
-.answer-summary span{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:.85rem}
+.answer-summary button{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:.85rem}
 .grade-correct{background:#e5f5e9;border-color:#abd8bd!important;color:#165b3f}
 .grade-incorrect{background:#ffedf0;border-color:#eac0c9!important;color:#8e2d3d}
 .grade-ungraded{background:#fff6dd;border-color:#e9d398!important;color:#765714}
@@ -136,6 +136,7 @@ button:disabled{opacity:.4}
 <p class="lead">Practise 200 original questions from TNPSC Group I or Group IV, preserving the exact numbered paper in TNPSC’s official PDF. Record your answers using the matching A–D or A–E controls; no upload is required.</p>
 <p class="note"><strong>Read the exact published paper.</strong> The official TNPSC PDF displays the original question wording, options and diagrams; the answer panel records your selections against the same original question numbers. The paper is not copied or transcribed into ClearExams. Indicative marks appear only where a separately checked, matching official final key is available; otherwise the page saves answers without scoring.</p>
 <section id="paperPicker" class="card"><h2>Choose an original paper</h2><p id="loading" role="status">Loading official papers…</p><div id="papers"></div></section>
+<p role="alert" id="storageWarning" hidden>Progress could not be saved. Keep this tab open and copy your result before leaving.</p>
 <section id="answerSheet" class="card quiz-shell" hidden>
 <div class="topline"><div><span class="eyebrow">Full-paper quiz · Official-PDF companion</span><h2 id="examTitle">Original paper</h2></div><span id="count"></span></div>
 <p id="notice" class="note"></p>
@@ -170,7 +171,7 @@ button:disabled{opacity:.4}
 <button type="button" id="clear">Clear</button><button type="button" id="flag">⚐ Mark for review</button>
 <button type="button" class="submit" id="finish">Submit quiz</button>
 </div>
-<p class="lead">Your choices save automatically on this device. You can return to the paper and resume later.</p>
+<p class="lead">Turn off the timer to pause it. While enabled, it keeps running even if you close this tab.</p>
 <button type="button" id="changePaper">← Change exam paper</button>
 </section>
 </div>
@@ -187,8 +188,8 @@ button:disabled{opacity:.4}
 <h2 id="resultHeading">Original-paper answer sheet completed</h2>
 <p id="resultBody"></p><div id="scoreSummary" class="score-summary" hidden></div>
 <div id="diagnosticInsights" class="diagnostic-insights" hidden aria-live="polite"></div><div class="paper-source"><span id="resultSource"></span></div>
-<p class="lead">Green = accepted answer, red = not accepted, yellow = official ALL entry (excluded from indicative scoring). Tap a result to view the original key position.</p>
-<div id="answerOverview"></div>
+<p class="lead">Green = accepted answer, red = not accepted, yellow = official ALL entry (excluded from indicative scoring). Select a question to see the accepted answer.</p>
+<p id="answerDetail" role="status"></p><div id="answerOverview"></div>
 <div class="actions"><button type="button" id="returnToSheet">Review or edit answers</button><button type="button" id="restart">Start over</button></div>
 </section>
 </main>

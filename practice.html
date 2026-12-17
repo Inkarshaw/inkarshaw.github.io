@@ -101,7 +101,16 @@ function loadPersonal(){let h=[],s=null;try{h=JSON.parse(localStorage.getItem(HI
 $('attempts').textContent=h.length;const total=h.reduce((n,x)=>n+(+x.total||0),0),got=h.reduce((n,x)=>n+(+x.score||0),0),best=h.reduce((m,x)=>Math.max(m,+x.score||0),-1);$('questions').textContent=total;$('accuracy').textContent=total?Math.round(got/total*100)+'%':'—';$('best').textContent=best>=0?best+'/10':'—';
 const by=new Map();h.forEach(x=>{if(!x.subject)return;const v=by.get(x.subject)||{s:0,t:0,exam:x.exam||''};v.s+=+x.score||0;v.t+=+x.total||0;by.set(x.subject,v)});const weak=[...by.entries()].filter(([,v])=>v.t>=10).map(([subject,v])=>({subject,accuracy:Math.round(v.s/v.t*100),exam:v.exam})).sort((a,b)=>a.accuracy-b.accuracy)[0];if(weak){$('weakTitle').textContent=weak.subject+' · '+weak.accuracy+'%';$('weakText').textContent='This is currently your lowest-accuracy practiced subject.';$('weakLink').hidden=false;$('weakLink').href='daily-quiz.html?exam='+encodeURIComponent(weak.exam||$('exam').value)+'&subject='+encodeURIComponent(weak.subject)}}
 $('exam').addEventListener('change',()=>{params.delete('subject');params.delete('topic');const f=family($('exam').value);if(f)rememberTargetExam(f);fillSubjects()});$('subject').addEventListener('change',()=>{params.delete('topic');fillTopics()});$('topic').addEventListener('change',fillTopics);$('count').addEventListener('change',()=>{params.delete('subject');params.delete('topic');fillSubjects()});
-Promise.allSettled([BANK_URL,GOOGLE_SHEET_CSV_URL].map(url=>fetch(url,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}))).then(results=>{const merged=new Map();results.forEach(res=>{if(res.status!=='fulfilled')return;parseCSV(res.value).filter(active).forEach(q=>merged.set(q.ID||[q.Exam,q.Subtopic,q.Topic,q.Question].join('|'),q))});bank=[...merged.values()];if(!bank.length)throw new Error('Question bank unavailable');fillExams();loadPersonal()}).catch(e=>{$('availability').textContent='Could not load the question bank. Try Daily Quiz directly.';$('exam').innerHTML='<option>Unavailable</option>';$('subject').innerHTML='<option>Unavailable</option>';$('topic').innerHTML='<option>Unavailable</option>'});
+async function loadPracticeBank(url){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),url===BANK_URL?12000:3500);
+ try{
+  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.text();
+ }finally{clearTimeout(timer)}
+}
+Promise.allSettled([BANK_URL,GOOGLE_SHEET_CSV_URL].map(loadPracticeBank)).then(results=>{const merged=new Map();results.forEach(res=>{if(res.status!=='fulfilled')return;parseCSV(res.value).filter(active).forEach(q=>merged.set(q.ID||[q.Exam,q.Subtopic,q.Topic,q.Question].join('|'),q))});bank=[...merged.values()];if(!bank.length)throw new Error('Question bank unavailable');fillExams();loadPersonal()}).catch(e=>{$('availability').textContent='Could not load the question bank. Try Daily Quiz directly.';$('exam').innerHTML='<option>Unavailable</option>';$('subject').innerHTML='<option>Unavailable</option>';$('topic').innerHTML='<option>Unavailable</option>'});
 </script>
 </body>
 </html>

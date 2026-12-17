@@ -61,12 +61,15 @@
   $('showPaper').addEventListener('click',()=>switchView('paper'));
   $('showQuestions').addEventListener('click',()=>switchView('questions'));
 
+  let submitted=false,expiredResult=false,pausedMs=null,savedOK=true;
   function write(){
     if(!currentPaper)return;
     if(isDiagnosticPaper()&&answers.some(Boolean)&&!window.ceGroup4Diagnostic?.getState()){
       window.ceGroup4Diagnostic?.start('quiz_first_answer',false);
     }
-    try{localStorage.setItem(STORE+currentPaper.id,JSON.stringify({version:2,answers,marked,index,deadline,updatedAt:Date.now()}))}catch{}
+    try{localStorage.setItem(STORE+currentPaper.id,JSON.stringify({version:2,answers,marked,index,deadline,pausedMs,submitted,expiredResult,updatedAt:Date.now()}));savedOK=true}
+    catch{savedOK=false}
+    if($('storageWarning'))$('storageWarning').hidden=savedOK;
   }
   function read(id){
     try{return JSON.parse(localStorage.getItem(STORE+id)||'null')}
@@ -88,7 +91,7 @@
   }
   function updateStatus(){
     const answered=answers.filter(Boolean).length,flags=marked.filter(Boolean).length;
-    $('status').textContent=answered+'/'+answers.length+' answered · '+flags+' marked · progress saved in this browser';
+    $('status').textContent=answered+'/'+answers.length+' answered · '+flags+' marked · '+(savedOK?'saved in this browser':'not saved');
     $('fill').style.width=Math.round(100*answered/answers.length)+'%';
   }
   function renderPalette(){
@@ -104,7 +107,7 @@
   function renderDock(){
     if(!currentPaper||!answers.length)return;
     $('dockNumber').textContent='Original Q'+(index+1)+' / '+answers.length;
-    $('dockSaved').textContent=answers.filter(Boolean).length+' answered · saved';
+    $('dockSaved').textContent=answers.filter(Boolean).length+' answered · '+(savedOK?'saved':'not saved');
     const dock=$('dockChoices');dock.replaceChildren();
     for(const letter of currentPaper.optionLetters){
       const button=document.createElement('button');button.type='button';
@@ -219,8 +222,12 @@
     }
     switchView('both');
     const saved=read(p.id);
+    submitted=expiredResult=false;pausedMs=null;
     if(saved&&(saved.version===1||saved.version===2)&&Array.isArray(saved.answers)&&saved.answers.length===p.questionCount&&
        saved.answers.every(a=>a===null||p.optionLetters.includes(a))&&Array.isArray(saved.marked)&&saved.marked.length===p.questionCount){
+      submitted=saved.submitted===true;
+      expiredResult=saved.expiredResult===true;
+      if(Number.isFinite(saved.pausedMs)&&saved.pausedMs>=0)pausedMs=saved.pausedMs;
       answers=saved.answers;marked=saved.marked.map(Boolean);
       index=Number.isInteger(saved.index)?Math.max(0,Math.min(saved.index,p.questionCount-1)):0;
       deadline=Number.isFinite(saved.deadline)&&saved.deadline>0?saved.deadline:0;
@@ -230,15 +237,17 @@
       deadline=isDiagnosticPaper()?Date.now()+p.durationMinutes*60000:0;
     }
     $('timed').checked=deadline>0;
-    startOrStopTimer();
     $('paperPicker').hidden=true;$('answerSheet').hidden=false;$('result').hidden=true;
-    $('mobileAnswerDock').hidden=false;render();
+    $('mobileAnswerDock').hidden=false;
+    if(submitted){finish(expiredResult,true);return}
+    write();render();startOrStopTimer();
   }
-  function finish(expired=false){
+  function finish(expired=false,restoring=false){
     const attempted=answers.filter(Boolean).length;
-    if(!expired&&attempted<answers.length&&!confirm((answers.length-attempted)+' answers are blank. Finish this answer-sheet attempt?'))return;
-    deadline=0;startOrStopTimer();
-    $('resultHeading').textContent=expired?'Time expired — original-paper responses saved':'Full-paper quiz submitted';
+    if(!restoring&&!expired&&attempted<answers.length&&!confirm((answers.length-attempted)+' answers are blank. Finish this answer-sheet attempt?'))return;
+    submitted=true;expiredResult=expired;pausedMs=null;
+    deadline=0;$('timed').checked=false;startOrStopTimer();
+    $('resultHeading').textContent=expired?'Time expired — attempt submitted':'Full-paper quiz submitted';
     const grade=gradeResponses();
     $('scoreSummary').textContent=grade?
       'Indicative marks: '+grade.marks+' / '+grade.maximum+' ('+grade.correct+
@@ -256,18 +265,25 @@
       'Automatic marking requires a complete matching official key; compare your answers with the official PDF.';
     const rows=document.createElement('div');rows.className='answer-summary';
     answers.forEach((v,i)=>{
-      const item=document.createElement('span');
+      const item=document.createElement('button');item.type='button';
       const outcome=grade?.detail[i];
       item.textContent=(i+1)+': '+(v||'—')+(outcome?' · '+(outcome.status==='ungraded'?'ALL':outcome.status==='correct'?'✓':outcome.status==='incorrect'?'✕': 'blank'):'');
       if(outcome)item.classList.add('grade-'+outcome.status);
       item.title=outcome?'Final key: '+outcome.accepted+'; '+outcome.status:'No digitized key available';
+      item.addEventListener('click',()=>{
+        const detail=$('answerDetail');
+        if(!detail)return;
+        detail.textContent='Q'+(i+1)+' · Your answer: '+(v||'blank')+' · '+item.title;
+        detail.scrollIntoView({block:'center'});
+      });
       rows.append(item);
     });
+    if($('answerDetail'))$('answerDetail').textContent='';
     $('answerOverview').replaceChildren(rows);
     plainLink($('resultSource'),currentPaper.answerKeyUrl,answerReferenceLabel(currentPaper));
     $('result').hidden=false;$('answerSheet').hidden=true;$('mobileAnswerDock').hidden=true;
     renderDiagnosticInsights(grade);
-    if(isDiagnosticPaper()&&attempted>0){
+    if(!restoring&&isDiagnosticPaper()&&attempted>0){
       const analytics=window.ceGroup4Diagnostic;
       if(analytics&&!analytics.getState()?.attempt_completed){
         if(!analytics.hasActiveAttempt())analytics.start('quiz_submit',false);
@@ -275,7 +291,7 @@
           accuracy:grade?.gradedCount?Math.round(grade.correct/grade.gradedCount*100):0,autoSubmit:expired});
       }
     }
-    window.scrollTo(0,0);write();
+    window.scrollTo(0,0);if(!restoring)write();
   }
   function tick(){
     if(!currentPaper||!deadline||$('answerSheet').hidden)return;
@@ -291,8 +307,15 @@
   }
   $('timed').addEventListener('change',()=>{
     if(!currentPaper)return;
-    deadline=$('timed').checked?Date.now()+currentPaper.durationMinutes*60*1000:0;
-    startOrStopTimer();write();
+    if($('timed').checked){
+      deadline=Date.now()+(pausedMs??currentPaper.durationMinutes*60000);
+      pausedMs=null;
+    }else{
+      if(deadline&&deadline<=Date.now()){finish(true);return}
+      pausedMs=deadline?deadline-Date.now():null;
+      deadline=0;
+    }
+    startOrStopTimer();write();updateStatus();renderDock();
   });
 
   // Paper browsing and answer entry remain separate: never present a letter as
@@ -317,9 +340,14 @@
   $('flag').addEventListener('click',()=>{marked[index]=!marked[index];write();render()});
   $('finish').addEventListener('click',()=>finish(false));
   $('changePaper').addEventListener('click',()=>{$('paperPicker').hidden=false;$('answerSheet').hidden=true;$('result').hidden=true;$('mobileAnswerDock').hidden=true});
-  $('returnToSheet').addEventListener('click',()=>{$('answerSheet').hidden=false;$('result').hidden=true;$('mobileAnswerDock').hidden=false;render()});
+  $('returnToSheet').addEventListener('click',()=>{submitted=expiredResult=false;write();$('answerSheet').hidden=false;$('result').hidden=true;$('mobileAnswerDock').hidden=false;render()});
   $('restart').addEventListener('click',()=>{
     if(!confirm('Erase answers and start this paper again?'))return;
+    submitted=expiredResult=false;pausedMs=null;
+    if(isDiagnosticPaper()){
+      $('timed').checked=true;
+      window.ceGroup4Diagnostic?.start('diagnostic_restart',false);
+    }
     answers=Array(currentPaper.questionCount).fill(null);marked=Array(currentPaper.questionCount).fill(false);index=0;
     deadline=$('timed').checked?Date.now()+currentPaper.durationMinutes*60*1000:0;
     startOrStopTimer();write();

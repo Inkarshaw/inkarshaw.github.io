@@ -13,10 +13,12 @@
 <body>
 <header class="site-header"><div class="site-nav"><a class="brand" href="index.html">ClearExams</a><nav><a href="daily-quiz.html">Daily Quiz</a><a href="current-affairs/">Current Affairs</a><a href="exam-calendar.html">Calendar</a><a href="pyq-hub.html">PYQs</a><a href="dashboard.html">Dashboard</a><a href="index.html">Home</a></nav></div></header>
 <section class="hero"><div class="wrap"><p class="eyebrow">Find it fast</p><h1>Search ClearExams</h1><p>Search exam hubs, syllabus, PYQs, current affairs, notifications, mocks and preparation resources.</p></div></section>
-<main class="wrap"><section class="panel"><p><strong>Looking for individual MCQs?</strong> <a href="question-search.html">Search 426 source-attributed questions with exam, subject and language filters →</a></p><div class="searchbar"><input id="q" type="search" aria-label="Search exams, subjects and study resources" placeholder="Try: TNPSC Group IV, Indian Polity, TNUSRB, current affairs…" autocomplete="off"><button id="go" type="button">Search</button></div><div class="filter-row"><label for="resourceType">Filter resources</label><select id="resourceType"><option value="">All resource types</option><option value="Practice">Practice</option><option value="Special Topic Quiz">Special Topic Quiz</option><option value="School Textbook">School Textbook</option><option value="PYQ">Previous-year questions</option><option value="Exam Hub">Exam hubs</option><option value="Current Affairs">Current Affairs</option><option value="Syllabus">Syllabus</option><option value="Other">Other resources</option></select><span class="source">Filters cover resource pages, not individual MCQs. Language and difficulty filters will follow question-level indexing.</span></div><p id="count" class="source">Type a topic or exam to search.</p><div id="results" class="result-list" aria-live="polite"></div></section></main>
+<main class="wrap"><section class="panel"><p><strong>Looking for individual MCQs?</strong> <a href="question-search.html">Search individual questions with exam, subject and language filters →</a></p><div class="searchbar"><input id="q" type="search" aria-label="Search exams, subjects and study resources" placeholder="Try: TNPSC Group IV, Indian Polity, TNUSRB, current affairs…" autocomplete="off"><button id="go" type="button">Search</button></div><div class="filter-row"><label for="resourceType">Filter resources</label><select id="resourceType"><option value="">All resource types</option><option value="Practice">Practice</option><option value="Special Topic Quiz">Special Topic Quiz</option><option value="School Textbook">School Textbook</option><option value="PYQ">Previous-year questions</option><option value="Exam Hub">Exam hubs</option><option value="Current Affairs">Current Affairs</option><option value="Syllabus">Syllabus</option><option value="Other">Other resources</option></select><span class="source">Filters cover resource pages, not individual MCQs. Language and difficulty filters will follow question-level indexing.</span></div><p id="count" class="source">Type a topic or exam to search.</p><div id="results" class="result-list" aria-live="polite"></div></section></main>
 <footer class="footer">© 2026 ClearExams.ink · Search study resources</footer>
+<script src="assets/js/pyq-paper-cards.js"></script>
 <script>
 const base=[
+{title:'TNPSC Group IV Diagnostic',type:'Practice',url:'group4-diagnostic.html',desc:'200 questions · 3 hours · 2024 official paper and digital answer sheet.',keys:'free test tamil general studies'},
 {title:'Daily Quiz',type:'Practice',url:'daily-quiz.html',desc:'10 daily questions with explanations, streak and retry.',keys:'quiz mcq practice daily questions'},
 {title:'Current Affairs',type:'Current Affairs',url:'current-affairs/',desc:'Daily source-linked current affairs text and revision MCQs.',keys:'current affairs daily text tamil english'},
 {title:'Government Exam Calendar',type:'Calendar',url:'exam-calendar.html',desc:'Application deadlines, notification dates and exam dates.',keys:'exam calendar deadline application date upcoming'},
@@ -34,16 +36,61 @@ const base=[
 {title:'Exam Syllabus',type:'Syllabus',url:'syllabus.html',desc:'Stage-wise syllabus with official sources and completion tracking.',keys:'syllabus tnpsc tnusrb upsc ssc rrb banking'},
 {title:'TNPSC',type:'Exam Hub',url:'tnpsc.html',desc:'TNPSC Group exams, syllabus, preparation and practice.',keys:'tnpsc group 1 group 2 group 2a group 4 tamil nadu'},
 {title:'TNPSC Indian Polity',type:'Subject',url:'tnpsc/indian_polity.html',desc:'Indian Polity study and practice for TNPSC.',keys:'polity constitution article indian polity tnpsc'},
-{title:'TNPSC Group IV Mocks',type:'Mock Tests',url:'tnpsc-group4-mocks.html',desc:'Group IV mock tests with feedback.',keys:'tnpsc group iv group 4 mock test'},
+{title:'TNPSC Group IV Mocks',type:'Practice',url:'tnpsc/mocks/',desc:'Group IV mock tests with feedback.',keys:'tnpsc group iv group 4 mock test'},
 {title:'TNUSRB',type:'Exam Hub',url:'tnusrb.html',desc:'Police recruitment preparation and practice.',keys:'tnusrb police sub inspector si constable pc'},
-{title:'TNUSRB Previous Questions',type:'PYQ',url:'tnusrb/previous_year_questions.html',desc:'Previous-year TNUSRB police recruitment questions.',keys:'tnusrb pyq previous police constable'},
+{title:'TNUSRB Previous Questions',type:'PYQ',url:'pyq-hub.html?exam=TNUSRB#filterHeading',desc:'Previous-year TNUSRB police recruitment questions.',keys:'tnusrb pyq previous police constable'},
 {title:'UPSC',type:'Exam Hub',url:'upsc.html',desc:'UPSC Civil Services preparation, syllabus and current affairs.',keys:'upsc civil services prelims mains ias ips'},
 {title:'Exam Notifications',type:'Notifications',url:'exam-notifications.html',desc:'Current and upcoming government exam notifications.',keys:'notification recruitment application deadline'},
 {title:'Exam Preparation',type:'Preparation',url:'exam-preparation.html',desc:'Choose an exam and follow focused preparation resources.',keys:'preparation study plan exam'}
 ];let items=[...base];
 const q=document.getElementById('q'),box=document.getElementById('results'),count=document.getElementById('count'),resourceType=document.getElementById('resourceType');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){const term=q.value.trim().toLowerCase(),words=term.split(/\s+/).filter(Boolean);if(!term&&!resourceType.value){count.textContent='Type a topic or exam to search, or choose a resource type.';box.innerHTML='';return}const scored=items.map(x=>{const hay=(x.title+' '+x.type+' '+x.desc+' '+(x.keys||'')).toLowerCase();return{x,score:words.reduce((n,w)=>n+(hay.includes(w)?1:0),0)}}).filter(({x,score})=>(!term||score>0)&&(!resourceType.value||(resourceType.value==='Other'?!['Practice','Special Topic Quiz','School Textbook','PYQ','Exam Hub','Current Affairs','Current Affairs Text','Syllabus'].includes(x.type):resourceType.value==='Current Affairs'?x.type.startsWith('Current Affairs'):x.type===resourceType.value))).sort((a,b)=>b.score-a.score||a.x.title.localeCompare(b.x.title));count.textContent=scored.length+' result'+(scored.length===1?'':'s')+' for “'+(term||'all topics')+'”';box.innerHTML=scored.length?scored.slice(0,30).map(({x})=>'<article class="result"><span class="type">'+esc(x.type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><a href="'+esc(x.url)+'">Open resource →</a></article>').join(''):'<div class="empty">No matching resource yet. Try the exam name, subject or a broader keyword.</div>';if(window.gtag)gtag('event','site_search',{search_term:term,result_count:scored.length})}
+function normalize(value){
+ return value.toLowerCase().replace(/group\s*(ii[a]?|iv|i|2a|[124])\b/g,(_,n)=>'group '+({i:'1',ii:'2',iia:'2','2a':'2',iv:'4'}[n]||n))
+   .replace(/\bpyqs?\b/g,'pyq').replace(/[^a-z0-9\u0b80-\u0bff]+/g,' ').trim();
+}
+let limit=30;
+const more=document.createElement('button');
+more.type='button';more.hidden=true;more.textContent='Show more results';box.after(more);
+more.addEventListener('click',()=>{limit+=30;render(true)});
+function render(extend=false){
+ if(extend!==true)limit=30;
+ const term=q.value.trim(),words=normalize(term).split(' ').filter(Boolean);
+ const type=resourceType.value;
+ more.hidden=true;
+ if(!term&&!type){count.textContent='Type a topic or exam to search, or choose a resource type.';box.replaceChildren();return}
+ const scored=[];
+ for(const x of items){
+  const category=x.type.startsWith('Current Affairs')?'Current Affairs':
+    ['Practice','Special Topic Quiz','School Textbook','PYQ','Exam Hub','Syllabus'].includes(x.type)?x.type:'Other';
+  if(type&&type!==category)continue;
+  const title=normalize(x.title).split(' ');
+  const tokens=title.concat(normalize([x.type,x.desc,x.keys].join(' ')).split(' '));
+  const match=(w,t)=>w.length<=2?t===w:t.startsWith(w);
+  if(!words.every(w=>tokens.some(t=>match(w,t))))continue;
+  const score=words.filter(w=>title.some(t=>match(w,t))).length;
+  scored.push({x,score});
+ }
+ scored.sort((a,b)=>b.score-a.score||(b.x.year||0)-(a.x.year||0)||a.x.title.localeCompare(b.x.title));
+ count.textContent=scored.length+' result'+(scored.length===1?'':'s')+' for “'+(term||'all topics')+'”';
+ box.innerHTML=scored.length?scored.slice(0,limit).map(({x})=>'<article class="result"><span class="type">'+esc(x.type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><a href="'+esc(x.url)+'">Open resource →</a></article>').join(''):'<div class="empty">No matching resource yet. Try the exam name, subject or a broader keyword.</div>';
+ more.hidden=scored.length<=limit;
+}
+q.value=new URLSearchParams(location.search).get('q')||'';
+render();
+async function addPapers(name){
+ const response=await fetch('data/quizzes/'+name+'.json',{cache:'no-store'});
+ if(!response.ok||typeof window.pyqPapers!=='function')return;
+ const data=await response.json();
+ for(const paper of window.pyqPapers(data.entries)){
+  const aliases=paper.paper.startsWith('Police Constable')?'pc':paper.paper.startsWith('SI ')?'sub inspector':paper.paper.startsWith('Civil Services')?'cse ias':'';
+  items.push({title:paper.exam+' '+paper.paper+' · '+paper.year,type:'PYQ',year:paper.year,
+   url:paper.link,desc:[paper.typed+' questions',paper.notice].filter(Boolean).join(' · '),
+   keys:'previous year question papers quiz practice '+aliases});
+ }
+ render(true);
+}
+Promise.allSettled(['typed-pyq-catalog','tnusrb-pc-catalog'].map(addPapers));
 document.getElementById('go').onclick=render;resourceType.addEventListener('change',render);q.addEventListener('input',()=>{clearTimeout(window.__st);window.__st=setTimeout(render,180)});q.addEventListener('keydown',e=>{if(e.key==='Enter')render()});
-Promise.allSettled([fetch('current-affairs/text/editions.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Text edition index unavailable');return r.json()}),fetch('data/exams/exam-notifications.json',{cache:'no-store'}).then(r=>r.json())]).then(([ca,notices])=>{if(ca.status==='fulfilled'&&Array.isArray(ca.value))items.push(...ca.value.filter(e=>/^\d{4}-\d{2}-\d{2}\.html$/.test(e.file||'')).slice(0,25).map(e=>({title:e.title,type:'Current Affairs Text',url:'current-affairs/text/'+e.file,desc:e.description,keys:'current affairs text '+e.date})));if(notices.status==='fulfilled')items.push(...(notices.value.entries||[]).map(e=>({title:e.title,type:'Exam Notification',url:'exam-notifications.html',desc:e.note||'',keys:(e.category||'')+' '+(e.exams||[]).join(' ')})));const initial=new URLSearchParams(location.search).get('q');if(initial){q.value=initial;render()}});</script>
+Promise.allSettled([fetch('current-affairs/text/editions.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Text edition index unavailable');return r.json()}),fetch('data/exams/exam-notifications.json',{cache:'no-store'}).then(r=>r.json())]).then(([ca,notices])=>{if(ca.status==='fulfilled'&&Array.isArray(ca.value))items.push(...ca.value.filter(e=>/^\d{4}-\d{2}-\d{2}\.html$/.test(e.file||'')).slice(0,25).map(e=>({title:e.title,type:'Current Affairs Text',url:'current-affairs/text/'+e.file,desc:e.description,keys:'current affairs text '+e.date})));if(notices.status==='fulfilled')items.push(...(notices.value.entries||[]).map(e=>({title:e.title,type:'Exam Notification',url:'exam-notifications.html',desc:e.note||'',keys:(e.category||'')+' '+(e.exams||[]).join(' ')})));render(true)});</script>
 </body></html>

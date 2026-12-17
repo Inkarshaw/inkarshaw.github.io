@@ -126,7 +126,10 @@
  <div><label for="pyqExam">Examination</label><select id="pyqExam"><option value="">All examinations</option></select></div>
  <div><label for="pyqYear">Exam year</label><select id="pyqYear"><option value="">All years</option></select></div>
  <button type="button" id="clearFilters">Clear</button>
-</div><div class="pyq-meta" id="catalogStats" aria-live="polite">Loading year-wise official sources…</div>
+</div>
+<div class="pyq-meta" style="align-items:center;justify-content:space-between">
+<label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700"><input id="quizOnly" type="checkbox" style="width:19px;height:19px;accent-color:#135bb5">Show quizzes only</label>
+<div id="catalogStats" aria-live="polite">Loading year-wise official sources…</div></div>
 
 </section>
 
@@ -212,6 +215,14 @@ function mergeGroupI(rows,index){
  return [...result.values()];
 }
 let visibleLimit=12;
+const quizOnly=$('quizOnly');
+function hasGK(row){return row.exam==='Combined Defence Services'&&availableCDSYears.has(row.year)}
+function searchTerms(value){
+ return value.toLowerCase().replace(/group\s*(?:2a|2|ii(?:a)?|4|iv|1|i)\b/g,match=>{
+  const n=match.replace(/group\s*/,'');
+  return 'group '+({i:'1',ii:'2',iia:'2','2a':'2',iv:'4'}[n]||n);
+ }).replace(/\brrb\b/g,'railways').split(/[^a-z0-9\u0b80-\u0bff]+/).filter(Boolean);
+}
 function addQuizzes(rows, quizzes){
  const map=new Map(rows.map(row=>[[row.category,row.exam,row.year].join('|'),{...row,sets:[]}]));
  for(const q of quizzes){
@@ -228,8 +239,14 @@ function addQuizzes(rows, quizzes){
 }
 function render(){
  const q=filters.search.value.trim().toLowerCase(),f=filters.family.value,e=filters.exam.value,y=filters.year.value;
- const priority=x=>x.sets?.length?0:reviewedCount(x)>=10?1:2;
- const shown=catalog.filter(x=>(!f||x.category===f)&&(!e||x.exam===e)&&(!y||String(x.year)===y)&&(!q||[x.category,x.exam,x.paper,...(x.sets||[]).map(q=>q.paper),(x.documents||[]).map(doc=>doc.label).join(" "),String(x.year)].join(" ").toLowerCase().includes(q)))
+ const terms=searchTerms(q);
+ const priority=x=>x.sets?.length||x.groupIQuiz||hasGK(x)?0:reviewedCount(x)>=10?1:2;
+ const shown=catalog.filter(x=>{
+   if((f&&x.category!==f)||(e&&x.exam!==e)||(y&&String(x.year)!==y)||(quizOnly.checked&&priority(x)===2))return false;
+   const words=searchTerms([x.category,x.exam,x.paper,x.year,x.exam==='Combined Defence Services'?'CDS':'',
+     ...(x.sets||[]).map(item=>item.paper),...(x.documents||[]).map(doc=>doc.label)].join(' '));
+   return terms.every(term=>words.some(word=>term.length<=2?word===term:word.startsWith(term)));
+ })
    .sort((a,b)=>priority(a)-priority(b)||b.year-a.year||a.exam.localeCompare(b.exam));
  const container=$("pyqItems");container.replaceChildren();
  for(const x of shown.slice(0,visibleLimit)){
@@ -239,7 +256,7 @@ function render(){
   const top=document.createElement("div");top.className="card-top";
   const year=document.createElement("strong");year.className="year-pill";year.textContent=x.year;
   const kind=document.createElement("span");kind.className="source-kind";
-  kind.textContent=sets.length===1?sets[0].typed+" questions":sets.length?sets.length+" quizzes":count>=10?"Adapted quiz":"Source";
+  kind.textContent=sets.length===1?sets[0].typed+" questions":sets.length?sets.length+" quizzes":hasGK(x)||x.groupIQuiz?"Quiz":count>=10?"Adapted quiz":"Source";
   top.append(year,kind);
   const title=document.createElement("h3");title.textContent=x.category+" · "+x.exam;
   const paper=document.createElement("p");
@@ -254,7 +271,7 @@ function render(){
    action(sets.length===1?"Start Quiz":name+" · "+q.typed+" questions",q.link);
   }
   if(sets.length>1)paper.textContent=[...new Set(sets.map(q=>q.notice).filter(Boolean))].join(" · ");
-  if(x.exam==="Combined Defence Services"&&availableCDSYears.has(x.year))action("General Knowledge","pyq-cds.html?year="+x.year);
+  if(hasGK(x))action("General Knowledge","pyq-cds.html?year="+x.year);
   if(!actions.childElementCount&&x.groupIQuiz){
    action("Start Quiz",x.groupIQuiz);paper.textContent+=" · Provisional answer key";
   }
@@ -267,8 +284,9 @@ function render(){
   const docs=document.createElement("details");docs.className="pyq-docs";
   const summary=document.createElement("summary");summary.textContent=["SSC","Railways","Banking"].includes(x.category)?"Official candidate access & external references":"Original paper & answer key";
   const links=document.createElement("div");links.className="pyq-docs-links";
-  for(const doc of x.documents||[]){
-   if(papers.length>1&&doc.type==="paper"&&/^https:\/\//.test(doc.url)){
+  const keys=(x.documents||[]).filter(d=>['key','answer-key'].includes(d.type)&&/^https:\/\//.test(d.url));
+  for(const doc of [...keys,...(x.documents||[]).filter(d=>d.type==='paper')]){
+   if((doc.type!=="paper"||papers.length>1)&&/^https:\/\//.test(doc.url)){
     const a=document.createElement("a");a.href=doc.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=doc.label+" ↗";links.append(a);
    }
   }
@@ -291,19 +309,22 @@ function render(){
    const caution=document.createElement("p");caution.className="pyq-warning";caution.textContent="Candidate login or limited access window may apply.";card.append(caution);
   }
   card.append(actions);
-  if(links.childElementCount){summary.textContent=papers.length?"Question papers":"Sources";card.append(docs)}
+  if(links.childElementCount){summary.textContent=keys.length?(papers.length>1?"Papers & answer keys":"Answer key & sources"):papers.length?"Question papers":"Sources";card.append(docs)}
   container.append(card);
  }
  $("emptyState").hidden=shown.length>0;
  const more=$("showMorePapers");more.hidden=shown.length<=visibleLimit;
  more.textContent="Show more papers ("+Math.max(0,shown.length-visibleLimit)+" remaining)";
- $("catalogStats").textContent=shown.length+" exam-year papers found · "+Math.min(shown.length,visibleLimit)+" shown";
- const u=new URL(location.href);e?u.searchParams.set("paperExam",e):u.searchParams.delete("paperExam");f?u.searchParams.set("exam",f):u.searchParams.delete("exam");y?u.searchParams.set("year",y):u.searchParams.delete("year");window.history.replaceState(null,"",u.pathname+u.search+u.hash);
+ $("catalogStats").textContent=shown.length+(shown.length===1?" exam-year match · ":" exam-year matches · ")+Math.min(shown.length,visibleLimit)+" shown";
+ const u=new URL(location.href);
+ quizOnly.checked?u.searchParams.set('quizzes','1'):u.searchParams.delete('quizzes');
+ e?u.searchParams.set("paperExam",e):u.searchParams.delete("paperExam");f?u.searchParams.set("exam",f):u.searchParams.delete("exam");y?u.searchParams.set("year",y):u.searchParams.delete("year");window.history.replaceState(null,"",u.pathname+u.search+u.hash);
  for(const tile of document.querySelectorAll(".pyq-exam-tile")){const board=new URL(tile.href,location.href).searchParams.get("exam");if(board&&board===f)tile.setAttribute("aria-current","true");else tile.removeAttribute("aria-current")}
 }
+quizOnly.addEventListener('change',()=>{visibleLimit=12;render()});
 for(const el of Object.values(filters)){el.addEventListener(el===filters.search?"input":"change",()=>{visibleLimit=12;if(el===filters.family||el===filters.exam)updateChoices();render()})}
 $("showMorePapers").addEventListener("click",()=>{visibleLimit+=12;render()});
-$("clearFilters").addEventListener("click",()=>{visibleLimit=12;filters.search.value="";filters.family.value="";filters.exam.value="";updateChoices();filters.year.value="";render()});
+$("clearFilters").addEventListener("click",()=>{visibleLimit=12;quizOnly.checked=false;filters.search.value="";filters.family.value="";filters.exam.value="";updateChoices();filters.year.value="";render()});
 (async()=>{
  try{
   const response=await fetch("data/quizzes/pyq-yearwise-catalog.json",{cache:"no-store"});if(!response.ok)throw Error("Archive index unavailable");
@@ -320,12 +341,20 @@ $("clearFilters").addEventListener("click",()=>{visibleLimit=12;filters.search.v
    const data=await (await fetch("data/quizzes/"+name+".json",{cache:"no-store"})).json();
    return data.schemaVersion===1&&Array.isArray(data.entries)?data.entries:[];
   }));
-  catalog=addQuizzes(catalog,pyqPapers(feeds.flatMap(r=>r.value||[])));
+  const typed=feeds.flatMap(r=>r.value||[]);
+  catalog=addQuizzes(catalog,typeof window.pyqPapers==='function'?window.pyqPapers(typed):[]);
+  if(feeds.some(r=>r.status==='rejected')||typeof window.pyqPapers!=='function'){
+    $('fallbackPapers').hidden=false;
+    const warning=document.createElement('p');
+    warning.textContent='Some quizzes could not load. Refresh to retry or use the paper links below.';
+    $('pyqItems').before(warning);
+  }
   const requestedBoard=[...new Set(catalog.map(x=>x.category))].find(x=>x.toLowerCase()===(initial.get("exam")||"").toLowerCase())||"";
    fillSelector(filters.family,[...new Set(catalog.map(x=>x.category))].sort(),"All boards",requestedBoard);updateChoices();
   const requestedPaper=(initial.get("paperExam")||"").toLowerCase();
   const matchingPaper=[...filters.exam.options].find(o=>o.value&&o.value.toLowerCase()===requestedPaper);
   if(matchingPaper){filters.exam.value=matchingPaper.value;updateChoices();}
+  quizOnly.checked=initial.get('quizzes')==='1';
   if(initial.has("year"))filters.year.value=initial.get("year");render();
  }catch(error){$("fallbackPapers").hidden=false;$("pyqItems").textContent="Year-wise catalog could not load. Use the TNPSC, TNUSRB and UPSC official links below.";const block=document.createElement("p");block.className="pyq-links";for(const [name,url] of [["TNPSC","https://tnpsc.gov.in/english/answerkeys.aspx"],["TNUSRB","https://www.tnusrb.tn.gov.in/archivesquestionpapers-tnusrb.php"],["UPSC","https://www.upsc.gov.in/examinations/previous-question-papers"]]){const a=document.createElement("a");a.href=url;a.textContent=name+" official papers ↗";block.append(a)}$("pyqItems").append(block);$("catalogStats").textContent="Official archives remain available; the ClearExams index could not be loaded."}
 })();
