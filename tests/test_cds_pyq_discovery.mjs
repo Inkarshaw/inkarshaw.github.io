@@ -52,7 +52,10 @@ const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provis
 assert.equal(cdsPositions,2040);
 // The total includes eligible adapted quizzes and indexed objective papers.
 // Written practice and incomplete scans have separate counts.
-const booklets=JSON.parse(read('data/quizzes/pyq-booklets.json')).entries.filter(q=>q.file);
+const booklets=JSON.parse(read('data/quizzes/pyq-booklets.json')).entries.filter(q=>q.file||q.shift);
+const shifts=booklets.filter(q=>q.shift);
+assert.equal(shifts.length,48);
+assert(shifts.every(q=>q.scorable===100&&q.total===100));
 const playLinks=nodes.cards.children.flatMap(c=>c.children.filter(a=>a.className==='play').map(a=>a.href));
 const adapted=playLinks.filter(url=>url.startsWith('pyq-full-quiz.html?'));
 const quizzes=new Set([...allLinks,...adapted,...booklets.filter(q=>q.scorable).map(q=>q.link)]);
@@ -65,7 +68,7 @@ assert.deepEqual(nodes.stats.children.map(n=>n.textContent),[
  booklets.filter(q=>q.partial).length+' incomplete'
 ]);
 assert.equal(playLinks.length,quizzes.size+cds.paperStatuses.length+5);
-for(const [format,total] of [['booklet',56],['written',4],['partial',1]]){
+for(const [format,total] of [['booklet',56+shifts.length],['written',4],['partial',1]]){
  nodes.coverageFilter.value=format;nodes.coverageFilter.dispatch('change');
  assert.equal(nodes.cards.children.length,total,format);
 }

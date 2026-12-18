@@ -240,6 +240,16 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
    }
   }
   for(const row of book.entries){
+   if(row.shift){
+    // Each shift has its own question order and PDF. It has no OCR draft.
+    if(!row.booklet||!['SSC','Railways'].includes(row.exam)||!/^([a-z0-9]+-)+[a-z0-9]+$/.test(row.id)||
+       row.link!=='pyq-booklet.html?paper='+row.id||links.has(row.link)||!Number.isInteger(row.year)||
+       !/^https:\/\/(?:cdn-images\.prepp\.in\/public\/image|kdcampus\.live\/uploaded\/previous_year_paper)\//.test(row.pdf)||
+       row.total!==100||row.scorable!==row.total||!/^[ABCD]{100}$/.test(row.key))continue;
+    const [card]=pyqPapers([row]);
+    if(card){entries.push({...card,type:'booklet'});links.add(row.link)}
+    continue;
+   }
    const src=drafts.get(row.file);
    if(!src||!row.booklet||src.sourcePdf!==row.pdf||src.category!==row.exam||src.year!==row.year||
      !/^[a-z0-9-]+$/.test(row.id)||row.link!=='pyq-booklet.html?paper='+row.id||

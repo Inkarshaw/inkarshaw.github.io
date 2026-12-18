@@ -1,7 +1,7 @@
 (async()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const id=new URLSearchParams(location.search).get('paper');
+const params=new URLSearchParams(location.search),id=params.get('paper');
 async function json(url){
  const response=await fetch(url,{cache:'no-store'});
  if(!response.ok)throw Error('Unavailable');
@@ -9,9 +9,14 @@ async function json(url){
 }
 try{
  const catalog=await json('data/quizzes/pyq-booklets.json');
- const p=catalog.entries.find(row=>row.id===id&&row.booklet);
- if(!p||!/^[a-z0-9-]+$/.test(id)||!/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net)\//.test(p.pdf)||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
- const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id;
+ const entry=catalog.entries.find(row=>row.id===id&&row.booklet);
+ // Different response sheets for a shift can shuffle both questions and options.
+ // Preserve the old storage key and PDF together for earlier ungraded attempts.
+ const earlier=entry?.earlierPdf&&params.get('edition')==='earlier';
+ const p=earlier?{id,paper:entry.paper,year:entry.year,total:entry.total,shift:true,pdf:entry.earlierPdf}:entry;
+ const shiftSource=url=>/^https:\/\/(?:cdn-images\.prepp\.in\/public\/image|kdcampus\.live\/uploaded\/previous_year_paper)\/[a-zA-Z0-9._%+-]+\.pdf$/i.test(url);
+ if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net)\//.test(p.pdf)||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
+ const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id+(p.edition?':'+p.edition:'');
  if(p.key&&(!/^[ABCDX]+$/.test(p.key)||p.key.length!==n||p.key.replaceAll('X','').length!==p.scorable))throw Error('Invalid key');
  const printed=i=>p.availableNumbers?p.availableNumbers[i]:p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
  const fresh=()=>({answers:Array(n).fill(null),marked:Array(n).fill(false),index:0,page:0,finished:false});
@@ -31,6 +36,12 @@ try{
  $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · Ungraded. '+p.keyNote:
   n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
  if(restored&&p.keyRevision)$('info').textContent+=' '+p.keyRevision;
+ if(entry.earlierPdf){
+  const link=document.createElement('a');
+  link.href='pyq-booklet.html?paper='+id+(earlier?'':'&edition=earlier');
+  link.textContent=earlier?'Open scored practice':'Open earlier ungraded attempt';
+  $('info').append(' · Different booklet order. ',link);
+ }
  $('choices').style.gridTemplateColumns='repeat('+letters.length+',1fr)';
  if(p.written){
   $('info').textContent=n+' written questions · Include all subparts in the same answer. Self-review only.';
@@ -86,7 +97,7 @@ try{
    }
    $('question').scrollTop=0;
   }else if(scan&&scans){
-   $('help').textContent=(questions?'This source shows answer ticks. ':'')+'The page follows your question. Use the arrows to check a passage or diagram.';
+   $('help').textContent=(p.shiftPages?'Practice pages from '+(p.pdf.startsWith('https://kdcampus.live/')?'KD Campus':'Prepp')+'. ':questions?'This source shows answer ticks. ':'')+'The page follows your question. Use the arrows to check a passage or diagram.';
    $('scan').replaceChildren();
    for(let pg=current;pg<=last;pg++){
     const img=new Image();img.alt='Question paper · PDF page '+pg;
@@ -122,12 +133,12 @@ try{
   $('zoom').textContent=on?'Fit':'Zoom';$('zoom').setAttribute('aria-pressed',String(on));
  };
  $('view').onclick=()=>selectMode(mode==='scan'?(questions?'typed':'text'):'scan');
- if(!p.file)selectMode('pdf');
+ if(!p.file&&!p.shiftPages)selectMode('pdf');
  else{
-  $('instructions').textContent=letters.length===5?'E means “Answer not known”.':p.written?'Follow the printed word limits.':'Choose the option for the printed question number.';
+  $('instructions').textContent=p.shiftPages?'Use A, B, C and D for the four options in order. '+(p.sections?'Each part restarts at Q1. ':'')+'The original PDF may show answers.':letters.length===5?'E means “Answer not known”.':p.written?'Follow the printed word limits.':'Choose the option for the printed question number.';
   const loadScans=async()=>{
    const pack=await json('assets/pyq-pages/'+id+'.json');
-   if(pack.id!==id||pack.source!==p.pdf||!starts.length||starts.some(([,pg])=>!pack.pages[pg]))throw Error('Scan mismatch');
+   if(pack.id!==id||pack.source!==p.pdf||!starts.length||starts.some(([,pg])=>!pack.pages[pg])||Object.values(p.endPages||{}).some(pg=>!pack.pages[pg]))throw Error('Scan mismatch');
    scans=pack.pages;
   };
   const loadText=async()=>{
@@ -143,7 +154,7 @@ try{
   };
   renderPage();
   Promise.allSettled([loadScans().then(()=>{if(mode==='scan')selectMode('scan')}),
-   loadText().then(()=>{if(mode==='typed')selectMode('typed')})]).then(()=>{
+   p.file&&loadText().then(()=>{if(mode==='typed')selectMode('typed')})]).then(()=>{
    loading=false;
    if(!scans&&!questions)selectMode(readings?'text':'pdf');
    else if(mode==='typed'&&!questions)selectMode('scan');
@@ -195,7 +206,8 @@ try{
    $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded. No negative marking applied.'+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
-   if(p.key&&/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com)\//.test(p.source)){$('key').href=p.source;$('key').hidden=false}
+   if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
+   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com)\//.test(p.source)||p.shift&&shiftSource(p.source))){$('key').href=p.source;$('key').hidden=false}
   }
   save();
  }
