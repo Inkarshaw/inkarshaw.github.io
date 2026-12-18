@@ -30,7 +30,9 @@ return [...map.values()].sort((a,b)=>a.exam.localeCompare(b.exam)||b.year-a.year
 function archiveKey(e){return e.category+'|'+e.exam+'|'+e.year}
 function coveredByTyped(e){
 return entries.some(x=>x.exam===e.category&&x.year===e.year&&
- ((e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&x.link===e.textQuiz&&x.paper.startsWith('SI Open'))||
+ ((x.categoryName&&x.categoryName===e.exam)||
+ (e.category==='UPSC'&&e.exam==='NDA / NA'&&x.paper.startsWith('NDA / NA '))||
+ (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&x.link===e.textQuiz&&x.paper.startsWith('SI Open'))||
  (e.category==='TNPSC'&&e.exam==='Group II / IIA'&&x.paper.startsWith('Group II / IIA · '))||
  (e.category==='TNPSC'&&e.exam==='Group IV'&&/^Group IV\b/.test(x.paper))||
  (e.category==='TNPSC'&&e.exam==='Group I'&&/^Group I\b/.test(x.paper))||
@@ -73,31 +75,39 @@ external(sources,e.url,e.category==='Banking'?'Official recruitment information 
 card.append(sources);return card;
 }
 
-function refreshStats(){
-$('stats').replaceChildren(element('span','',entries.length+' quizzes'));
+function refreshStats(quizzes,written,partial){
+$('stats').replaceChildren(element('span','',quizzes+' quizzes'),element('span','',written+' written papers'));
+if(partial)$('stats').append(element('span','',partial+' incomplete'));
 }
 
 function element(tag,className,txt){const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el}
 function render(){
 const q=$('search').value.trim().toLowerCase(),board=$('examFilter').value,coverage=$('coverageFilter').value,year=$('yearFilter').value;
 const yearOK=e=>year==='all'||String(e.year)===year;
-const selected=entries.filter(e=>(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage===e.type||coverage==='text')&&(!q||[e.exam,e.paper,String(e.year),e.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year||a.exam.localeCompare(b.exam)||a.paper.localeCompare(b.paper));
+const selected=entries.filter(e=>(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage===e.type||(coverage==='text'&&(!e.booklet||e.questionText)))&&(!q||[e.exam,e.paper,String(e.year),e.level,e.notice,e.paper.includes('General Ability Test')?'GAT':'',e.paper.includes('Mathematics')?'Maths':''].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year||a.exam.localeCompare(b.exam)||a.paper.localeCompare(b.paper));
 const selectedAdapted=adapted.filter(e=>(coverage==='adapted'||!entries.some(q=>q.exam===e.exam&&q.year===e.year&&e.paper.startsWith(q.exam+' '+q.paper.split(' · ')[0])))&&(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage==='adapted'||coverage==='text')&&(!q||[e.exam,e.paper,String(e.year),'adapted'].join(' ').toLowerCase().includes(q)));
 const selectedDrafts=machineDrafts.filter(e=>(board==='all'||board===e.category)&&yearOK(e)&&
  (coverage==='all'||coverage==='partial'||coverage==='text')&&
  (!q||[e.exam,e.paperName,String(e.year),'machine extracted incomplete ungraded'].join(' ').toLowerCase().includes(q)));
 const selectedArchive=archive.filter(e=>!hasTextFor(e)&&(board==='all'||board===e.category)&&yearOK(e)&&(coverage==='all'||coverage==='source-only')&&(!q||[e.category,e.exam,e.paper,String(e.year)].join(' ').toLowerCase().includes(q)));
+const written=selected.filter(e=>e.written).length;
+refreshStats(selected.filter(e=>!e.written&&!e.partial).length+selectedAdapted.length,written,selected.filter(e=>e.partial).length+selectedDrafts.length);
 const cards=$('cards');cards.replaceChildren();
 for(const e of selected){
 const card=element('article','card');
 const tag=element('div','cat',e.exam+' · '+e.year);card.append(tag);
 card.append(element('h2','',e.paper));
-const count=e.typed===e.total?e.total+' questions':e.typed+' of '+e.total+' questions';
+const count=e.partial?e.total+' of '+e.fullCount+' questions':e.booklet||e.typed===e.total?e.total+' questions':e.typed+' of '+e.total+' questions';
 card.append(element('div','status',[count,e.notice].filter(Boolean).join(' · ')));
-const start=element('a','play','Start Quiz');
+const start=element('a','play',e.partial?'Practice available questions':e.written?'Start writing':'Start Quiz');
 start.href=e.link;card.append(start);
-const original=groupPapers.get(e.id);
-if(original)external(card,original,'Original Question Paper','official-link');
+const original=groupPapers.get(e.id)||e.pdf;
+const sections=sectionSources.get(e.link);
+if(sections?.length){
+ const sourceLinks=element('div','archive-links');
+ for(const source of sections)external(sourceLinks,source.url,source.label,'source-action');
+ card.append(sourceLinks);
+}else if(original)external(card,original,'Original Question Paper','official-link');
 cards.append(card);
 }
 for(const e of selectedAdapted){
@@ -128,7 +138,7 @@ $('showMore').textContent='Show more source-only exam years ('+(selectedArchive.
 for(const name of ['search','examFilter','coverageFilter','yearFilter'])
  $(name).addEventListener(name==='search'?'input':'change',()=>{archiveVisible=16;render()});
 $('showMore').addEventListener('click',()=>{archiveVisible+=16;render()});
-const groupPapers=new Map();
+const groupPapers=new Map(),sectionSources=new Map();
 const fetchJSON=url=>fetch(url,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
 Promise.allSettled([
  fetchJSON('data/quizzes/typed-pyq-catalog.json'),
@@ -139,7 +149,8 @@ Promise.allSettled([
  fetchJSON('data/quizzes/pyq-reader-drafts/index.json'),
  fetchJSON('data/quizzes/railway-pyq-reference-catalog.json'),
  fetchJSON('data/quizzes/banking-pyq-reference-catalog.json'),
- fetchJSON('data/quizzes/tnpsc-group1-all-years.json')
+ fetchJSON('data/quizzes/tnpsc-group1-all-years.json'),
+ fetchJSON('data/quizzes/pyq-booklets.json')
 ]).then(results=>{
  if(results[0].status==='fulfilled'){
  const d=results[0].value;
@@ -211,7 +222,41 @@ if(results[7].status==='fulfilled'){
 if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)throw Error('All PYQ indexes unavailable');
  for(const row of results[8].value?.entries||[])if(officialLink(row.paperUrl))groupPapers.set('tnpsc-g1-'+row.year,row.paperUrl);
  entries=pyqPapers(entries);
- refreshYears();refreshStats();render();
+ // Match the original scan and the playable edition. Never collapse by exam/year alone.
+ const book=results[9].value;
+ if(book?.schemaVersion===1&&Array.isArray(book.entries)){
+  const links=new Set(entries.map(e=>e.link));
+  const drafts=new Map(machineDrafts.map(e=>[e.file,e]));
+  const resolved=new Set();
+  for(const eq of book.typedEquivalents||[]){
+   const source=drafts.get(eq.file);
+   if(source?.category==='TNPSC'&&source.year===eq.year&&Array.isArray(eq.targets)&&
+      officialLink(source.sourcePdf)&&eq.targets.length&&eq.targets.every(link=>links.has(link))){
+    for(const link of eq.targets){
+     if(!sectionSources.has(link))sectionSources.set(link,[]);
+     sectionSources.get(link).push({url:source.sourcePdf,label:eq.label||'Question paper PDF'});
+    }
+    resolved.add(eq.file);
+   }
+  }
+  for(const row of book.entries){
+   const src=drafts.get(row.file);
+   if(!src||!row.booklet||src.sourcePdf!==row.pdf||src.category!==row.exam||src.year!==row.year||
+     !/^[a-z0-9-]+$/.test(row.id)||row.link!=='pyq-booklet.html?paper='+row.id||
+     !Number.isInteger(row.total)||row.total<1||(src.expectedQuestionCount&&row.total!==src.expectedQuestionCount)||
+     row.pageStarts?.[1]===undefined||!Object.values(row.pageStarts).every(p=>Number.isInteger(p)&&p>0&&p<=src.totalPdfPages)||
+     !(row.partial?row.scorable===0&&row.total<row.fullCount&&row.availableNumbers?.length===row.total&&
+       row.availableNumbers.every((q,i,nums)=>Number.isInteger(q)&&q>(nums[i-1]||0)&&q<=row.fullCount):
+       row.written?row.scorable===0:row.key?.length===row.total&&/^[ABCDX]+$/.test(row.key)&&row.scorable>0&&
+       row.scorable===row.key.replaceAll('X','').length)||links.has(row.link))continue;
+   const [card]=pyqPapers([row]);
+   if(!card)continue;
+   entries.push({...card,type:row.partial?'partial':row.written?'written':row.questionText?'full-numbered-draft':'booklet'});
+   links.add(row.link);resolved.add(row.file);
+  }
+  machineDrafts=machineDrafts.filter(d=>!resolved.has(d.file));
+ }
+ refreshYears();render();
  const failed=results.filter(x=>x.status==='rejected').length;
  $('dataNotice').textContent=failed?'Some PYQ feeds could not be loaded; available records are still shown.':'';
 }).catch(e=>{$('showing').textContent='Could not load PYQ library: '+e.message});

@@ -174,7 +174,7 @@
 <section class="pyq-note"><strong>More preparation:</strong><div class="pyq-links"><a href="pyq-full-quiz.html">Mixed previous-year practice</a><a href="tnusrb/previous_year_questions.html">TNUSRB legacy papers</a><a href="tnpsc-group1-syllabus.html">Group I syllabus</a><a href="pyq-bulk-reader.html">Paper reader</a><a href="syllabus.html">Syllabus notes</a><a href="dashboard.html">Track progress</a></div></section>
 </main>
 <footer class="footer">© 2026 ClearExams · Plan • Learn • Practise • Analyse • Revise</footer>
-<script src="assets/js/pyq-paper-cards.js?v=20261217booklets"></script>
+<script src="assets/js/pyq-paper-cards.js?v=20261218-papers"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),filters={search:$("pyqSearch"),family:$("pyqFamily"),exam:$("pyqExam"),year:$("pyqYear")};
@@ -216,7 +216,7 @@ function mergeGroupI(rows,index){
 }
 let visibleLimit=12;
 const quizOnly=$('quizOnly');
-function hasGK(row){return row.exam==='Combined Defence Services'&&availableCDSYears.has(row.year)}
+function hasGK(x){return x.exam==='Combined Defence Services'&&availableCDSYears.has(x.year)}
 function searchTerms(value){
  return value.toLowerCase().replace(/group\s*(?:2a|2|ii(?:a)?|4|iv|1|i)\b/g,match=>{
   const n=match.replace(/group\s*/,'');
@@ -283,7 +283,7 @@ function render(){
    select.onchange=choose;choose();
   }else for(const q of sets){
    const name=q.paper.replace(/^(Group II \/ IIA|Civil Services Prelims|Civil Services Mains) · /,"");
-   action(sets.length===1?(q.booklet?'Start PDF practice':'Start Quiz'):name+' · '+(q.label||q.typed+' questions'),q.link);
+   action(sets.length===1?(q.partial?'Practice available questions':q.written?'Start writing':q.booklet&&!q.questionText?'Start PDF practice':'Start Quiz'):name+' · '+(q.label||q.typed+' questions'),q.link);
   }
   if(sets.length>1&&!sets.every(q=>q.shift))paper.textContent=[...new Set(sets.filter(q=>!q.label).map(q=>q.notice).filter(Boolean))].join(" · ");
   if(x.alias&&!sets.length){

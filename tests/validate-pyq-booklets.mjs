@@ -30,7 +30,7 @@ for(const row of entries){
  assert(!urls.has(pdf),pdf);
  urls.add(pdf);
  if(file){
-  assert.match(file,/^upsc-[a-z0-9-]+\.json$/);
+  assert.match(file,/^(upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/);
   const data=json('data/quizzes/pyq-reader-drafts/'+file);
   assert.equal(data.sourcePdf,pdf);
   assert.equal(data.year,row.year);

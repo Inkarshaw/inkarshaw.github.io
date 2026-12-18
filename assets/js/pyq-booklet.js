@@ -10,16 +10,16 @@ async function json(url){
 try{
  const catalog=await json('data/quizzes/pyq-booklets.json');
  const p=catalog.entries.find(row=>row.id===id&&row.booklet);
- if(!p||!/^https:\/\/(?:www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net)\//.test(p.pdf)||p.file&&!/^upsc-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
- const n=p.total,letters='ABCD',store='ceBookletV1:'+id;
+ if(!p||!/^[a-z0-9-]+$/.test(id)||!/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net)\//.test(p.pdf)||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
+ const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id;
  if(p.key&&(!/^[ABCDX]+$/.test(p.key)||p.key.length!==n||p.key.replaceAll('X','').length!==p.scorable))throw Error('Invalid key');
- const printed=i=>p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
+ const printed=i=>p.availableNumbers?p.availableNumbers[i]:p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
  const fresh=()=>({answers:Array(n).fill(null),marked:Array(n).fill(false),index:0,page:0,finished:false});
- let s=fresh(),pages=[];
+ let s=fresh(),restored=false;
  try{
   const old=JSON.parse(localStorage.getItem(store));
-  if(old&&Array.isArray(old.answers)&&old.answers.length===n&&old.answers.every(a=>a===null||(p.written?typeof a==='string':/^[ABCD]$/.test(a)))&&
-    Array.isArray(old.marked)&&old.marked.length===n&&Number.isInteger(old.index)&&old.index>=0&&old.index<n)s=old;
+  if(old&&Array.isArray(old.answers)&&old.answers.length===n&&old.answers.every(a=>a===null||(p.written?typeof a==='string':(typeof a==='string'&&a.length===1&&letters.includes(a))))&&
+    Array.isArray(old.marked)&&old.marked.length===n&&Number.isInteger(old.index)&&old.index>=0&&old.index<n){s=old;restored=old.answers.some(Boolean)}
  }catch{}
  function save(){
   try{localStorage.setItem(store,JSON.stringify(s));$('save').textContent='Saved in this browser.';$('warning').hidden=true}
@@ -27,10 +27,14 @@ try{
  }
  $('title').textContent=p.paper+' · '+p.year+(p.series?' · Series '+p.series:'');
  document.title=$('title').textContent+' | ClearExams';
- $('info').textContent=n+' questions · '+(p.key?p.scorable+' provisionally graded using a secondary key. Check the printed order. This is not an official score.':'Ungraded practice. No matching key verified.');
+ const scoreLabel=p.keyKind==='commission'?'graded with a published key':'provisionally graded';
+ $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · Ungraded. '+p.keyNote:
+  n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
+ if(restored&&p.keyRevision)$('info').textContent+=' '+p.keyRevision;
+ $('choices').style.gridTemplateColumns='repeat('+letters.length+',1fr)';
  if(p.written){
   $('info').textContent=n+' written questions · Include all subparts in the same answer. Self-review only.';
-  $('help').textContent='UPSC paper. Follow the word limits printed in the PDF.';
+  $('instructions').textContent='Follow the word limits printed on the paper.';
   $('writing').hidden=false;$('choices').style.display='none';
   $('answer').oninput=()=>{s.answers[s.index]=$('answer').value.trim()?$('answer').value:null;update(true)};
  }
@@ -41,11 +45,7 @@ try{
   link.download=id+'-responses.txt';link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
  };
- $('pdf').href=p.pdf;$('frame').src=p.pdf+(p.file?'#page=2':'');
- if(!p.file){
-  $('view').hidden=true;
-  $('help').textContent='Secondary PDF. Open separately if the viewer is blank.'+(p.shift?' Answers may be visible. Use A–D for options 1–4 in printed order.':'');
- }
+ $('pdf').href=p.pdf;
  $('app').hidden=false;
  const accepted=i=>p.alternatives?.[i+1]||p.key?.[i]||'X';
  function outcome(i){
@@ -53,40 +53,117 @@ try{
   if(accepted(i)==='X')return 'ungraded';
   return !s.answers[i]?'blank':accepted(i).includes(s.answers[i])?'right':'wrong';
  }
- function showPage(){
-  if(!pages.length)return;
-  $('page').value=s.page;
-  $('text').textContent=pages[s.page].text;
-  $('text').scrollTop=0;
-  $('back').disabled=s.page===0;$('forward').disabled=s.page===pages.length-1;
+ // The index uses one-based answer slots and original PDF page numbers.
+ const starts=Object.entries(p.pageStarts||{}).map(([q,page])=>[Number(q),page]);
+ const pageOf=i=>starts.reduce((prev,[q,page])=>q<=i+1?page:prev,1);
+ let current=pageOf(s.index),mode=p.questionText?'typed':'scan',scans,readings,questions;
+ let active='',loading=true;
+ const pageList=()=>Object.keys(mode==='text'?readings||{}:scans||{}).map(Number);
+ function renderPage(){
+  const typed=mode==='typed',text=mode==='text',scan=mode==='scan',list=pageList(),pos=list.indexOf(current);
+  $('pdf').href=p.pdf+'#page='+current;
+  $('frame').hidden=mode!=='pdf';$('text').hidden=!text;
+  $('scan').hidden=!scan||!scans;$('question').hidden=!typed||!questions;
+  $('pages').hidden=typed||mode==='pdf'||!list.length;
+  $('zoom').hidden=!scan;
+  $('view').hidden=!scans||!(questions||readings);
+  $('view').textContent=typed||text?'Show source page':questions?'Show question':'Read extracted text';
+  $('page').value=String(current);
+  $('back').disabled=pos<=0;$('forward').disabled=pos<0||pos>=list.length-1;
+  const last=pageOf(s.index)===current?p.endPages?.[s.index+1]||current:current;
+  const token=mode+'-'+(typed?s.index:current+'-'+last);
+  if(active===token)return;
+  if(typed&&questions){
+   $('help').textContent='Practice wording · The source PDF shows answer ticks.';
+   const q=questions[s.index],title=document.createElement('p');
+   title.textContent=printed(s.index)+'. '+q.text;
+   $('question').replaceChildren(title);
+   for(const letter of letters){
+    const b=document.createElement('button');
+    b.textContent=letter+'. '+q.options[letter];b.value=letter;b.disabled=!!s.finished;
+    b.setAttribute('aria-pressed',String(letter===s.answers[s.index]));b.onclick=()=>choose(letter);
+    $('question').append(b);
+   }
+   $('question').scrollTop=0;
+  }else if(scan&&scans){
+   $('help').textContent=(questions?'This source shows answer ticks. ':'')+'The page follows your question. Use the arrows to check a passage or diagram.';
+   $('scan').replaceChildren();
+   for(let pg=current;pg<=last;pg++){
+    const img=new Image();img.alt='Question paper · PDF page '+pg;
+    img.onerror=()=>{$('help').textContent='This page could not load. Open the original PDF above.'};
+    img.src='data:image/webp;base64,'+scans[pg];$('scan').append(img);
+   }
+   $('scan').scrollTo(0,0);
+  }else if(text&&readings){
+   $('help').textContent=(scans?'':'Scan unavailable. ')+'Extracted text may contain errors. Check columns, symbols and figures on the original paper.';
+   $('text').textContent=Array.from({length:last-current+1},(_,i)=>readings[current+i]||'See the PDF for this page.').join('\n\n');
+   $('text').scrollTop=0;
+  }else if(mode==='pdf'){
+   $('help').textContent='Open the PDF separately if the viewer is blank.'+(p.shift?' Answers may be visible. Use A–D for options 1–4 in printed order.':'');
+   $('frame').src=$('pdf').href;
+  }else{
+   $('help').textContent=loading?'Loading question pages…':'Open the original paper above.';
+   return;
+  }
+  active=token;
  }
- function turn(i){s.page=i;s.pageChosen=true;showPage();save()}
- $('back').onclick=()=>turn(s.page-1);$('forward').onclick=()=>turn(s.page+1);
+ function selectMode(next){
+  mode=next;current=pageOf(s.index);
+  $('page').replaceChildren(...pageList().map(pg=>new Option('Page '+pg,pg)));
+  renderPage();
+ }
+ function syncPage(){current=pageOf(s.index);renderPage()}
+ function turn(pg){if(pageList().includes(pg)){current=pg;renderPage()}}
+ $('back').onclick=()=>turn(pageList()[pageList().indexOf(current)-1]);
+ $('forward').onclick=()=>turn(pageList()[pageList().indexOf(current)+1]);
  $('page').onchange=()=>turn(Number($('page').value));
- $('view').disabled=true;
- if(p.file)json('data/quizzes/pyq-reader-drafts/'+p.file).then(d=>{
-  if(d.sourcePdf!==p.pdf||!d.pages?.length)throw Error('Text mismatch');
-  pages=d.pages;
-  if(!pages[s.page]||!Number.isInteger(s.page))s.page=0;
-  if(s.page===0&&pages[0].pdfPage===1&&!s.pageChosen)s.page=1;
-  pages.forEach((page,i)=>$('page').add(new Option('Page '+page.pdfPage,i)));
-  showPage();$('view').disabled=false;
- }).catch(()=>{$('help').textContent='Text unavailable. Open the PDF in a separate tab.';$('view').hidden=true});
- $('view').onclick=()=>{
-  const text=$('text').hidden;
-  $('text').hidden=!text;$('frame').hidden=text;$('pages').hidden=!text;$('pages').style.display=text?'flex':'none';
-  $('view').textContent=text?'Show PDF':'Read extracted text';
-  $('help').textContent=text?'Unverified OCR. Columns, figures and symbols may be missing or out of order. Check the PDF.':'Use the PDF link if the viewer is blank.';
+ $('zoom').onclick=()=>{
+  const on=$('scan').classList.toggle('large');
+  $('zoom').textContent=on?'Fit':'Zoom';$('zoom').setAttribute('aria-pressed',String(on));
  };
+ $('view').onclick=()=>selectMode(mode==='scan'?(questions?'typed':'text'):'scan');
+ if(!p.file)selectMode('pdf');
+ else{
+  $('instructions').textContent=letters.length===5?'E means “Answer not known”.':p.written?'Follow the printed word limits.':'Choose the option for the printed question number.';
+  const loadScans=async()=>{
+   const pack=await json('assets/pyq-pages/'+id+'.json');
+   if(pack.id!==id||pack.source!==p.pdf||!starts.length||starts.some(([,pg])=>!pack.pages[pg]))throw Error('Scan mismatch');
+   scans=pack.pages;
+  };
+  const loadText=async()=>{
+   if(p.questionText){
+    const data=await json('data/quizzes/'+id+'.json');
+    if(data.id!==id||data.sourcePdf!==p.pdf||data.questions?.length!==n||!data.questions.every((q,i)=>q.number===i+1&&q.text&&[...letters].every(c=>q.options?.[c])))throw Error('Questions mismatch');
+    questions=data.questions;
+   }else{
+    const d=await json('data/quizzes/pyq-reader-drafts/'+p.file);
+    if(d.sourcePdf!==p.pdf||!d.pages?.length)throw Error('Text mismatch');
+    readings=Object.fromEntries(d.pages.map(pg=>[pg.pdfPage,pg.text]));
+   }
+  };
+  renderPage();
+  Promise.allSettled([loadScans().then(()=>{if(mode==='scan')selectMode('scan')}),
+   loadText().then(()=>{if(mode==='typed')selectMode('typed')})]).then(()=>{
+   loading=false;
+   if(!scans&&!questions)selectMode(readings?'text':'pdf');
+   else if(mode==='typed'&&!questions)selectMode('scan');
+   else renderPage();
+  });
+ }
  const nums=Array.from({length:n},(_,i)=>{
   const b=document.createElement('button');b.onclick=()=>move(i);$('numbers').append(b);return b;
  });
  for(const letter of letters){
   const b=document.createElement('button');b.textContent=letter;
-  b.onclick=()=>{if(!s.finished){s.answers[s.index]=letter;update()}};
+  b.onclick=()=>choose(letter);
   $('choices').append(b);
  }
- function move(i){if(i>=0&&i<n){s.index=i;update()}}
+ function choose(letter){if(!s.finished){s.answers[s.index]=letter;update()}}
+ function move(i){
+  if(i<0||i>=n)return;
+  s.index=i;syncPage();update();
+  if(matchMedia('(max-width:780px)').matches&&$('help').getBoundingClientRect().top<0)$('help').scrollIntoView({block:'start'});
+ }
  function update(typing=false){
   const i=s.index,done=s.finished;
   if(p.written){
@@ -102,9 +179,12 @@ try{
   for(const name of ['clear','flag','finish'])$(name).hidden=done;
   for(const name of ['reset','feedback','summary'])$(name).hidden=!done;
   [...$('choices').children].forEach(b=>{b.disabled=done;b.setAttribute('aria-pressed',String(b.textContent===s.answers[i]))});
+  for(const b of $('question').querySelectorAll('button')){
+   b.disabled=done;b.setAttribute('aria-pressed',String(b.value===s.answers[i]));
+  }
   nums.forEach((b,j)=>{
    const state=done?outcome(j):s.answers[j]?'done':'blank';
-   b.textContent=(j+1+(p.offset||0))+(state==='right'?' ✓':state==='wrong'?' ✗':'');
+   b.textContent=(p.availableNumbers?.[j]??(j+1+(p.offset||0)))+(state==='right'?' ✓':state==='wrong'?' ✗':'');
    b.className=state+(s.marked[j]?' flag':'');
    b.setAttribute('aria-label','Question '+printed(j)+', '+state+(s.marked[j]?', marked':''));
    b.setAttribute('aria-current',String(i===j));
@@ -112,10 +192,10 @@ try{
   if(done){
    const count=state=>nums.filter((b,j)=>outcome(j)===state).length;
    $('legend').textContent='Select a number to review your response.';
-   $('summary').textContent=p.key?'Provisional practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded. No negative marking applied.':'Responses available for review. No score available.';
+   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded. No negative marking applied.'+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
-   if(p.key&&/^https:\/\/(?:cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com)\//.test(p.source)){$('key').href=p.source;$('key').hidden=false}
+   if(p.key&&/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com)\//.test(p.source)){$('key').href=p.source;$('key').hidden=false}
   }
   save();
  }
@@ -131,6 +211,6 @@ try{
  update();
 }catch{
  $('app').hidden=true;$('title').textContent='Paper unavailable';
- $('info').textContent='Refresh to retry or choose a paper from All UPSC papers.';
+ $('info').textContent='Refresh to retry or choose a paper from the PYQ library.';
 }
 })();

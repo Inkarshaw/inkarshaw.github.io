@@ -50,7 +50,26 @@ assert.equal(cdsCards().length,17,'All 17 CDS paper cards must load on the initi
 const allLinks=['typed-pyq-catalog','tnusrb-pc-catalog'].flatMap(name=>JSON.parse(read('data/quizzes/'+name+'.json')).entries.map(e=>e.fullPaperPracticeLink||e.link));
 const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provisionalFourOptionSets, 0);
 assert.equal(cdsPositions,2040);
-assert.equal(nodes.stats.textContent,(new Set(allLinks).size+cds.paperStatuses.length)+' quizzes');
+// The total includes eligible adapted quizzes and indexed objective papers.
+// Written practice and incomplete scans have separate counts.
+const booklets=JSON.parse(read('data/quizzes/pyq-booklets.json')).entries.filter(q=>q.file);
+const playLinks=nodes.cards.children.flatMap(c=>c.children.filter(a=>a.className==='play').map(a=>a.href));
+const adapted=playLinks.filter(url=>url.startsWith('pyq-full-quiz.html?'));
+const quizzes=new Set([...allLinks,...adapted,...booklets.filter(q=>q.scorable).map(q=>q.link)]);
+assert.equal(new Set(playLinks).size,playLinks.length,'No duplicate practice links');
+assert.equal(adapted.length,3);
+for(const q of booklets)assert(playLinks.includes(q.link),q.id);
+assert.deepEqual(nodes.stats.children.map(n=>n.textContent),[
+ (quizzes.size+cds.paperStatuses.length)+' quizzes',
+ booklets.filter(q=>q.written).length+' written papers',
+ booklets.filter(q=>q.partial).length+' incomplete'
+]);
+assert.equal(playLinks.length,quizzes.size+cds.paperStatuses.length+5);
+for(const [format,total] of [['booklet',56],['written',4],['partial',1]]){
+ nodes.coverageFilter.value=format;nodes.coverageFilter.dispatch('change');
+ assert.equal(nodes.cards.children.length,total,format);
+}
+nodes.coverageFilter.value='all';nodes.coverageFilter.dispatch('change');
 const expected=cds.paperStatuses.map(x=>x.scoredLink??'pyq-cds.html?paper='+x.id).sort();
 assert.deepEqual(cdsCards().flatMap(links).sort(),expected,'Every CDS card must deep-link to its own question paper');
 for(const paper of cds.paperStatuses){

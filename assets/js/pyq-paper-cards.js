@@ -17,8 +17,11 @@ window.pyqPapers = function(rows) {
   if(/^tnpsc-g1-(2011|2015|2017|2024)$/.test(row.id))entry.notice='';
   if(row.booklet||row.gk){
    entry.notice=(row.booklet?'PDF practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
+   if(row.keyKind==='commission')entry.notice='PDF practice · '+row.scorable+'/'+row.total+' graded with published key';
+   if(row.questionText)entry.notice=row.scorable+'/'+row.total+' graded with published key · Practice wording';
+   if(row.partial)entry.notice='Incomplete · Ungraded';
    if(row.written)entry.notice='Written practice · Self-review';
-   entry.label=row.total+' questions · '+entry.notice;
+   entry.label=row.total+(row.partial?' of '+row.fullCount:'')+' questions · '+entry.notice;
   }
   if(row.id==='tnusrb-si-2020')entry.paper+=' · 2019 recruitment';
   papers.set(link,entry);
