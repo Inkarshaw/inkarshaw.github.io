@@ -81,6 +81,8 @@ summary{cursor:pointer;font-weight:800}
 footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:.85rem}
 @media(max-width:720px){.hero{padding:25px 0 32px}.card{padding:16px}.palette-list{grid-template-columns:repeat(7,minmax(0,1fr))}.result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.result-grid strong{font-size:1.25rem}}
 @media(max-width:410px){.palette-list{grid-template-columns:repeat(6,minmax(0,1fr))}.actions>button{flex:1}.controls label{flex:1;min-width:140px}.stats{gap:7px}.stat{min-width:98px;padding:8px 11px}}
+html[data-pyq-language="ta"] #questionText,html[data-pyq-language="ta"] .bilingual-answer>span:first-child,html[data-pyq-language="en"] #questionTamil,html[data-pyq-language="en"] .answer-tamil{display:none!important}
+.language-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
 </style>
 </head>
 <body>
@@ -113,7 +115,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 <section id="quiz" hidden>
   <div class="card">
     <div class="topbar"><div><div id="position" class="topic">Question 1 / 200</div><p class="small" id="status" aria-live="polite">0 of 200 answered</p></div><div class="small" id="timer" aria-live="off"></div></div>
-    <div class="progress-track" aria-label="Answered question progress"><div id="progressBar"></div></div>
+    <div class="language-control"><label for="quizLanguage">Question language / மொழி</label><select id="quizLanguage"><option value="en">English</option><option value="ta">தமிழ்</option><option value="both" selected>Both / இரண்டும்</option></select></div><div class="progress-track" aria-label="Answered question progress"><div id="progressBar"></div></div>
     <p class="note" id="sourceWarning" hidden></p>
     <p class="small"><a id="pageSource" href="https://www.tnpsc.gov.in/Tentative/Document/05_2026_CCSEI-GS.pdf" target="_blank" rel="noopener noreferrer">Original booklet page</a></p>
     <div id="questionText"></div>
@@ -153,6 +155,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 </section>
 </main>
 <footer><div class="wrap">ClearExams source transcription preview · Independent certification pending · No official TNPSC marks · Saved on this device only</div></footer>
+<script>
+(()=>{const control=document.getElementById('quizLanguage'),key='clearexams:tnpsc:question-language';let saved='both';try{saved=localStorage.getItem(key)||'both'}catch(_){}if(!['en','ta','both'].includes(saved))saved='both';control.value=saved;document.documentElement.dataset.pyqLanguage=saved;control.addEventListener('change',()=>{document.documentElement.dataset.pyqLanguage=control.value;try{localStorage.setItem(key,control.value)}catch(_){}})})();
+</script>
 <script src="assets/js/tnpsc-g1-2026-source-quiz.js" defer></script>
 </body>
 </html>
