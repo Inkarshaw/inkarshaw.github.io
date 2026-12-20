@@ -35,7 +35,7 @@ footer{font-size:.82rem;color:#678096;padding:18px 0 34px}
 <header><nav class="wrap"><a class="brand" href="index.html">ClearExams.</a><a href="tnpsc.html">TNPSC</a><a href="tnpsc-group1-syllabus.html">Syllabus</a><a href="pyq-hub.html">All PYQs</a></nav></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">TNPSC · Preliminary examination</div>
 <h1>Group I previous-year papers</h1>
-<p>Choose a year to practise all 200 questions. The 2022, 2024 and 2026 quizzes include both Tamil and English.</p>
+<p>Choose a year to practise previous questions. The 2022, 2024 and 2026 quizzes include both Tamil and English.</p>
 <div class="stats"><span id="years">Checking year index…</span><span id="papers">Official PDFs</span><span id="typed">Typed quizzes</span></div></div></section>
 <main class="wrap">
 <div class="filters" role="group" aria-label="Filter Group I years">
@@ -45,7 +45,7 @@ footer{font-size:.82rem;color:#678096;padding:18px 0 34px}
 </div>
 <p id="results" role="status" aria-live="polite">Loading year-wise Group I papers…</p>
 <div class="cards" id="cards"></div>
-<section class="mains" aria-labelledby="archiveHeading"><h2 id="archiveHeading">Historical Group I papers — 1995–2001</h2><p>Tamil · Partial OCR practice · Ungraded. 363 of 1350 questions extracted; original text and answer keys still require verification.</p><div class="cards"><article class="card"><h2>2001</h2><p class="date">131/200 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=2001">Open archive practice</a></div></article><article class="card"><h2>2000</h2><p class="date">66/200 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=2000">Open archive practice</a></div></article><article class="card"><h2>1999</h2><p class="date">48/200 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1999">Open archive practice</a></div></article><article class="card"><h2>1998</h2><p class="date">21/200 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1998">Open archive practice</a></div></article><article class="card"><h2>1997</h2><p class="date">68/150 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1997">Open archive practice</a></div></article><article class="card"><h2>1996</h2><p class="date">12/200 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1996">Open archive practice</a></div></article><article class="card"><h2>1995</h2><p class="date">17/200 questions · Incomplete</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1995">Open archive practice</a></div></article></div></section>
+<section id="historicalArchive" class="mains" aria-labelledby="archiveHeading"><h2 id="archiveHeading">Historical Group I papers — 1995–2001</h2><p>Tamil · Ungraded archive practice. Original wording and answer keys still need verification.</p><p id="archiveCounts" aria-live="polite">Open a year to see available questions.</p><div class="cards"><article class="card"><h2>2001</h2><p class="date" data-archive-year="2001">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=2001">Open archive practice</a></div></article><article class="card"><h2>2000</h2><p class="date" data-archive-year="2000">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=2000">Open archive practice</a></div></article><article class="card"><h2>1999</h2><p class="date" data-archive-year="1999">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1999">Open archive practice</a></div></article><article class="card"><h2>1998</h2><p class="date" data-archive-year="1998">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1998">Open archive practice</a></div></article><article class="card"><h2>1997</h2><p class="date" data-archive-year="1997">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1997">Open archive practice</a></div></article><article class="card"><h2>1996</h2><p class="date" data-archive-year="1996">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1996">Open archive practice</a></div></article><article class="card"><h2>1995</h2><p class="date" data-archive-year="1995">Ungraded practice</p><div class="actions"><a href="tnpsc-g1-archive-quiz.html?year=1995">Open archive practice</a></div></article></div></section>
 <section class="mains" aria-labelledby="mainsHeading">
 <h2 id="mainsHeading">Group I Mains — descriptive previous-year papers</h2>
 <p>Official Group I Mains question papers are indexed separately by TNPSC. The archive includes General Studies papers and, for applicable cycles, Tamil Eligibility papers. <strong>2023 is shown as a Mains paper year, not a separate 2023 Group I Prelims sitting.</strong></p>
@@ -100,6 +100,37 @@ fetch('data/quizzes/tnpsc-group1-all-years.json',{cache:'no-store'}).then(r=>{if
  $('typed').textContent=entries.reduce((n,x)=>n+(x.typedQuestionCount||0),0).toLocaleString('en-IN')+' typed questions';
  show()
 }).catch(err=>{status.textContent=err.message;cards.replaceChildren();const a=link('Open TNPSC answer-key archive','https://www.tnpsc.gov.in/English/answerkeys.aspx',true,true);cards.append(a)});
+})();
+</script>
+<script>
+(()=>{'use strict';
+const section=document.getElementById('historicalArchive');
+const summary=document.getElementById('archiveCounts');
+const labels=[...section.querySelectorAll('[data-archive-year]')];
+const expected={1995:150,1996:150,1997:150,1998:150};
+async function loadCounts(){
+ try{
+  const response=await fetch('tnpsc-g1-archive-quiz.html',{cache:'no-cache'});
+  if(!response.ok)throw Error('Archive unavailable');
+  // Read only the embedded JSON bank; never execute the other page's scripts.
+  const match=(await response.text()).match(/\bconst\s+papers\s*=\s*(\{[\s\S]*?\})\s*;\s*const\s+\$\s*=/);
+  if(!match)throw Error('Archive data not found');
+  const bank=JSON.parse(match[1]);
+  const counts=labels.map(label=>{
+   const year=label.dataset.archiveYear, rows=bank[year];
+   if(!Array.isArray(rows)||!rows.length||rows.some(row=>!Number.isInteger(row?.number)||row.number<1))throw Error('Invalid archive rows');
+   const n=new Set(rows.map(row=>row.number)).size;
+   if(n!==rows.length||(expected[year]&&rows.some(row=>row.number>expected[year])))throw Error('Invalid archive numbering');
+   return [label,n,expected[year]];
+  });
+  counts.forEach(([label,n,total])=>{label.textContent=(total?n+'/'+total+' typed':n+' available')+' · Ungraded'});
+  summary.textContent=counts.reduce((sum,[,n])=>sum+n,0).toLocaleString('en-IN')+' typed questions across '+counts.length+' years · Ungraded';
+ }catch{summary.textContent='Counts unavailable here. Open a year to see available questions.'}
+}
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadCounts()}},{rootMargin:'160px'});
+ observer.observe(section);
+}else loadCounts();
 })();
 </script>
 </body></html>
