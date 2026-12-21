@@ -33,9 +33,9 @@ try{
  $('title').textContent=p.paper+' · '+p.year+(p.series?' · Series '+p.series:'');
  document.title=$('title').textContent+' | ClearExams';
  const scoreLabel=p.keyKind==='commission'?'graded with a published key':'provisionally graded';
- $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · Ungraded. '+p.keyNote:
+ $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · '+(p.key?p.scorable+' '+scoreLabel+' · '+(n-p.scorable)+' excluded · '+(p.fullCount-n)+' unavailable':'Ungraded.'):
   n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
- if(p.key&&p.keyNote)$('info').textContent+=' '+p.keyNote;
+ if((p.key||p.partial)&&p.keyNote)$('info').textContent+=' '+p.keyNote;
  if(restored&&p.keyRevision)$('info').textContent+=' '+p.keyRevision;
  if(entry.earlierPdf){
   const link=document.createElement('a');
@@ -204,11 +204,11 @@ try{
   if(done){
    const count=state=>nums.filter((b,j)=>outcome(j)===state).length;
    $('legend').textContent='Select a number to review your response.';
-   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded.'+(p.paper.startsWith('CAPF (AC)')?' Practice marks: '+(count('right')*2-count('wrong')*2/3).toFixed(2)+' / '+(p.scorable*2)+' (+2 correct, −2/3 wrong; excluded items carry no marks, no official scaling).':p.paper.startsWith('CDS ')&&p.paper.endsWith('General Knowledge')?' Practice marks: '+(count('right')*100/120-count('wrong')*100/360).toFixed(2)+' / '+(p.scorable*100/120).toFixed(2)+' (+5/6 correct, −5/18 wrong; excluded items carry no marks, no official scaling).':' No negative marking applied.')+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
+   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded.'+(p.partial?' Partial practice only · '+(p.fullCount-n)+' questions unavailable.':p.paper.startsWith('CAPF (AC)')?' Practice marks: '+(count('right')*2-count('wrong')*2/3).toFixed(2)+' / '+(p.scorable*2)+' (+2 correct, −2/3 wrong; excluded items carry no marks, no official scaling).':p.paper.startsWith('CDS ')&&p.paper.endsWith('General Knowledge')?' Practice marks: '+(count('right')*100/120-count('wrong')*100/360).toFixed(2)+' / '+(p.scorable*100/120).toFixed(2)+' (+5/6 correct, −5/18 wrong; excluded items carry no marks, no official scaling).':' No negative marking applied.')+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
-   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|ssbkargil\.com|www\.studocu\.com|www\.cavalier\.in)\//.test(p.source)||p.shift&&shiftSource(p.source))){$('key').href=p.source;$('key').hidden=false}
+   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|ssbkargil\.com|www\.studocu\.com|www\.cavalier\.in|ranklao\.com)\//.test(p.source)||p.shift&&shiftSource(p.source))){$('key').href=p.source;$('key').hidden=false}
   }
   save();
  }
