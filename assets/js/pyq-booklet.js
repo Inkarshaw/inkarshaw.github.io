@@ -15,7 +15,7 @@ try{
  const earlier=entry?.earlierPdf&&params.get('edition')==='earlier';
  const p=earlier?{id,paper:entry.paper,year:entry.year,total:entry.total,shift:true,pdf:entry.earlierPdf}:entry;
  const shiftSource=url=>/^https:\/\/(?:cdn-images\.prepp\.in\/public\/image|kdcampus\.live\/uploaded\/previous_year_paper)\/[a-zA-Z0-9._%+-]+\.pdf$/i.test(url);
- if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net)\//.test(p.pdf)||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
+ if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net|www\.cavalier\.in|upscpreviousyearpapers\.waala\.in)\//.test(p.pdf)||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
  const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id+(p.edition?':'+p.edition:'');
  if(p.key&&(!/^[ABCDX]+$/.test(p.key)||p.key.length!==n||p.key.replaceAll('X','').length!==p.scorable))throw Error('Invalid key');
  const printed=i=>p.availableNumbers?p.availableNumbers[i]:p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
@@ -35,12 +35,13 @@ try{
  const scoreLabel=p.keyKind==='commission'?'graded with a published key':'provisionally graded';
  $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · Ungraded. '+p.keyNote:
   n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
+ if(p.key&&p.keyNote)$('info').textContent+=' '+p.keyNote;
  if(restored&&p.keyRevision)$('info').textContent+=' '+p.keyRevision;
  if(entry.earlierPdf){
   const link=document.createElement('a');
   link.href='pyq-booklet.html?paper='+id+(earlier?'':'&edition=earlier');
   link.textContent=earlier?'Open scored practice':'Open earlier ungraded attempt';
-  $('info').append(' · Different booklet order. ',link);
+  $('info').append(' · Source edition changed; earlier answers are saved separately. ',link);
  }
  $('choices').style.gridTemplateColumns='repeat('+letters.length+',1fr)';
  if(p.written){
@@ -207,7 +208,7 @@ try{
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
-   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com)\//.test(p.source)||p.shift&&shiftSource(p.source))){$('key').href=p.source;$('key').hidden=false}
+   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|www\.studocu\.com)\//.test(p.source)||p.shift&&shiftSource(p.source))){$('key').href=p.source;$('key').hidden=false}
   }
   save();
  }
