@@ -19,7 +19,7 @@ function validate(data){
    if(q.sourceFigure?.assetPath!==asset||q.sourceFigure.assetValidation?.width!==420)throw Error('Original figure missing at Q'+q.number);
    visual={src:asset,alt:q.sourceFigure.alt,caption:'Scan cropped from uploaded original booklet, page '+q.sourcePdfPage+'. Answer markings omitted. Contrast and layout adjusted for readability.',sourceUrl:'https://www.tnpsc.gov.in/Tentative/Document/05_2026_CCSEI-GS.pdf#page='+q.sourcePdfPage};
   }else if(q.figureRequired)throw Error('Unexpected source diagram');
-  return {number:q.number,id:'tnpsc-g1-2026-source-q'+String(q.number).padStart(3,'0'),question:q.text,questionTamil:q.tamilText,options:Object.fromEntries(LETTERS.map((l,k)=>[l,q.options[k]])),optionsTamil:Object.fromEntries(LETTERS.map((l,k)=>[l,q.tamilOptions[k]])),sourcePage:q.sourcePdfPage,sourceStatus:q.secondVisualReview?'source-second-visual-pass':'needs_source_review',sourceIssue:q.secondVisualReview?'Second visual pass completed; independent proofreading and final-key validation pending.':'First-pass source transcription; second-pass proofreading pending.',visual,answer:q.observedBookletMark};
+  return {number:q.number,id:'tnpsc-g1-2026-source-q'+String(q.number).padStart(3,'0'),question:q.text,questionTamil:q.tamilText,options:Object.fromEntries(LETTERS.map((l,k)=>[l,q.options[k]])),optionsTamil:Object.fromEntries(LETTERS.map((l,k)=>[l,q.tamilOptions[k]])),sourcePage:q.sourcePdfPage,sourceStatus:q.secondVisualReview?'source-second-visual-pass':'needs_source_review',sourceIssue:q.secondVisualReview?'Second visual pass completed; independent proofreading and final-key validation pending.':'First-pass source transcription; second-pass proofreading pending.',visual,editorialAnswerCheck:q.editorialAnswerCheck||null,answer:q.observedBookletMark};
  });
 }
 function read(){
@@ -150,7 +150,7 @@ function showResults(){
  $('answeredTotal').textContent=String(answered());
  $('blankTotal').textContent=String(200-answered());
  $('flagTotal').textContent=String(flagged());
- const p=practiceScore();$('practiceScore').textContent=p.marks.toFixed(1)+' / 300';$('scoreBreakdown').textContent=p.matched+' matched · '+p.unmatched+' not matched · '+p.blank+' unanswered. Same-editor second-pass subset: '+p.reviewedMatched+'/'+p.reviewedCount+' matched ('+p.reviewedMarks.toFixed(1)+'/'+(p.reviewedCount*1.5).toFixed(1)+' marks). All remaining marks are first-pass records; not an official final-key result.';
+ const p=practiceScore();$('practiceScore').textContent=p.marks.toFixed(1)+' / 300';$('scoreBreakdown').textContent=p.matched+' matched · '+p.unmatched+' not matched · '+p.blank+' unanswered. Same-editor second-pass subset: '+p.reviewedMatched+'/'+p.reviewedCount+' matched ('+p.reviewedMarks.toFixed(1)+'/'+(p.reviewedCount*1.5).toFixed(1)+' marks). Other marks remain first-pass records. Editorial answer audits are shown in the question review (including disputed Q101); the score uses recorded marks, not an official final key.';
  renderReview();
 }
 function renderReview(){
@@ -175,6 +175,7 @@ function renderReview(){
   const options=document.createElement('p');options.className='options';
   options.textContent=LETTERS.map(a=>a+') '+q.options[a]).join('\n');details.append(options);
   if(q.sourceIssue){const issue=document.createElement('p');issue.textContent='Source issue: '+q.sourceIssue;details.append(issue)}
+  if(q.editorialAnswerCheck){const check=q.editorialAnswerCheck,note=document.createElement('p');note.textContent='Editorial answer audit · '+(check.status==='disputed-recorded-mark'?'disputed booklet mark':'agrees with booklet mark')+' · option '+check.choice+'. '+check.reason+' Provisional scoring still uses the recorded booklet mark; not an official final key.';details.append(note)}
   if(q.visual){
    const imageNote=document.createElement('p');
    imageNote.textContent='Original scan crop is available when you reopen Q'+q.number+'. Practice grade follows the recorded uploaded-booklet mark, not a final key.';
@@ -234,7 +235,7 @@ fetch('data/quizzes/tnpsc-group1-2026-source-transcription.json',{cache:'no-stor
   for(const q of questions.filter(x=>x.visual)){
    const li=document.createElement('li');li.textContent='Q'+q.number+' — original scan crop, booklet page '+q.sourcePage;list.append(li);
   }
-  $('reviewCount').textContent=questions.filter(q=>q.sourceStatus==='source-second-visual-pass').length+' of 200 questions have undergone a second visual pass. Independent proofreading is pending.';
+  $('reviewCount').textContent=questions.filter(q=>q.sourceStatus==='source-second-visual-pass').length+' of 200 questions have undergone a second visual pass. '+questions.filter(q=>q.editorialAnswerCheck).length+' editorial answer checks, including '+questions.filter(q=>q.editorialAnswerCheck?.status==='disputed-recorded-mark').length+' disputed booklet mark. Independent visual proofreading is pending.';
   const saved=read();
   $('start').disabled=false;$('newAttempt').disabled=!saved;
   $('start').textContent=saved?(saved.finished?'Review saved 200-question attempt':'Resume 200-question attempt'):'Start all 200 questions';
