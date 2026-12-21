@@ -19,7 +19,7 @@ window.pyqPapers = function(rows) {
    entry.notice=(row.booklet?'PDF practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
    if(row.keyKind==='commission')entry.notice='PDF practice · '+row.scorable+'/'+row.total+' graded with published key';
    if(row.questionText)entry.notice=row.scorable+'/'+row.total+' graded with published key · Practice wording';
-   if(row.partial)entry.notice='Incomplete · Ungraded';
+   if(row.partial)entry.notice='Incomplete · '+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
    if(row.written)entry.notice='Written practice · Self-review';
    entry.label=row.total+(row.partial?' of '+row.fullCount:'')+' questions · '+entry.notice;
   }
