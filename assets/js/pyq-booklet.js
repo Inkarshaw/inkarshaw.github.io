@@ -204,7 +204,7 @@ try{
   if(done){
    const count=state=>nums.filter((b,j)=>outcome(j)===state).length;
    $('legend').textContent='Select a number to review your response.';
-   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded. No negative marking applied.'+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
+   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded.'+(p.paper.startsWith('CAPF (AC)')?' Practice marks: '+(count('right')*2-count('wrong')*2/3).toFixed(2)+' / '+(p.scorable*2)+' (+2 correct, −2/3 wrong; excluded items carry no marks, no official scaling).':' No negative marking applied.')+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
