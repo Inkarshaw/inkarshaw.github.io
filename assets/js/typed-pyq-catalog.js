@@ -255,7 +255,7 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
      !/^[a-z0-9-]+$/.test(row.id)||row.link!=='pyq-booklet.html?paper='+row.id||
      !Number.isInteger(row.total)||row.total<1||(src.expectedQuestionCount&&row.total!==src.expectedQuestionCount)||
      row.pageStarts?.[1]===undefined||!Object.values(row.pageStarts).every(p=>Number.isInteger(p)&&p>0&&p<=src.totalPdfPages)||
-     !(row.partial?row.scorable===0&&row.total<row.fullCount&&row.availableNumbers?.length===row.total&&
+     !(row.partial?((row.scorable===0&&!row.key)||(Number.isInteger(row.scorable)&&row.scorable>0&&row.key?.length===row.total&&/^[ABCDX]+$/.test(row.key)&&row.scorable===row.key.replaceAll('X','').length))&&row.total<row.fullCount&&row.availableNumbers?.length===row.total&&
        row.availableNumbers.every((q,i,nums)=>Number.isInteger(q)&&q>(nums[i-1]||0)&&q<=row.fullCount):
        row.written?row.scorable===0:row.key?.length===row.total&&/^[ABCDX]+$/.test(row.key)&&row.scorable>0&&
        row.scorable===row.key.replaceAll('X','').length)||links.has(row.link))continue;
