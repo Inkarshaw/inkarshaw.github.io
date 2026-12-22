@@ -153,10 +153,10 @@ const tnusrbPolicy=JSON.parse(read('data/exams/review-schedule.json'));
 assert.notEqual(tnusrbPolicy.boards.tnusrb.lastReviewed,'2026-10-28','Do not falsify an official TNUSRB review');
 
 // ClearExams student-facing textbook quiz name must be consistent, while public routes remain stable.
-for(const page of ['textbook-quiz.html','textbook-play.html','index.html','search.html','tn-school-notes.html']){
+for(const page of ['textbook-quiz.html','textbook-play.html','exam-resources.html','search.html','tn-school-notes.html']){
  const html=read(page);
  assert.match(html,/TN School Book Quiz|Study Materials|Textbook/i,page+': textbook study navigation or label missing');
- if(page!=='index.html') assert.match(html,/textbook-quiz\.html/,page+': preserve existing published textbook quiz routes');
+ if(page!=='exam-resources.html') assert.match(html,/textbook-quiz\.html/,page+': preserve existing published textbook quiz routes');
 }
 assert.match(read('textbook-quiz.html'),/<h1>TN School Book Quiz<\/h1>/);
 assert.match(read('textbook-quiz.html'),/<title>TN School Book Quiz \| ClearExams<\/title>/);
@@ -166,7 +166,39 @@ assert.match(read('assets/js/textbook-catalog-controls.js'),/TN School Book Quiz
 const ncertPage=read('ncert-school-book-quiz.html');
 assert.match(ncertPage,/<h1>NCERT School Book Quiz<\/h1>/);
 assert.match(ncertPage,/official NCERT textbook catalogue|NCERT textbook catalogue/);
-assert.match(read('index.html'),/href="study-materials.html"/);
+// Exam-specific study resources must be shown only after choosing an examination.
+const examHome=read('index.html'), examResources=read('exam-resources.html');
+const homeChoices=[...examHome.matchAll(/class="exam-choice-link" href="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(homeChoices.length,8);
+assert.deepEqual([...examHome.matchAll(/<span class="home-label">([^<]+)<\/span>/g)].map(m=>m[1]),['Daily Quiz','Current Affairs']);
+const resourceScript=examResources.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+class ResourceElement{
+ constructor(tag){this.tag=tag;this.childNodes=[];this.hidden=true}
+ append(...nodes){this.childNodes.push(...nodes)}
+ setAttribute(key,value){this[key]=value}
+}
+function renderResources(url){
+ const elements={};
+ const document={title:'',getElementById(id){return elements[id]||=(new ResourceElement('div'))},createElement(tag){return new ResourceElement(tag)}};
+ vm.runInNewContext(resourceScript,{document,location:{search:new URL(url,'https://clearexams.ink').search},URLSearchParams,localStorage:{setItem(){}}});
+ return elements;
+}
+function verifyMenu(menu){
+ assert.equal(menu.resources.hidden,false);
+ assert.deepEqual(menu.resources.childNodes.map(card=>card.childNodes.find(n=>n.className==='resource-copy').childNodes[0].textContent),['Syllabus','PYQs','MCQs','Study Materials']);
+ assert.ok(menu.extras.childNodes.some(a=>a.href==='study-materials.html'),'Shared study materials remain available after exam selection');
+}
+for(const choice of homeChoices){
+ assert.match(choice,/^exam-resources\.html\?/);
+ const menu=renderResources(choice);
+ if(choice.includes('?category=')){
+   assert.equal(menu.choices.hidden,false);
+   assert.equal(menu.resources,undefined);
+   assert.ok(menu.choices.childNodes.length>=2);
+   for(const exam of menu.choices.childNodes)verifyMenu(renderResources(exam.href));
+ }else verifyMenu(menu);
+}
+assert.equal(renderResources('exam-resources.html?exam=unknown').resources,undefined);
 assert.match(read('textbook-quiz.html'),/href="ncert-school-book-quiz.html"/);
 assert.match(read('search.html'),/NCERT School Book Quiz/);
 assert.match(read('sitemap.xml'),/ncert-school-book-quiz.html/);

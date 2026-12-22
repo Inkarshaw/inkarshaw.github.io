@@ -109,14 +109,16 @@ class CommercialReadinessTests(unittest.TestCase):
         self.assertNotIn("rebuilt automatically as new daily Current Affairs PDFs are published", page)
 
     def test_home_resource_directory_matches_current_quiz_banks(self):
-        """The simplified homepage links to sections; detailed banks live inside them."""
+        """Exam-specific resources appear only after choosing an exam."""
         home = content("index.html")
-        for href in (
-            "pyq-hub.html", "daily-quiz.html", "current-affairs/text/",
-            "syllabus.html", "practice.html", "study-materials.html",
-        ):
-            with self.subTest(href=href):
-                self.assertIn(f'href="{href}"', home)
+        resources = content("exam-resources.html")
+        for href in ("daily-quiz.html", "current-affairs/text/"):
+            self.assertIn(f'href="{href}"', home)
+        for href in ("pyq-hub.html", "syllabus.html", "practice.html", "study-materials.html"):
+            self.assertNotIn(f'href="{href}"', home)
+        self.assertEqual(home.count('class="exam-choice-link" href="exam-resources.html?'), 8)
+        for label in ("Syllabus", "PYQs", "MCQs", "Study Materials"):
+            self.assertIn(f"resource('{label}'", resources)
         self.assertEqual(home.count('class="home-menu"'), 1)
         self.assertNotIn('class="quickgrid"', home)
         self.assertNotIn('curated Firsts &amp; Fathers MCQs', home)

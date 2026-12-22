@@ -354,7 +354,8 @@ assert.match(html,/textbook-quiz\.html/,'Keep TN textbook quiz accessible');
 assert.match(js,/localStorage\.setItem/);
 assert.match(js,/encodeURIComponent|URLSearchParams/);
 assert.ok(!js.includes('innerHTML'),'Quiz options must be inserted as plain text, not HTML');
-assert.match(get('index.html'),/href="study-materials\.html"/,'Home links to the NCERT study resource menu');
+assert.match(get('index.html'),/href="exam-resources\.html\?/,'Home routes through examination selection');
+assert.match(get('exam-resources.html'),/extra\('Shared study materials','study-materials\.html'\)/,'NCERT study resource menu remains accessible after exam selection');
 new vm.Script(js,{filename:'assets/js/ncert-school-book-quiz.js'});
 for(const page of ['study-materials.html','practice.html','start.html','search.html','textbook-quiz.html']){
  const content=get(page);
