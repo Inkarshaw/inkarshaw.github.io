@@ -26,41 +26,20 @@ footer{border-top:1px solid var(--line);padding:20px 0 38px;color:var(--muted);f
 <section class="hero"><div class="wrap">
 <span class="eyebrow">Free full-length diagnostic · TNPSC Group IV</span>
 <h1>Find out where you stand before you start preparing.</h1>
-<p class="lead">Take the complete 2024 TNPSC Group IV General Tamil + General Studies paper using its official PDF and an interactive answer sheet. Get indicative marks against the matching published final answer key.</p>
+<p class="lead">Take the complete 2024 TNPSC Group IV General Tamil + General Studies paper as an interactive typed quiz. Get indicative marks against the matching published final answer key.</p>
 <div class="metrics"><div><strong>200</strong><span>question positions</span></div><div><strong>180 min</strong><span>official paper duration</span></div><div><strong>₹0</strong><span>no login or subscription</span></div></div>
-<a class="cta" id="beginDiagnostic" href="pyq-original-paper.html?paper=tnpsc-group-iv-2024-general-tamil-general-studies&amp;diagnostic=group4">Begin free diagnostic →</a>
+<a class="cta" id="beginDiagnostic" href="tnpsc-g4-typed-review.html?year=2024">Begin free diagnostic →</a>
 <p class="fine" id="resumeMessage">Progress is saved on this browser. The timer runs while you’re away unless you turn it off on the answer sheet.</p>
 </div></section>
 <main class="wrap">
 <div class="columns">
-<section class="card"><h2>What you’ll do</h2><ul><li>Read the original printed questions in TNPSC's source PDF.</li><li>Choose A–E against all 200 matching question numbers.</li><li>Use the timer, question palette, and mark-for-review tools.</li><li>Submit to see your responses, indicative marks, and section-level study priorities.</li></ul></section>
-<section class="card"><h2>What makes the result useful</h2><p>The booklet is matched to the published Version A answer key. Alternative official answers are accepted; “ALL” entries are excluded from indicative grading. Your result is for self-assessment, not a TNPSC-issued mark.</p><p><a href="https://www.tnpsc.gov.in/Tentative/Document/01_2024_GR_IV_GENERAL_TAMIL.pdf" target="_blank" rel="noopener noreferrer">Original TNPSC question paper</a> · <a href="https://tnpsc.gov.in/Document/Answerkeyfinalresult/01_2024_Final%20_Answer_Key_GT_GE.pdf" target="_blank" rel="noopener noreferrer">TNPSC final answer key</a></p></section>
+<section class="card"><h2>What you’ll do</h2><ul><li>Read each question and option directly on ClearExams.</li><li>Choose A–E against all 200 matching question numbers.</li><li>Use the timer, question palette, and mark-for-review tools.</li><li>Submit to see your responses, indicative marks, and section-level study priorities.</li></ul></section>
+<section class="card"><h2>What makes the result useful</h2><p>The booklet is matched to the published Version A answer key. The typed study edition distinguishes source keys from editorial corrections. Your result is for self-assessment, not a TNPSC-issued mark.</p><p><a href="https://www.tnpsc.gov.in/Tentative/Document/01_2024_GR_IV_GENERAL_TAMIL.pdf" target="_blank" rel="noopener noreferrer">Original TNPSC question paper</a> · <a href="https://tnpsc.gov.in/Document/Answerkeyfinalresult/01_2024_Final%20_Answer_Key_GT_GE.pdf" target="_blank" rel="noopener noreferrer">TNPSC final answer key</a></p></section>
 </div>
-<aside class="notice"><strong>Before you start</strong><p>The current full-length version uses an official scanned PDF alongside a digital answer sheet; the printed questions are not yet available as verified standalone text cards. The source scan contains some handwritten answer ticks, so avoid looking at those while answering if you want an unbiased diagnostic. On some phones the PDF may open in a separate browser tab.</p></aside>
+<aside class="notice"><strong>Before you start</strong><p>The typed practice edition uses editorially reviewed question text and provisional scoring. Original TNPSC PDFs remain optional reference material.</p></aside>
 </main>
-<footer><div class="wrap">ClearExams · Free during beta · Analytics count starts, submissions and later visits without sending your individual answers.</div></footer>
+<footer><div class="wrap">ClearExams · Free during beta · Answers are saved in this browser.</div></footer>
 <script src="assets/js/analytics.js"></script>
-<script src="assets/js/group4-diagnostic-analytics.js"></script>
-<script>
-(function(){
-  const button=document.getElementById('beginDiagnostic'),message=document.getElementById('resumeMessage');
-  const api=window.ceGroup4Diagnostic;
-  function savedSheet(){
-    try{return JSON.parse(localStorage.getItem('clearexamsOriginalPaperResponsesV1:'+api.paperId))}catch{return null}
-  }
-  function refresh(){
-    const sheet=savedSheet();
-    if(!sheet)return;
-    button.textContent=sheet.submitted?'View my result →':'Resume my diagnostic →';
-    message.textContent=sheet.submitted?'Your result is saved here. Choose Start over from the result to try again.':
-      (sheet.answers||[]).filter(Boolean).length+' of 200 answered · '+(sheet.deadline?(sheet.deadline>Date.now()?'Timer running':'Time expired'):'Timer off');
-  }
-  window.addEventListener('pageshow',refresh);
-  refresh();
-  button.addEventListener('click',function(){
-    if(api&&!savedSheet()?.submitted&&!api.hasActiveAttempt())api.start('diagnostic_landing',true);
-  });
-})();
-</script>
+
 </body>
 </html>

@@ -10,9 +10,10 @@ async function json(url){
 try{
  const catalog=await json('data/quizzes/pyq-booklets.json');
  const entry=catalog.entries.find(row=>row.id===id&&row.booklet);
+ if(!entry?.questionText){location.replace('pyq-retired-booklet.html?paper='+encodeURIComponent(id||''));return;}
  // Different response sheets for a shift can shuffle both questions and options.
  // Preserve the old storage key and PDF together for earlier ungraded attempts.
- const earlier=entry?.earlierPdf&&params.get('edition')==='earlier';
+ const earlier=false;
  const p=earlier?{id,paper:entry.paper,year:entry.year,total:entry.total,shift:true,pdf:entry.earlierPdf}:entry;
  const shiftSource=url=>/^https:\/\/(?:cdn-images\.prepp\.in\/public\/image|kdcampus\.live\/uploaded\/previous_year_paper)\/[a-zA-Z0-9._%+-]+\.pdf$/i.test(url);
  if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net|www\.cavalier\.in|lotusarise\.com|upscpreviousyearpapers\.waala\.in)\//.test(p.pdf)||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
@@ -37,7 +38,7 @@ try{
   n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
  if((p.key||p.partial)&&p.keyNote)$('info').textContent+=' '+p.keyNote;
  if(restored&&p.keyRevision)$('info').textContent+=' '+p.keyRevision;
- if(entry.earlierPdf){
+ if(false&&entry.earlierPdf){
   const link=document.createElement('a');
   link.href='pyq-booklet.html?paper='+id+(earlier?'':'&edition=earlier');
   link.textContent=earlier?'Open scored practice':'Open earlier ungraded attempt';
@@ -58,7 +59,7 @@ try{
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
  };
  $('pdf').href=p.pdf;
- $('app').hidden=false;
+ // Reveal answer controls only after valid individual questions have loaded.
  const accepted=i=>p.alternatives?.[i+1]||p.key?.[i]||'X';
  function outcome(i){
   if(!p.key)return s.answers[i]?'done':'blank';
@@ -133,7 +134,7 @@ try{
   const on=$('scan').classList.toggle('large');
   $('zoom').textContent=on?'Fit':'Zoom';$('zoom').setAttribute('aria-pressed',String(on));
  };
- $('view').onclick=()=>selectMode(mode==='scan'?(questions?'typed':'text'):'scan');
+ $('view').hidden=true;
  if(!p.file&&!p.shiftPages)selectMode('pdf');
  else{
   $('instructions').textContent=p.shiftPages?'Use A, B, C and D for the four options in order. '+(p.sections?'Each part restarts at Q1. ':'')+'The original PDF may show answers.':letters.length===5?'E means “Answer not known”.':p.written?'Follow the printed word limits.':'Choose the option for the printed question number.';
@@ -154,13 +155,9 @@ try{
    }
   };
   renderPage();
-  Promise.allSettled([loadScans().then(()=>{if(mode==='scan')selectMode('scan')}),
-   p.file&&loadText().then(()=>{if(mode==='typed')selectMode('typed')})]).then(()=>{
-   loading=false;
-   if(!scans&&!questions)selectMode(readings?'text':'pdf');
-   else if(mode==='typed'&&!questions)selectMode('scan');
-   else renderPage();
-  });
+  await loadText();
+  if(!questions)throw Error('Typed questions unavailable');
+  loading=false;selectMode('typed');$('app').hidden=false;$('choices').hidden=true;
  }
  const nums=Array.from({length:n},(_,i)=>{
   const b=document.createElement('button');b.onclick=()=>move(i);$('numbers').append(b);return b;

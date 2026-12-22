@@ -240,6 +240,7 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
    }
   }
   for(const row of book.entries){
+   if(row.booklet&&!row.questionText)continue;
    if(row.shift){
     // Each shift has its own question order and PDF. It has no OCR draft.
     if(!row.booklet||!['SSC','Railways'].includes(row.exam)||!/^([a-z0-9]+-)+[a-z0-9]+$/.test(row.id)||

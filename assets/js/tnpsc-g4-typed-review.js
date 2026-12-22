@@ -21,7 +21,7 @@ let correctedStudyMode=supportsCorrectedStudy;
 const LETTERS=splitBooklet?['A','B','C','D']:['A','B','C','D','E'];
 const file='data/quizzes/tnpsc-g4-'+year+'-typed-review.json';
 const storage='clearexams-tnpsc-g4-'+year+'-typed-review-v1';
-let paper=null,readers=null,current=1,answers={},onlyTyped=true,allowPdfAnswers=false;
+let paper=null,readers=null,current=1,answers={},onlyTyped=true,allowPdfAnswers=false,flags={},deadline=null;
 const src=q=>(splitBooklet&&q?.language==='ta'?paper.sourceTamilPaperUrl:paper.sourcePaperUrl)+(q?.sourcePdfPage?'#page='+q.sourcePdfPage:'');
 const externalSource=n=>readers?.years?.[year]?.pages?.find(p=>n>=p.start&&n<=p.end)?.url||null;
 const available=q=>q.sourceStatus==='typed-review-needed'&&q.textStatus==='editorial-draft-requires-source-proof'&&typeof q.text==='string'&&q.text.trim()&&q.options&&LETTERS.every(c=>typeof q.options[c]==='string'&&q.options[c].trim());
@@ -45,8 +45,8 @@ function addFigure(parent,q,loading){
  return true;
 }
 const chooseNumber=()=>paper.questions.filter(available).map(q=>q.number);
-function loadSaved(){try{const s=JSON.parse(localStorage.getItem(storage)||'null');if(s&&typeof s.answers==='object'){answers=Object.fromEntries(Object.entries(s.answers).filter(([n,v])=>Number.isInteger(+n)&&+n>=1&&+n<=200&&LETTERS.includes(v)));current=Number.isInteger(s.current)&&s.current>=1&&s.current<=200?s.current:1;onlyTyped=s.onlyTyped!==false;allowPdfAnswers=s.allowPdfAnswers===true;if(hasHistoricalKeys&&typeof s.examKeyMode==='boolean')examKeyMode=s.examKeyMode;if(ungradedPaper&&typeof s.fullTentativeMode==='boolean')fullTentativeMode=s.fullTentativeMode;if(supportsCorrectedStudy)correctedStudyMode=typeof s.correctedStudyMode==='boolean'?s.correctedStudyMode:!correctionNumbers.some(n=>answers[n]);}}catch(_){}}
-function save(){try{localStorage.setItem(storage,JSON.stringify({current,answers,onlyTyped,allowPdfAnswers,examKeyMode,fullTentativeMode,correctedStudyMode}))}catch(_){}}
+function loadSaved(){try{const s=JSON.parse(localStorage.getItem(storage)||'null');if(s&&typeof s.answers==='object'){answers=Object.fromEntries(Object.entries(s.answers).filter(([n,v])=>Number.isInteger(+n)&&+n>=1&&+n<=200&&LETTERS.includes(v)));current=Number.isInteger(s.current)&&s.current>=1&&s.current<=200?s.current:1;onlyTyped=true;allowPdfAnswers=false;flags=s.flags&&typeof s.flags==='object'?s.flags:{};deadline=Number.isFinite(s.deadline)?s.deadline:null;if(hasHistoricalKeys&&typeof s.examKeyMode==='boolean')examKeyMode=s.examKeyMode;if(ungradedPaper&&typeof s.fullTentativeMode==='boolean')fullTentativeMode=s.fullTentativeMode;if(supportsCorrectedStudy)correctedStudyMode=typeof s.correctedStudyMode==='boolean'?s.correctedStudyMode:!correctionNumbers.some(n=>answers[n]);}}catch(_){}}
+function save(){try{localStorage.setItem(storage,JSON.stringify({current,answers,flags,deadline,onlyTyped,allowPdfAnswers,examKeyMode,fullTentativeMode,correctedStudyMode}))}catch(_){}}
 function goto(n){
  current=Math.min(200,Math.max(1,n));save();render();
  if(window.matchMedia?.('(max-width:790px)').matches)$('qMeta').scrollIntoView({block:'start'});
@@ -54,12 +54,12 @@ function goto(n){
 function showResult(active){$('results').hidden=!active;$('quiz').hidden=active;if(active)window.scrollTo(0,0);}
 function neighbor(dir,typedOnly){if(!typedOnly)return Math.min(200,Math.max(1,current+dir));const nums=chooseNumber();if(!nums.length)return current;const found=dir>0?nums.find(n=>n>current):nums.filter(n=>n<current).at(-1);return found||current;}
 function renderPalette(){const el=$('palette');el.replaceChildren();const nums=onlyTyped?chooseNumber():paper.questions.map(q=>q.number);
-for(const n of nums){const q=get(n);const b=document.createElement('button');b.type='button';b.textContent=String(n);b.setAttribute('aria-label','Go to original question '+n);b.className='pal '+(available(q)?'available':'unavailable')+(answers[n]?' answered':'')+(n===current?' current':'');b.setAttribute('aria-current',n===current?'true':'false');b.addEventListener('click',()=>goto(n));el.append(b)}
+for(const n of nums){const q=get(n);const b=document.createElement('button');b.type='button';b.textContent=String(n)+(flags[n]?' ⚑':'');b.setAttribute('aria-label','Go to original question '+n);b.className='pal '+(available(q)?'available':'unavailable')+(answers[n]?' answered':'')+(n===current?' current':'');b.setAttribute('aria-current',n===current?'true':'false');b.addEventListener('click',()=>goto(n));el.append(b)}
 const typed=chooseNumber();
 $('answered').textContent=typed.filter(n=>LETTERS.includes(answers[n])).length+' / '+typed.length+' answered';
 $('clearAnswer').disabled=!answers[current];
 }
-function render(){if(!paper)return;const q=shownQuestion(get(current)),ready=available(q);
+function render(){if(!paper)return;$('flagQuestion').setAttribute('aria-pressed',String(!!flags[current]));$('flagQuestion').textContent=flags[current]?'Unmark review':'Mark for review';const q=shownQuestion(get(current)),ready=available(q);
 $('onlyTyped').checked=onlyTyped;$('allowPdfAnswers').checked=allowPdfAnswers;
 $('qMeta').textContent=(studyItem(q)?'Study variant of question ':'Original question ')+q.number+' / 200 · '+q.section;
 $('progress').style.width=(current/200*100)+'%';
@@ -124,13 +124,13 @@ showResult(true);
 $('prev').addEventListener('click',()=>goto(neighbor(-1,onlyTyped)));
 $('next').addEventListener('click',()=>goto(neighbor(1,onlyTyped)));
 $('nextTyped').addEventListener('click',()=>goto(neighbor(1,true)));
-$('onlyTyped').addEventListener('change',e=>{onlyTyped=e.target.checked;save();render()});
-$('allowPdfAnswers').addEventListener('change',e=>{allowPdfAnswers=e.target.checked;if(allowPdfAnswers)onlyTyped=false;save();render()});
+
+
 $('clearAnswer').addEventListener('click',()=>{delete answers[current];save();render()});
 $('submit').addEventListener('click',review);
 $('restart').addEventListener('click',()=>{
  if(!confirm('Clear all saved answers for the '+year+' paper and start again?'))return;
- answers={};showResult(false);goto(1);window.scrollTo(0,0);
+ answers={};flags={};deadline=null;showResult(false);goto(1);window.scrollTo(0,0);
 });
 $('backToQuiz').addEventListener('click',()=>{showResult(false);render()});
 Promise.all((splitBooklet?[file]:[file,'data/quizzes/tnpsc-g4-external-readers.json']).map(url=>fetch(url,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}))).then(([d,readerData])=>{
@@ -162,7 +162,7 @@ if(supportsCorrectedStudy){
 paper=d;loadSaved();
 const navTyped=chooseNumber();
 if(onlyTyped&&!available(get(current))&&navTyped.length)current=navTyped[0];
-$('viewOptions').hidden=$('nextTyped').hidden=typed.length===200;
+$('viewOptions').hidden=true;$('nextTyped').hidden=typed.length===200;
 $('title').textContent='Group IV '+year+' · Full Text Quiz';
 document.title='TNPSC Group IV '+year+' · 200 questions | ClearExams';
 $('stats').replaceChildren();
@@ -185,13 +185,15 @@ $('year'+year).setAttribute('aria-current','page');
 $('paperLink').href=d.sourcePaperUrl;
 $('keyLink').hidden=false;
 if(ungradedPaper){$('keyLink').href=d.tentativePractice.archiveUrl;$('keyLink').textContent='TNPSC tentative key archive';}else $('keyLink').href=d.answerKeyUrl;
-const companion=splitBooklet?d.sourceTamilPaperUrl:'pyq-original-paper.html?paper='+encodeURIComponent(d.paperId);
+const companion=splitBooklet?d.sourceTamilPaperUrl:d.sourcePaperUrl; $('companionLink').hidden=$('fullPaper').hidden=!splitBooklet;
 $('companionLink').href=companion;$('fullPaper').href=companion;
 if(splitBooklet){$('paperLink').textContent=ungradedPaper?'General Knowledge PDF':'General Studies PDF';$('companionLink').textContent='General Tamil PDF';$('fullPaper').textContent='Open General Tamil PDF';}
 $('loadStatus').textContent=ungradedPaper?
  'Q1–100 General Knowledge · Q101–200 General Tamil. Two published tentative-key transcriptions agree on all 200 positions; selected official marks visually checked. Corrected provisional study mode has seven referenced adaptations and 193 tentative grades. Original tentative mode has 200 grades or 193 with disputed items excluded. No final key; full visual and factual audit not certified.':
  (supportsCorrectedStudy?'200 scorable positions in corrected study mode: '+(200-correctionNumbers.length)+' ordinary key entries and '+correctionNumbers.length+' labelled adaptations. Original questions and keys retained; original mode offers A–D ALL credit and, where available, historical-key or source-cautious scoring. E/blank treatment unconfirmed. ':(mirrored?'Booklet scan from a third-party mirror. ':'')+(hasHistoricalKeys?'Choose historical exam-key scoring or source-cautious study scoring. Disputed items retain factual/source cautions. ALL entries award practice credit for A–D; E/blank not credited.':(200-typed.filter(q=>practiceAccepted(q).length).length)+' ungraded questions. ALL entries award practice credit for A–D; E/blank not credited; official treatment unconfirmed.'));
 $('quiz').hidden=false;render();
+$('flagQuestion').onclick=()=>{flags[current]=!flags[current];save();render()};
+const tick=()=>{const t=$('timerDisplay');if(deadline===null){t.textContent='Untimed';$('timedMode').textContent='Start 3-hour timer';return;}const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));t.textContent=(s?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'Time expired');$('timedMode').textContent='Turn timer off';};$('timedMode').onclick=()=>{deadline=deadline===null?Date.now()+10800000:null;save();tick()};tick();setInterval(tick,1000);
 }).catch(e=>{$('loadStatus').textContent='Could not load source-checked question data: '+e.message;});
 })();
 

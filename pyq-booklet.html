@@ -30,8 +30,8 @@ summary{cursor:pointer;font-weight:650;margin:10px 0}#warning{color:#973508}
 <h1 id="title">Loading paper…</h1><p id="info" class="muted" role="status"></p>
 <div id="app" hidden><div class="grid">
 <section>
-<div class="row"><a id="pdf" target="_blank" rel="noopener noreferrer">Open paper PDF ↗</a><button id="view">Read extracted text</button></div>
-<p class="muted" id="help">Secondary scan. If the PDF is blank, open it separately or switch to extracted text.</p>
+<div class="row"><a id="pdf" target="_blank" rel="noopener noreferrer">Original PDF (reference) ↗</a><button id="view">Read extracted text</button></div>
+<p class="muted" id="help">Loading individual typed questions…</p>
 <div id="pages" class="row" hidden><button id="back" aria-label="Earlier page">←</button><select aria-label="PDF page" id="page"></select><button id="forward" aria-label="Later page">→</button><button id="zoom" aria-pressed="false" hidden>Zoom</button></div>
 <div id="question" hidden></div>
 <div id="scan" tabindex="0" hidden></div>
@@ -40,7 +40,7 @@ summary{cursor:pointer;font-weight:650;margin:10px 0}#warning{color:#973508}
 </section>
 <section>
 <div class="row"><h2 id="number"></h2><span id="status"></span></div>
-<p class="muted" id="instructions">Use the printed question number. The paper and answer sheet scroll separately.</p>
+<p class="muted" id="instructions">Use the printed question number. Select an answer from the displayed choices.</p>
 <div class="choices" id="choices"></div>
 <div id="writing" hidden><label for="answer">Your answer</label>
 <textarea id="answer" rows="10" style="font:inherit;display:block;padding:10px;width:100%;border:1px solid #7892af;border-radius:8px"></textarea>

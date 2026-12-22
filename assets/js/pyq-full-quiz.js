@@ -112,8 +112,8 @@
       note.append(description);
       if(exam==='TNPSC Group IV'&&['2022','2024','2025'].includes(String(year))){
         const full=document.createElement('a');full.className='full-original-cta';
-        full.href='pyq-original-paper.html?paper=tnpsc-group-iv-'+year+'-general-tamil-general-studies';
-        full.textContent='Want the exact original 200 questions? Open the full official-PDF quiz →';
+        full.href=String(year)==='2022'?'tnpsc-g4-2022-quiz.html':'tnpsc-g4-typed-review.html?year='+year;
+        full.textContent='Open the full typed PYQ quiz →';
         note.append(full);
       }
       if(isGroupIV2024){

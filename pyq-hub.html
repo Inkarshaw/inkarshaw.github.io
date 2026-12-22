@@ -154,7 +154,7 @@
 <a href="tnusrb-si-2023-quiz.html">TNUSRB SI Open Candidates · Series B · 2023</a>
 <a href="tnusrb-si-2020-series-compare.html">Compare SI 2020 series</a>
 <a href="tnpsc-g1-2026-quiz.html">Group I 2026 · Study edition</a>
-<a href="pyq-original-paper.html">PDF practice</a>
+
 </nav>
 <button type="button" id="showMorePapers" class="pyq-more-btn" hidden>Show more papers</button>
 <p id="emptyState" hidden>No matching year-wise entries found. Try a different board or year.</p></section>
@@ -278,12 +278,12 @@ function render(){
    select.style.cssText='font:inherit;padding:10px 4px;max-width:100%;width:100%;min-width:0;border:1px solid #afc2d5;border-radius:8px;color:#143959;background:white';
    for(const q of sets)select.add(new Option(q.paper.split(' · ').slice(-2).join(' · '),q.link));
    label.append(select);actions.append(label);
-   const open=action('Start PDF practice',sets[0].link);
+   const open=action('Start Quiz',sets[0].link);
    const choose=()=>{open.href=select.value;paper.textContent=sets[select.selectedIndex].label};
    select.onchange=choose;choose();
   }else for(const q of sets){
    const name=q.paper.replace(/^(Group II \/ IIA|Civil Services Prelims|Civil Services Mains) · /,"");
-   action(sets.length===1?(q.partial?'Practice available questions':q.written?'Start writing':q.booklet&&!q.questionText?'Start PDF practice':'Start Quiz'):name+' · '+(q.label||q.typed+' questions'),q.link);
+   action(sets.length===1?(q.partial?'Practice available questions':q.written?'Start writing':q.booklet&&!q.questionText?'Start Quiz':'Start Quiz'):name+' · '+(q.label||q.typed+' questions'),q.link);
   }
   if(sets.length>1&&!sets.every(q=>q.shift))paper.textContent=[...new Set(sets.filter(q=>!q.label).map(q=>q.notice).filter(Boolean))].join(" · ");
   if(x.alias&&!sets.length){

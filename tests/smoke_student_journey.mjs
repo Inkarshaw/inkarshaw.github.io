@@ -200,37 +200,21 @@ try {
   assert.deepEqual(pageErrors,[],'PYQ practice/exam modes have no runtime JavaScript errors');
   console.log('PASS PYQ exam-mode separation: no live feedback');
 
-  // Exact 200-number official paper by year, source-synchronized on mobile.
-  pageErrors.length = 0;
-  await page.goto(origin+'/pyq-original-paper.html?paper=tnpsc-group-iv-2024-general-tamil-general-studies',{waitUntil:'domcontentloaded'});
-  await page.locator('#answerSheet').waitFor({state:'visible',timeout:20000});
-  assert.equal(await page.locator('#papers .paper-choice').count(),12,'All indexed Group I and Group IV original-PDF companion modes load');
-  assert.match(await page.locator('#count').innerText(),/200 original numbered questions/);
-  assert.equal(await page.locator('#showBoth').getAttribute('aria-pressed'),'true','Source and answers are combined by default');
-  assert.equal(await page.locator('#paperPanel').isVisible(),true,'Official original PDF visible');
-  assert.equal(await page.locator('#questionPanel').isVisible(),true,'Interactive original-number response visible');
-  assert.equal(await page.locator('#mobileAnswerDock').isVisible(),true,'One-tap A–E dock visible');
-  assert.equal(await page.locator('#dockChoices button').count(),5,'Original A–E answer controls including E');
-  await page.locator('#dockChoices button').first().click();
-  assert.match(await page.locator('#status').innerText(),/1\/200 answered/);
-  assert.equal(await page.locator('#dockChoices button').first().getAttribute('aria-pressed'),'true');
-  await page.locator('#dockNext').click();
-  assert.match(await page.locator('#number').innerText(),/Question 2 of 200/);
-  await page.locator('#paletteDetails summary').click();
-  await page.locator('#palette button').nth(99).click();
-  assert.match(await page.locator('#number').innerText(),/Question 100 of 200/);
-  assert.equal(await page.locator('#pdfPage').inputValue(),'28','Question 100 points to its verified PDF source page');
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.locator('#answerSheet').waitFor({state:'visible',timeout:20000});
-  assert.match(await page.locator('#number').innerText(),/Question 100 of 200/);
-  assert.match(await page.locator('#status').innerText(),/1\/200 answered/,'Original answer survives reload');
-  assert.ok((await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=3,'Original 200-question phone layout has no overflow');
-  await page.goto(origin+'/pyq-original-paper.html?paper=tnpsc-group-iv-2025-general-tamil-general-studies',{waitUntil:'domcontentloaded'});
-  await page.locator('#answerSheet').waitFor({state:'visible',timeout:20000});
-  assert.match(await page.locator('#examTitle').innerText(),/2025/,'Yearwise 2025 original source not silently excluded');
-  assert.match(await page.locator('#count').innerText(),/200 original numbered questions/);
-  assert.deepEqual(pageErrors,[],'Original 200-question sessions have no runtime errors');
-  console.log('PASS 200 original questions: source PDF, matching numbered responses, save/resume and year switch');
+  // Legacy Group IV PDF entry must open the fully typed quiz.
+  pageErrors.length=0;
+  await page.goto(origin+'/pyq-original-paper.html?paper=tnpsc-group-iv-2024-general-tamil-general-studies');
+  await page.waitForURL('**/tnpsc-g4-typed-review.html?year=2024');
+  await page.locator('#quiz').waitFor({state:'visible',timeout:20000});
+  assert.equal(await page.locator('iframe').count(),0);
+  assert.equal(await page.locator('#options input[type=radio]').count(),5);
+  await page.locator('#timedMode').click();
+  await page.locator('#options input[type=radio]').first().check();
+  await page.locator('#flagQuestion').click();
+  await page.reload();await page.locator('#quiz').waitFor({state:'visible',timeout:20000});
+  assert.equal(await page.locator('#options input[type=radio]').first().isChecked(),true);
+  assert.equal(await page.locator('#flagQuestion').getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('#timerDisplay').innerText(),/\d:\d\d:\d\d/);
+  assert.deepEqual(pageErrors,[]);
 
   // Syllabus-first redesign: discover exam → Group I syllabus → topic MCQs → saved responses.
   pageErrors.length=0;
@@ -475,33 +459,10 @@ try {
   assert.deepEqual(pageErrors,[],'Editorial reviewer workbench has no runtime JavaScript errors');
   console.log('PASS Group I 2026 source-key workbench: local draft, provenance fields, original dice gate and mobile access');
 
-  // TNPSC Group I 2011: actual original Series D PDF, not the uploaded Group II transcription.
-  pageErrors.length=0;
-  await page.goto(origin+'/pyq-original-paper.html?paper=tnpsc-group-i-2011-preliminary-general-knowledge-d',{waitUntil:'domcontentloaded'});
-  await page.locator('#answerSheet').waitFor({state:'visible',timeout:20000});
-  assert.match(await page.locator('#examTitle').innerText(),/Group I.*2011.*Series D/);
-  assert.match(await page.locator('#count').innerText(),/200 original numbered questions/);
-  assert.match(await page.locator('#sourcePaper a').getAttribute('href'),/\/IDPC\.pdf$/);
-  assert.match(await page.locator('#sourceKey a').getAttribute('href'),/05_06_2011_g1_gk\.pdf$/);
-  assert.equal(await page.locator('#dockChoices button').count(),4,'Historical Group I paper has A–D, no invented E choice');
-  assert.equal(await page.locator('#answerChoices button').count(),4);
-  assert.equal(await page.locator('#adaptedQuizLink').isVisible(),false,'Do not link to unrelated Group IV adapted quiz');
-  await page.locator('#dockChoices button').nth(1).click();
-  assert.match(await page.locator('#status').innerText(),/1\/200 answered/);
-  await page.locator('#paletteDetails summary').click();
-  await page.locator('#palette button').nth(199).click();
-  assert.match(await page.locator('#number').innerText(),/Question 200 of 200/);
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.locator('#answerSheet').waitFor({state:'visible',timeout:20000});
-  assert.match(await page.locator('#number').innerText(),/Question 200 of 200/);
-  assert.match(await page.locator('#status').innerText(),/1\/200 answered/,'2011 paper responses persist after reload');
-  page.once('dialog',dialog=>dialog.accept());
-  await page.locator('#finish').click();
-  assert.match(await page.locator('#scoreSummary').innerText(),/Indicative marks: 1\.5 \/ 288/,'Series D final-key score excludes eight ALL entries');
-  assert.match(await page.locator('#resultBody').innerText(),/A–D only/);
-  assert.ok((await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=3,'2011 Group I responsive original paper layout');
-  assert.deepEqual(pageErrors,[],'2011 original-paper quiz does not raise runtime JavaScript errors');
-  console.log('PASS TNPSC Group I 2011: correct official Series D paper, 4 choices, key, saved progress, 200 positions and indicative score');
+  // Legacy Group I 2011 PDF entry routes to typed 2011 practice.
+  await page.goto(origin+'/pyq-original-paper.html?paper=tnpsc-group-i-2011-preliminary-general-knowledge-d');
+  await page.waitForURL('**/tnpsc-g1-2011-quiz.html');
+  assert.equal(await page.locator('iframe').count(),0);
 
   // TNUSRB SI 2015 bilingual PYQ with original 140 positions and no invented visuals/keys.
   pageErrors.length=0;

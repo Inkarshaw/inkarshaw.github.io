@@ -7,7 +7,7 @@ const home=fs.readFileSync('index.html','utf8');
 const landing=fs.readFileSync('group4-diagnostic.html','utf8');
 const practice=fs.readFileSync('assets/js/pyq-original-paper.js','utf8');
 assert.match(home,/<a\b(?=[^>]*\bid="diagnosticHomeCTA")(?=[^>]*\bhref="group4-diagnostic\.html")[^>]*>/);
-assert.match(landing,/id="beginDiagnostic" href="pyq-original-paper.html\?paper=tnpsc-group-iv-2024-general-tamil-general-studies&amp;diagnostic=group4"/);
+assert.match(landing,/id="beginDiagnostic" href="tnpsc-g4-typed-review\.html\?year=2024"/);
 assert.match(practice,/renderDiagnosticInsights\(grade\)/);
 assert.match(practice,/analytics\.complete\(/);
 let now=1700000000000;

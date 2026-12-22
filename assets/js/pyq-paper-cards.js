@@ -2,6 +2,7 @@
 window.pyqPapers = function(rows) {
  const papers=new Map();
  for(const row of rows){
+  if(row.booklet&&!row.questionText)continue;
   const link=row.fullPaperPracticeLink||row.link;
   if(!/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|tnpsc-group1-200[79]-paper\.html\?edition=practice|pyq-booklet\.html\?paper=[a-z0-9-]+|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/.test(link)||papers.has(link))continue;
   const entry={...row,link};
@@ -16,8 +17,8 @@ window.pyqPapers = function(rows) {
   if(row.id==='tnusrb-si-2025-open-series-b')entry.notice='Adapted practice · Provisional answer key';
   if(/^tnpsc-g1-(2011|2015|2017|2024)$/.test(row.id))entry.notice='';
   if(row.booklet||row.gk){
-   entry.notice=(row.booklet?'PDF practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
-   if(row.keyKind==='commission')entry.notice='PDF practice · '+row.scorable+'/'+row.total+' graded with published key';
+   entry.notice=(row.booklet?'Typed practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
+   if(row.keyKind==='commission')entry.notice='Typed practice · '+row.scorable+'/'+row.total+' graded with published key';
    if(row.questionText)entry.notice=row.scorable+'/'+row.total+' graded with published key · Practice wording';
    if(row.partial)entry.notice='Incomplete · '+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
    if(row.written)entry.notice='Written practice · Self-review';

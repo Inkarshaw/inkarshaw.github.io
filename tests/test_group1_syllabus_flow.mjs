@@ -75,7 +75,7 @@ for(const [p,needle] of [
 assert.match(read('index.html'),/href="pyq-hub\.html"/);
 for(const p of ['tnpsc.html','pyq-hub.html'])assert.match(read(p),/assets\/css\/clear-pathways\.css/);
 assert.ok(read('assets/css/clear-pathways.css').includes('ce-track-grid'));
-for(const original of ['tnpsc-g1-2026-quiz.html','tnusrb-si-2015-quiz.html','pyq-original-paper.html']){
+for(const original of ['tnpsc-g1-2026-quiz.html','tnusrb-si-2015-quiz.html','tnpsc-g1-2011-quiz.html']){
  assert.ok(read('pyq-hub.html').includes(original)||read('tnpsc.html').includes(original),'Preserve original route '+original);
 }
 console.log('PASS Group I syllabus-first: 8 official units, 42 topics, all 200 2026 source numbers mapped, page navigation and unscored status intact.');
