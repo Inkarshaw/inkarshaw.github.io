@@ -58,7 +58,7 @@ assert.equal(shifts.length,48);
 assert(shifts.every(q=>q.scorable===100&&q.total===100));
 const playLinks=nodes.cards.children.flatMap(c=>c.children.filter(a=>a.className==='play').map(a=>a.href));
 const adapted=playLinks.filter(url=>url.startsWith('pyq-full-quiz.html?'));
-const quizzes=new Set([...allLinks,...adapted,...booklets.filter(q=>q.scorable).map(q=>q.link)]);
+const quizzes=new Set([...allLinks,...adapted,...booklets.filter(q=>q.scorable&&!q.partial&&!q.written).map(q=>q.link)]);
 assert.equal(new Set(playLinks).size,playLinks.length,'No duplicate practice links');
 assert.equal(adapted.length,3);
 for(const q of booklets)assert(playLinks.includes(q.link),q.id);
