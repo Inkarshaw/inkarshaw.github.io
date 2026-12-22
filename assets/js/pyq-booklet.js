@@ -20,12 +20,17 @@ try{
  const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id+(p.edition?':'+p.edition:'');
  if(p.key&&(!/^[ABCDX]+$/.test(p.key)||p.key.length!==n||p.key.replaceAll('X','').length!==p.scorable))throw Error('Invalid key');
  const printed=i=>p.availableNumbers?p.availableNumbers[i]:p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
- const fresh=()=>({answers:Array(n).fill(null),marked:Array(n).fill(false),index:0,page:0,finished:false});
+ const fresh=()=>({answers:Array(n).fill(null),marked:Array(n).fill(false),index:0,page:0,finished:false,deadline:null});
  let s=fresh(),restored=false;
  try{
   const old=JSON.parse(localStorage.getItem(store));
   if(old&&Array.isArray(old.answers)&&old.answers.length===n&&old.answers.every(a=>a===null||(p.written?typeof a==='string':(typeof a==='string'&&a.length===1&&letters.includes(a))))&&
     Array.isArray(old.marked)&&old.marked.length===n&&Number.isInteger(old.index)&&old.index>=0&&old.index<n){s=old;restored=old.answers.some(Boolean)}
+  else if(old&&Array.isArray(p.previousAvailableNumbers)&&Array.isArray(old.answers)&&Array.isArray(old.marked)&&old.answers.length===p.previousAvailableNumbers.length&&old.marked.length===old.answers.length){
+   p.previousAvailableNumbers.forEach((number,j)=>{const i=p.availableNumbers.indexOf(number);if(i>=0){s.answers[i]=letters.includes(old.answers[j])&&typeof old.answers[j]==='string'&&old.answers[j].length===1?old.answers[j]:null;s.marked[i]=Boolean(old.marked[j]);}});
+   const i=p.availableNumbers.indexOf(p.previousAvailableNumbers[old.index]);if(i>=0)s.index=i;
+   restored=s.answers.some(Boolean);
+  }
  }catch{}
  function save(){
   try{localStorage.setItem(store,JSON.stringify(s));$('save').textContent='Saved in this browser.';$('warning').hidden=true}
@@ -33,7 +38,7 @@ try{
  }
  $('title').textContent=p.paper+' · '+p.year+(p.series?' · Series '+p.series:'');
  document.title=$('title').textContent+' | ClearExams';
- const scoreLabel=p.keyKind==='commission'?'graded with a published key':'provisionally graded';
+ const scoreLabel=p.keyKind==='commission'?'graded with the official final key':'provisionally graded';
  $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · '+(p.key?p.scorable+' '+scoreLabel+' · '+(n-p.scorable)+' excluded · '+(p.fullCount-n)+' unavailable':'Ungraded.'):
   n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
  if((p.key||p.partial)&&p.keyNote)$('info').textContent+=' '+p.keyNote;
@@ -58,7 +63,8 @@ try{
   link.download=id+'-responses.txt';link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
  };
- $('pdf').href=p.pdf;
+ const reference=typeof p.officialPaperUrl==='string'&&/^https:\/\/www\.upsc\.gov\.in\//.test(p.officialPaperUrl)?p.officialPaperUrl:p.pdf;
+ $('pdf').href=reference;
  // Reveal answer controls only after valid individual questions have loaded.
  const accepted=i=>p.alternatives?.[i+1]||p.key?.[i]||'X';
  function outcome(i){
@@ -74,7 +80,7 @@ try{
  const pageList=()=>Object.keys(mode==='text'?readings||{}:scans||{}).map(Number);
  function renderPage(){
   const typed=mode==='typed',text=mode==='text',scan=mode==='scan',list=pageList(),pos=list.indexOf(current);
-  $('pdf').href=p.pdf+'#page='+current;
+  $('pdf').href=reference+'#page='+current;
   $('frame').hidden=mode!=='pdf';$('text').hidden=!text;
   $('scan').hidden=!scan||!scans;$('question').hidden=!typed||!questions;
   $('pages').hidden=typed||mode==='pdf'||!list.length;
@@ -201,7 +207,7 @@ try{
   if(done){
    const count=state=>nums.filter((b,j)=>outcome(j)===state).length;
    $('legend').textContent='Select a number to review your response.';
-   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded.'+(p.partial?' Partial practice only · '+(p.fullCount-n)+' questions unavailable.':p.paper.startsWith('CAPF (AC)')?' Practice marks: '+(count('right')*2-count('wrong')*2/3).toFixed(2)+' / '+(p.scorable*2)+' (+2 correct, −2/3 wrong; excluded items carry no marks, no official scaling).':p.paper.startsWith('CDS ')&&p.paper.endsWith('General Knowledge')?' Practice marks: '+(count('right')*100/120-count('wrong')*100/360).toFixed(2)+' / '+(p.scorable*100/120).toFixed(2)+' (+5/6 correct, −5/18 wrong; excluded items carry no marks, no official scaling).':' No negative marking applied.')+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
+   $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded.'+(p.partial?' Partial practice only · '+(p.fullCount-n)+' questions unavailable.':p.marksPerQuestion&&p.negativeMarksPerWrong?' Practice marks: '+(count('right')*p.marksPerQuestion-count('wrong')*p.negativeMarksPerWrong).toFixed(2)+' / '+(p.scorable*p.marksPerQuestion)+' (+2.5 correct, −⅓ mark value per wrong answer).':p.paper.startsWith('CAPF (AC)')?' Practice marks: '+(count('right')*2-count('wrong')*2/3).toFixed(2)+' / '+(p.scorable*2)+' (+2 correct, −2/3 wrong; excluded items carry no marks, no official scaling).':p.paper.startsWith('CDS ')&&p.paper.endsWith('General Knowledge')?' Practice marks: '+(count('right')*100/120-count('wrong')*100/360).toFixed(2)+' / '+(p.scorable*100/120).toFixed(2)+' (+5/6 correct, −5/18 wrong; excluded items carry no marks, no official scaling).':' No negative marking applied.')+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
@@ -219,6 +225,14 @@ try{
  };
  $('reset').onclick=()=>{if(confirm('Erase this attempt and start again?')){s=fresh();save();location.reload()}};
  update();
+ if(Number.isFinite(p.durationMinutes)&&p.durationMinutes>0){
+  const timer=$('timerPanel'),toggle=$('timerToggle'),clock=$('clock');timer.hidden=false;
+  const duration=p.durationMinutes*60000;
+  const validDeadline=()=>Number.isFinite(s.deadline);
+  const tick=()=>{const left=validDeadline()?Math.max(0,s.deadline-Date.now()):duration;const sec=Math.ceil(left/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');toggle.textContent=validDeadline()?'Timed attempt started':'Start timer';toggle.disabled=s.finished||validDeadline();if(validDeadline()&&left===0&&!s.finished){s.finished=true;update();}};
+  toggle.onclick=()=>{if(!validDeadline()&&!s.finished){s.deadline=Date.now()+duration;save();tick();}};
+  tick();setInterval(tick,1000);
+ }
 }catch{
  $('app').hidden=true;$('title').textContent='Paper unavailable';
  $('info').textContent='Refresh to retry or choose a paper from the PYQ library.';
