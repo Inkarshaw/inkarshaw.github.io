@@ -13,6 +13,7 @@ const levelNames={
   guide:'Exam guide / syllabus',
   foundation:'Shared foundation only'
 };
+const coreResourceIds=new Set(["tnpsc-group-1","tnpsc-group-2","tnpsc-group-2a","tnpsc-group-4","tnusrb-si-taluk","tnusrb-si-ar","tnusrb-police-constable","tnusrb-jail-warder-fireman","upsc-ias","ssc-cgl","ssc-chsl","rrb-ntpc-graduate","rrb-ntpc-undergraduate","rrc-level-1","rrb-je","upsc-cds","upsc-capf","afcat","tnpsc-technical","tnpsc-executive-officer","tnusrb-si-tsp","tnusrb-si-specialist","ssc-mts","ssc-cpo","ssc-je","ssc-stenographer","rrb-alp","rrb-technician"]);
 const normalize=text=>String(text||'').toLocaleLowerCase('en-IN').normalize('NFKD');
 const appendText=(parent,tag,value,cls)=>{
  const node=document.createElement(tag);
@@ -66,7 +67,10 @@ function renderExams(category,term){
   appendText(card,'h3',exam.name);
   appendText(card,'span',levelNames[exam.level]+' · '+group.title,'ce-exam-status');
   if(exam.note)appendText(card,'p',exam.note);
-  if(exam.level==='foundation'){
+  if(coreResourceIds.has(exam.id)){
+    const a=appendText(card,'a','Open exam resources →');
+    a.href='exam-resources.html?exam='+encodeURIComponent(exam.id);
+  }else if(exam.level==='foundation'){
     const a=appendText(card,'a','See '+exam.name+' resources →');
     a.href='exam-overview.html?exam='+encodeURIComponent(exam.id);
     a.className='ce-exam-overview-link';
