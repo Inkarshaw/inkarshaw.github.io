@@ -87,7 +87,7 @@ try{
   const token=mode+'-'+(typed?s.index:current+'-'+last);
   if(active===token)return;
   if(typed&&questions){
-   $('help').textContent='Practice wording · The source PDF shows answer ticks.';
+   $('help').textContent=p.keyKind==='editorial'?'Typed practice wording · source reference available.':'Practice wording · Check source for exact wording.';
    const q=questions[s.index],title=document.createElement('p');
    title.textContent=printed(s.index)+'. '+q.text;
    $('question').replaceChildren(title);
