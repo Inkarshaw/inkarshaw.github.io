@@ -58,17 +58,21 @@ assert.equal(shifts.length,48);
 assert(shifts.every(q=>q.scorable===100&&q.total===100));
 const playLinks=nodes.cards.children.flatMap(c=>c.children.filter(a=>a.className==='play').map(a=>a.href));
 const adapted=playLinks.filter(url=>url.startsWith('pyq-full-quiz.html?'));
-const quizzes=new Set([...allLinks,...adapted,...booklets.filter(q=>q.scorable&&!q.partial&&!q.written).map(q=>q.link)]);
+const typedBooklets=booklets.filter(q=>q.questionText===true);
+const quizzes=new Set([...allLinks,...adapted,...typedBooklets.filter(q=>q.scorable&&!q.partial&&!q.written).map(q=>q.link)]);
 assert.equal(new Set(playLinks).size,playLinks.length,'No duplicate practice links');
 assert.equal(adapted.length,3);
-for(const q of booklets)assert(playLinks.includes(q.link),q.id);
+for(const q of typedBooklets)assert(playLinks.includes(q.link),q.id+': typed edition must remain playable');
+for(const q of booklets.filter(q=>!q.questionText))assert(!playLinks.includes(q.link),q.id+': PDF-only mock must not be advertised as playable');
+const incompleteCards=nodes.cards.children.filter(c=>c.children.some(e=>e.className==='status'&&/Incomplete/.test(e.textContent))).length;
+const writtenCards=nodes.cards.children.filter(c=>c.children.some(e=>e.className==='status'&&/Written practice/.test(e.textContent))).length;
 assert.deepEqual(nodes.stats.children.map(n=>n.textContent),[
  (quizzes.size+cds.paperStatuses.length)+' quizzes',
- booklets.filter(q=>q.written).length+' written papers',
- booklets.filter(q=>q.partial).length+' incomplete'
+ writtenCards+' written papers',
+ ...(incompleteCards?[incompleteCards+' incomplete']:[])
 ]);
-assert.equal(playLinks.length,quizzes.size+cds.paperStatuses.length+5);
-for(const [format,total] of [['booklet',56+shifts.length],['written',4],['partial',1]]){
+assert.equal(playLinks.length,quizzes.size+cds.paperStatuses.length+incompleteCards+writtenCards);
+for(const [format,total] of [['booklet',typedBooklets.filter(q=>q.shift).length],['written',writtenCards],['partial',incompleteCards]]){
  nodes.coverageFilter.value=format;nodes.coverageFilter.dispatch('change');
  assert.equal(nodes.cards.children.length,total,format);
 }
