@@ -91,7 +91,16 @@ for(const privatePath of ['/mycases/?crime=42','/policedocuments/?name=private']
 }
 const pdf=await request('/current-affairs/2026-09-21.pdf');
 assert.equal(pdf.intercepted,false,'PDFs are not cached by the shell');
-assert.match(source,/clearexams-shell-v10-group4-offline-mocks/);
+const cacheVersion=source.match(/const CACHE='clearexams-shell-v(\d+)-[^']+'/);
+assert.ok(cacheVersion&&Number(cacheVersion[1])>=14,'Current shell version must retain exam-first resources and invalidate older shell caches');
+assert.ok(source.includes("'/exam-resources.html'"),'Exam resource shell must be pre-cached');
+online=true;status=200;
+const examRoute='/exam-resources.html?exam=tnpsc-group-1';
+const examFresh=await request(examRoute,{mode:'navigate',initial:'old-menu'});
+assert.equal(examFresh.result.value,'network:'+origin+examRoute,'Selected exam menu must prefer current network copy');
+online=false;
+const examOffline=await request(examRoute,{mode:'navigate'});
+assert.equal(examOffline.result.value,'network:'+origin+examRoute,'Selected exam menu is available offline after visiting it');
 const requiredMockShell=[
   '/tnpsc/mocks/index.html',
   '/tnpsc/mocks/mock-1.html','/tnpsc/mocks/mock-2.html',

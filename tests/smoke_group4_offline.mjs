@@ -38,7 +38,7 @@ try{
       '/data/quizzes/tnpsc-group4-mock-1.json',
     ].map(async url=>[url,!!await caches.match(url)]))
   }));
-  assert.ok(savedCaches.keys.some(x=>x==='clearexams-shell-v10-group4-offline-mocks'));
+  assert.ok(savedCaches.keys.some(x=>/^clearexams-shell-v\d+-/.test(x)&&Number(x.match(/^clearexams-shell-v(\d+)-/)[1])>=14));
   assert.ok(savedCaches.stored.every(([,ok])=>ok),'Full and short mocks are pre-cached');
   console.log('PASS online install: 200-question data and mock pages are available offline');
 

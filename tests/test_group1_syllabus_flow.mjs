@@ -71,8 +71,9 @@ for(const [p,needle] of [
  ['sitemap.xml','tnpsc-group1-topic-practice.html']]){
  assert.ok(read(p).includes(needle),'Missing new study link on '+p);
 }
-// Simplified homepage routes via the PYQ hub; pathway styles are loaded on the detailed pages.
-assert.match(read('index.html'),/href="pyq-hub\.html"/);
+// The homepage opens the exam chooser; the selected Group I resource page preserves the syllabus and PYQ routes.
+assert.match(read('index.html'),/href="exam-resources\.html\?category=tnpsc"/);
+assert.match(read('exam-resources.html'),/\["tnpsc-group-1","TNPSC Group I","tnpsc","tnpsc-group1-syllabus\.html","tnpsc-group1-pyq\.html","tnpsc-group1-topic-practice\.html"/);
 for(const p of ['tnpsc.html','pyq-hub.html'])assert.match(read(p),/assets\/css\/clear-pathways\.css/);
 assert.ok(read('assets/css/clear-pathways.css').includes('ce-track-grid'));
 for(const original of ['tnpsc-g1-2026-quiz.html','tnusrb-si-2015-quiz.html','tnpsc-g1-2011-quiz.html']){
