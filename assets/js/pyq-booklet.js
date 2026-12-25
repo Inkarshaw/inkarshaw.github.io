@@ -16,7 +16,7 @@ try{
  const earlier=false;
  const p=earlier?{id,paper:entry.paper,year:entry.year,total:entry.total,shift:true,pdf:entry.earlierPdf}:entry;
  const shiftSource=url=>/^https:\/\/(?:cdn-images\.prepp\.in\/public\/image|kdcampus\.live\/uploaded\/previous_year_paper)\/[a-zA-Z0-9._%+-]+\.pdf$/i.test(url);
- if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net|www\.cavalier\.in|lotusarise\.com|upscpreviousyearpapers\.waala\.in)\//.test(p.pdf)||id==='2015-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2015-csat-question-paper.pdf'||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
+ if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net|www\.cavalier\.in|lotusarise\.com|upscpreviousyearpapers\.waala\.in)\//.test(p.pdf)||id==='2014-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2014-csat-question-paper.pdf'||id==='2015-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2015-csat-question-paper.pdf'||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
  const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id+(p.edition?':'+p.edition:'');
  if(p.key&&(!/^[ABCDX]+$/.test(p.key)||p.key.length!==n||p.key.replaceAll('X','').length!==p.scorable))throw Error('Invalid key');
  const printed=i=>p.availableNumbers?p.availableNumbers[i]:p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
@@ -97,7 +97,7 @@ try{
    const q=questions[s.index],title=document.createElement('p');
    title.textContent=printed(s.index)+'. '+q.text;
    $('question').replaceChildren(title);
-   if(['2018-csat-typed','2015-csat-typed'].includes(p.id)&&q.visualIds){
+   if(['2018-csat-typed','2015-csat-typed','2014-csat-typed'].includes(p.id)&&q.visualIds){
     for(const visualId of q.visualIds){
      const f=figures[visualId],img=document.createElement('img');
      img.src='data:image/webp;base64,'+f.webp;img.alt=f.alt;
@@ -160,12 +160,12 @@ try{
    if(p.questionText){
     const data=await json('data/quizzes/'+id+'.json');
     if(data.id!==id||data.sourcePdf!==p.pdf||data.questions?.length!==n||!data.questions.every((q,i)=>q.number===i+1&&q.text&&[...letters].every(c=>q.options?.[c])))throw Error('Questions mismatch');
-    if(['2018-csat-typed','2015-csat-typed'].includes(id)){
-     const expectedVisuals=id==='2015-csat-typed'?{"11":["q11","q11-options"],"14":["q14","q14-options"],"52":["q52"],"58":["q58"],"59":["q59"]}:{"1":["q1"],"5":["q5"],"11":["q11"],"12":["q11"],"13":["q11"],"14":["q14"],"15":["q14"],"16":["q14"],"61":["q61"],"62":["q62"],"63":["q63"],"64":["q63"],"65":["q65"],"66":["q66","q66-options"],"67":["q67"],"70":["q70","q70-options"],"71":["q71"],"73":["q73"],"76":["q76"]};
+    if(['2018-csat-typed','2015-csat-typed','2014-csat-typed'].includes(id)){
+     const expectedVisuals=id==='2014-csat-typed'?{"34":["graph"],"35":["graph"],"36":["graph"],"37":["graph"],"39":["q39","q39-options"],"40":["q40","q40-options"],"43":["q43","q43-options"],"44":["q44"],"45":["q45","q45-options"]}:id==='2015-csat-typed'?{"11":["q11","q11-options"],"14":["q14","q14-options"],"52":["q52"],"58":["q58"],"59":["q59"]}:{"1":["q1"],"5":["q5"],"11":["q11"],"12":["q11"],"13":["q11"],"14":["q14"],"15":["q14"],"16":["q14"],"61":["q61"],"62":["q62"],"63":["q63"],"64":["q63"],"65":["q65"],"66":["q66","q66-options"],"67":["q67"],"70":["q70","q70-options"],"71":["q71"],"73":["q73"],"76":["q76"]};
      if(!data.figures||!data.questions.every(q=>JSON.stringify(q.visualIds||[])===JSON.stringify(expectedVisuals[q.number]||[])))throw Error('Original figures mismatch');
      for(const q of data.questions)for(const v of q.visualIds||[]){
       const f=data.figures[v];
-      if(!f||f.page!==q.sourcePdfPage||typeof f.alt!=='string'||!f.alt.trim()||typeof f.webp!=='string'||f.webp.length>150000||!/^UklGR[A-Za-z0-9+/=]+$/.test(f.webp))throw Error('Original figure missing');
+      if(!f||f.page!==(id==='2014-csat-typed'&&v==='graph'?22:q.sourcePdfPage)||typeof f.alt!=='string'||!f.alt.trim()||typeof f.webp!=='string'||f.webp.length>150000||!/^UklGR[A-Za-z0-9+/=]+$/.test(f.webp))throw Error('Original figure missing');
      }
      figures=data.figures;
     }
@@ -226,7 +226,7 @@ try{
    $('summary').textContent=p.key?'Practice result · '+count('right')+' correct of '+p.scorable+' graded · '+count('wrong')+' wrong · '+count('blank')+' blank · '+count('ungraded')+' excluded.'+(p.partial?' Partial practice only · '+(p.fullCount-n)+' questions unavailable.':p.marksPerQuestion&&p.negativeMarksPerWrong?' Practice marks: '+(count('right')*p.marksPerQuestion-count('wrong')*p.negativeMarksPerWrong).toFixed(2)+' / '+(p.scorable*p.marksPerQuestion)+' (+2.5 correct, −⅓ mark value per wrong answer).':p.paper.startsWith('CAPF (AC)')?' Practice marks: '+(count('right')*2-count('wrong')*2/3).toFixed(2)+' / '+(p.scorable*2)+' (+2 correct, −2/3 wrong; excluded items carry no marks, no official scaling).':p.paper.startsWith('CDS ')&&p.paper.endsWith('General Knowledge')?' Practice marks: '+(count('right')*100/120-count('wrong')*100/360).toFixed(2)+' / '+(p.scorable*100/120).toFixed(2)+' (+5/6 correct, −5/18 wrong; excluded items carry no marks, no official scaling).':' No negative marking applied.')+(p.keyNote?' '+p.keyNote:''):p.written?'Written responses saved for self-review.':'Responses available for review. No score available.';
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
-   if((p.id==='2017-csat-typed'&&[33,76].includes(i+1)||p.id==='2016-csat-typed'&&i+1===4||p.id==='2015-csat-typed'&&i+1===51)&&typeof questions?.[i]?.reviewNote==='string')$('feedback').textContent+=' · Source caution: '+questions[i].reviewNote;
+   if((p.id==='2017-csat-typed'&&[33,76].includes(i+1)||p.id==='2016-csat-typed'&&i+1===4||p.id==='2015-csat-typed'&&i+1===51||p.id==='2014-csat-typed'&&i+1>=70&&i+1<=75)&&typeof questions?.[i]?.reviewNote==='string')$('feedback').textContent+=' · Source caution: '+questions[i].reviewNote;
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
    if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|ssbkargil\.com|www\.studocu\.com|www\.cavalier\.in|ranklao\.com)\//.test(p.source)||p.shift&&shiftSource(p.source)||p.id==='2018-csat-typed'&&p.source==='https://www.profera.in/pyq/papers/upsc-prelims-2018-csat-answer-key.pdf'||p.id==='2020-csat-typed'&&p.source==='https://forumias.com/blog/wp-content/uploads/2021/11/upsc-prelims-2020-answer-key-CSAT.pdf')){$('key').href=p.source;$('key').hidden=false}
   }
