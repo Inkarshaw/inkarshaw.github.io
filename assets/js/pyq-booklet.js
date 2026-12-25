@@ -75,7 +75,7 @@ try{
  // The index uses one-based answer slots and original PDF page numbers.
  const starts=Object.entries(p.pageStarts||{}).map(([q,page])=>[Number(q),page]);
  const pageOf=i=>starts.reduce((prev,[q,page])=>q<=i+1?page:prev,1);
- let current=pageOf(s.index),mode=p.questionText?'typed':'scan',scans,readings,questions;
+ let current=pageOf(s.index),mode=p.questionText?'typed':'scan',scans,readings,questions,figures;
  let active='',loading=true;
  const pageList=()=>Object.keys(mode==='text'?readings||{}:scans||{}).map(Number);
  function renderPage(){
@@ -97,6 +97,13 @@ try{
    const q=questions[s.index],title=document.createElement('p');
    title.textContent=printed(s.index)+'. '+q.text;
    $('question').replaceChildren(title);
+   if(p.id==='2018-csat-typed'&&q.visualIds){
+    for(const visualId of q.visualIds){
+     const f=figures[visualId],img=document.createElement('img');
+     img.src='data:image/webp;base64,'+f.webp;img.alt=f.alt;
+     img.style.display='block';img.style.maxWidth='100%';img.style.height='auto';img.style.margin='10px auto';$('question').append(img);
+    }
+   }
    for(const letter of letters){
     const b=document.createElement('button');
     b.textContent=letter+'. '+q.options[letter];b.value=letter;b.disabled=!!s.finished;
@@ -153,6 +160,15 @@ try{
    if(p.questionText){
     const data=await json('data/quizzes/'+id+'.json');
     if(data.id!==id||data.sourcePdf!==p.pdf||data.questions?.length!==n||!data.questions.every((q,i)=>q.number===i+1&&q.text&&[...letters].every(c=>q.options?.[c])))throw Error('Questions mismatch');
+    if(id==='2018-csat-typed'){
+     const expectedVisuals={"1":["q1"],"5":["q5"],"11":["q11"],"12":["q11"],"13":["q11"],"14":["q14"],"15":["q14"],"16":["q14"],"61":["q61"],"62":["q62"],"63":["q63"],"64":["q63"],"65":["q65"],"66":["q66","q66-options"],"67":["q67"],"70":["q70","q70-options"],"71":["q71"],"73":["q73"],"76":["q76"]};
+     if(!data.figures||!data.questions.every(q=>JSON.stringify(q.visualIds||[])===JSON.stringify(expectedVisuals[q.number]||[])))throw Error('Original figures mismatch');
+     for(const q of data.questions)for(const v of q.visualIds||[]){
+      const f=data.figures[v];
+      if(!f||f.page!==q.sourcePdfPage||typeof f.alt!=='string'||!f.alt.trim()||typeof f.webp!=='string'||f.webp.length>150000||!/^UklGR[A-Za-z0-9+/=]+$/.test(f.webp))throw Error('Original figure missing');
+     }
+     figures=data.figures;
+    }
     questions=data.questions;
    }else{
     const d=await json('data/quizzes/pyq-reader-drafts/'+p.file);
@@ -211,7 +227,7 @@ try{
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':'Key: '+accepted(i).split('').join(' or '));
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
-   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|ssbkargil\.com|www\.studocu\.com|www\.cavalier\.in|ranklao\.com)\//.test(p.source)||p.shift&&shiftSource(p.source)||p.id==='2020-csat-typed'&&p.source==='https://forumias.com/blog/wp-content/uploads/2021/11/upsc-prelims-2020-answer-key-CSAT.pdf')){$('key').href=p.source;$('key').hidden=false}
+   if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|ssbkargil\.com|www\.studocu\.com|www\.cavalier\.in|ranklao\.com)\//.test(p.source)||p.shift&&shiftSource(p.source)||p.id==='2018-csat-typed'&&p.source==='https://www.profera.in/pyq/papers/upsc-prelims-2018-csat-answer-key.pdf'||p.id==='2020-csat-typed'&&p.source==='https://forumias.com/blog/wp-content/uploads/2021/11/upsc-prelims-2020-answer-key-CSAT.pdf')){$('key').href=p.source;$('key').hidden=false}
   }
   save();
  }
