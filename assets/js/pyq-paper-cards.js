@@ -3,7 +3,7 @@ window.pyqPapers = function(rows) {
  const papers=new Map();
  for(const row of rows){
   if(row.booklet&&!row.questionText)continue;
-  const link=row.fullPaperPracticeLink||row.link;
+  const link=row.id==='tnpsc-g1-2025'&&row.sourcePracticeUrl==='tnpsc-g1-2025-source-quiz.html'?row.sourcePracticeUrl:row.fullPaperPracticeLink||row.link;
   if(!/^(?:(?:tnpsc|tnusrb|pyq)-[a-z0-9-]+\.html(?:\?year=20\d{2})?|tnpsc-group1-200[79]-paper\.html\?edition=practice|pyq-booklet\.html\?paper=[a-z0-9-]+|pyq-bulk-reader\.html\?paper=[a-z0-9-]+|pyq-cds\.html\?paper=cds-(?:i|ii)-20\d{2}-gk)$/.test(link)||papers.has(link))continue;
   const entry={...row,link};
   const full=link.match(/^pyq-group2-20\d{2}-(ta|en)-full\.html$/);
