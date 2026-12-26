@@ -10,8 +10,8 @@ const years = [{year:2019,count:80,scored:62,figures:[56,60],series:'B'},
  {year:2022,count:150,scored:148,figures:[48,51,65,66,67,68,69],series:'A'}];
 const cat=json('data/quizzes/tnusrb-pc-catalog.json');
 assert.equal(cat.schemaVersion,1);
-assert.equal(cat.entries.length,4);
-assert.deepEqual(cat.entries.map(e=>e.year),[2019,2020,2022,2025]);
+assert.equal(cat.entries.length,5);
+assert.deepEqual(cat.entries.map(e=>e.year),[2019,2020,2022,2025,2023]);
 const newBank=json('data/quizzes/tnusrb-pc-2025-series-d.json');
 const newEntry=cat.entries.find(e=>e.year===2025);
 assert.equal(newEntry.link,'tnusrb-pc-2025-quiz.html');
@@ -122,3 +122,7 @@ assert.ok(read('sitemap.xml').includes('/tnusrb-pc-quiz.html'));
 console.log('PASS TNUSRB PC: 310 questions, 284 provisional grades, 26 exclusions and all source diagrams.');
 
 require('./test_tnusrb_pc_2025_quiz.cjs');
+require('./test_tnusrb_pc_2023_quiz.cjs');
+const pc23=cat.entries.find(e=>e.year===2023);
+assert.equal(pc23.scorable,147);
+for(const f of ['tnusrb.html','tnusrb/previous_year_questions.html','pyq-hub.html','sitemap.xml'])assert.ok(read(f).includes(pc23.link));
