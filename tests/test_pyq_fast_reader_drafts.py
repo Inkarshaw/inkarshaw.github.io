@@ -34,7 +34,7 @@ with TemporaryDirectory() as temp:
  (dst/"review-overlay.json").write_text("{}")
  (src/"index.json").write_text(json.dumps({**manifest,"papers":[manifest["papers"][1]]}))
  preserved=module.build(src,dst,min_pages=2)
- assert preserved["availablePapers"]==1
+ assert preserved["availablePapers"]==1 and preserved["sourcePapersChecked"]==2
  assert (dst/"curated.json").exists() and (dst/"review-overlay.json").exists()
  assert (dst/"example-2022.json").exists()
  (src/"index.json").write_text(json.dumps({**manifest,"gradingEnabled":True}))

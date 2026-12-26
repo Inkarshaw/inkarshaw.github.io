@@ -117,7 +117,8 @@ def build(source: Path, dest: Path, min_pages: int = 10) -> dict:
         "schemaVersion": 1, "draftOnly": True, "gradingEnabled": False,
         "description": "Machine-extracted source pages and partial, ungraded MCQ candidates. Not certified original text or complete papers.",
         "availablePapers": len(entries),
-        "sourcePapersChecked": len(manifest.get("papers", [])),
+        # A retained published reader also represents a checked source, even if absent from this run.
+        "sourcePapersChecked": len({paper["id"] for paper in manifest.get("papers", []) if isinstance(paper.get("id"), str)} | {entry["id"] for entry in entries}),
         "entries": entries,
     }
     (dest / "index.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
