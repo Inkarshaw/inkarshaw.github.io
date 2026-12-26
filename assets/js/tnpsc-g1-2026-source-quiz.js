@@ -19,7 +19,7 @@ function validate(data){
    if(q.sourceFigure?.assetPath!==asset||q.sourceFigure.assetValidation?.width!==420)throw Error('Original figure missing at Q'+q.number);
    visual={src:asset,alt:q.sourceFigure.alt,caption:'Scan cropped from uploaded original booklet, page '+q.sourcePdfPage+'. Answer markings omitted. Contrast and layout adjusted for readability.',sourceUrl:'https://www.tnpsc.gov.in/Tentative/Document/05_2026_CCSEI-GS.pdf#page='+q.sourcePdfPage};
   }else if(q.figureRequired)throw Error('Unexpected source diagram');
-  return {number:q.number,id:'tnpsc-g1-2026-source-q'+String(q.number).padStart(3,'0'),question:q.text,questionTamil:q.tamilText,options:Object.fromEntries(LETTERS.map((l,k)=>[l,q.options[k]])),optionsTamil:Object.fromEntries(LETTERS.map((l,k)=>[l,q.tamilOptions[k]])),sourcePage:q.sourcePdfPage,sourceStatus:q.secondVisualReview?'source-second-visual-pass':'needs_source_review',sourceIssue:q.secondVisualReview?'Second visual pass completed; independent proofreading and final-key validation pending.':'First-pass source transcription; second-pass proofreading pending.',visual,editorialAnswerCheck:q.editorialAnswerCheck||null,answer:q.observedBookletMark};
+  return {number:q.number,id:'tnpsc-g1-2026-source-q'+String(q.number).padStart(3,'0'),question:q.text,questionTamil:q.tamilText,options:Object.fromEntries(LETTERS.map((l,k)=>[l,q.options[k]])),optionsTamil:Object.fromEntries(LETTERS.map((l,k)=>[l,q.tamilOptions[k]])),sourcePage:q.sourcePdfPage,sourceStatus:q.secondVisualReview?'source-second-visual-pass':'needs_source_review',sourceIssue:q.secondVisualReview?'Second visual pass completed; independent proofreading and final-key validation pending.':'Compared with source OCR; independent verbatim proofreading still pending.',visual,editorialAnswerCheck:q.editorialAnswerCheck||null,answer:q.observedBookletMark};
  });
 }
 function read(){
@@ -52,6 +52,7 @@ function updateTimer(){
  $('timer').textContent='Time left: '+Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
  if(!left&&!attempt.finished)finish(true);
 }
+function canEdit(){if(!attempt||attempt.finished)return false;if(attempt.timed&&Date.now()>=attempt.deadline){finish(true);return false}return true}
 function stopTimer(){if(timerHandle!==null){clearInterval(timerHandle);timerHandle=null}}
 function startTimer(){stopTimer();updateTimer();if(attempt?.timed&&!attempt.finished)timerHandle=setInterval(updateTimer,1000)}
 function setModeControls(){const frozen=Boolean(attempt&&!attempt.finished);
@@ -115,7 +116,7 @@ function render(){
   }
   b.append(symbol,body);
   b.addEventListener('click',()=>{
-    if(attempt.finished)return;attempt.answers[i]=letter;write();render();
+    if(!canEdit())return;attempt.answers[i]=letter;write();render();
   });
   options.append(b);
  }
@@ -137,20 +138,21 @@ function showSetup(){
 }
 function finish(expired=false){
  if(!attempt)return;if(attempt.finished){showResults();return}
+ if(attempt.timed&&Date.now()>=attempt.deadline)expired=true;
  const blank=200-answered();
  if(!expired&&blank&&!window.confirm(blank+' questions remain unanswered. Finish and review your recorded responses?'))return;
  attempt.finished=true;attempt.deadline=0;write();stopTimer();
  $('resultHeading').textContent=expired?'Time expired · recorded answer review':'Your 2026 Group I answer review';
  showResults();
 }
-function practiceScore(){const matched=questions.filter((q,i)=>attempt.answers[i]===q.answer).length;const reviewed=questions.filter(q=>q.sourceStatus==='source-second-visual-pass');const reviewedMatched=reviewed.filter(q=>attempt.answers[q.number-1]===q.answer).length;return {matched,unmatched:answered()-matched,blank:200-answered(),marks:matched*1.5,max:300,reviewedCount:reviewed.length,reviewedMatched,reviewedMarks:reviewedMatched*1.5};}
+function practiceScore(){const matched=questions.filter((q,i)=>attempt.answers[i]===q.answer).length;const reviewed=questions.filter(q=>q.sourceStatus==='source-second-visual-pass');const reviewedMatched=reviewed.filter(q=>attempt.answers[q.number-1]===q.answer).length;return {matched,unmatched:answered()-matched,blank:200-answered(),marks:matched*1.5,max:300,reviewedCount:reviewed.length,reviewedMatched,reviewedMarks:reviewedMatched*1.5,excludingDisputedMarks:(matched-(attempt.answers[100]===questions[100].answer?1:0))*1.5,excludingDisputedMax:298.5};}
 function showResults(){
  if(!attempt)return;
  display('setup',false);display('quiz',false);display('result',true);
  $('answeredTotal').textContent=String(answered());
  $('blankTotal').textContent=String(200-answered());
  $('flagTotal').textContent=String(flagged());
- const p=practiceScore();$('practiceScore').textContent=p.marks.toFixed(1)+' / 300';$('scoreBreakdown').textContent=p.matched+' matched · '+p.unmatched+' not matched · '+p.blank+' unanswered. Same-editor second-pass subset: '+p.reviewedMatched+'/'+p.reviewedCount+' matched ('+p.reviewedMarks.toFixed(1)+'/'+(p.reviewedCount*1.5).toFixed(1)+' marks). Other marks remain first-pass records. Editorial answer audits are shown in the question review (including disputed Q101); the score uses recorded marks, not an official final key.';
+ const p=practiceScore();$('practiceScore').textContent=p.marks.toFixed(1)+' / 300';$('scoreBreakdown').textContent=p.matched+' matched · '+p.unmatched+' not matched · '+p.blank+' unanswered. Same-editor second-pass subset: '+p.reviewedMatched+'/'+p.reviewedCount+' matched ('+p.reviewedMarks.toFixed(1)+'/'+(p.reviewedCount*1.5).toFixed(1)+' marks). All recorded marks were visually matched to the uploaded booklet. Comparison excluding disputed Q101: '+p.excludingDisputedMarks.toFixed(1)+' / '+p.excludingDisputedMax.toFixed(1)+'. Editorial answer audits are shown in the question review; the main score uses recorded marks, not an official final key.';
  renderReview();
 }
 function renderReview(){
@@ -173,7 +175,7 @@ function renderReview(){
    details.append(t);
   }
   const options=document.createElement('p');options.className='options';
-  options.textContent=LETTERS.map(a=>a+') '+q.options[a]).join('\n');details.append(options);
+  options.textContent=LETTERS.map(a=>a+') '+q.options[a]+' · '+q.optionsTamil[a]).join('\n');details.append(options);
   if(q.sourceIssue){const issue=document.createElement('p');issue.textContent='Source issue: '+q.sourceIssue;details.append(issue)}
   if(q.editorialAnswerCheck){const check=q.editorialAnswerCheck,note=document.createElement('p');note.textContent='Editorial answer audit · '+(check.status==='disputed-recorded-mark'?'disputed booklet mark':'agrees with booklet mark')+' · option '+check.choice+'. '+check.reason+' Provisional scoring still uses the recorded booklet mark; not an official final key.';details.append(note)}
   if(q.visual){
@@ -212,8 +214,8 @@ $('newAttempt').addEventListener('click',()=>{
 });
 $('previous').addEventListener('click',()=>jump(attempt.index-1));
 $('next').addEventListener('click',()=>jump(attempt.index+1));
-$('clear').addEventListener('click',()=>{if(attempt.finished)return;attempt.answers[attempt.index]=null;write();render()});
-$('flag').addEventListener('click',()=>{if(attempt.finished)return;attempt.flagged[attempt.index]=!attempt.flagged[attempt.index];write();render()});
+$('clear').addEventListener('click',()=>{if(!canEdit())return;attempt.answers[attempt.index]=null;write();render()});
+$('flag').addEventListener('click',()=>{if(!canEdit())return;attempt.flagged[attempt.index]=!attempt.flagged[attempt.index];write();render()});
 $('finish').addEventListener('click',()=>finish(false));
 $('returnToQuiz').addEventListener('click',()=>{
  showQuiz();
@@ -235,11 +237,11 @@ fetch('data/quizzes/tnpsc-group1-2026-source-transcription.json',{cache:'no-stor
   for(const q of questions.filter(x=>x.visual)){
    const li=document.createElement('li');li.textContent='Q'+q.number+' — original scan crop, booklet page '+q.sourcePage;list.append(li);
   }
-  $('reviewCount').textContent=questions.filter(q=>q.sourceStatus==='source-second-visual-pass').length+' of 200 questions have undergone a second visual pass. '+questions.filter(q=>q.editorialAnswerCheck).length+' editorial answer checks, including '+questions.filter(q=>q.editorialAnswerCheck?.status==='disputed-recorded-mark').length+' disputed booklet mark. Independent visual proofreading is pending.';
+  $('reviewCount').textContent=questions.filter(q=>q.sourceStatus==='source-second-visual-pass').length+' of 200 questions have undergone a second visual pass. All 200 compared with bilingual source OCR and all visible marks matched. '+questions.filter(q=>q.editorialAnswerCheck).length+' editorial answer checks, including '+questions.filter(q=>q.editorialAnswerCheck?.status==='disputed-recorded-mark').length+' disputed booklet mark. Independent visual proofreading is pending.';
   const saved=read();
   $('start').disabled=false;$('newAttempt').disabled=!saved;
   $('start').textContent=saved?(saved.finished?'Review saved 200-question attempt':'Resume 200-question attempt'):'Start all 200 questions';
   if(saved){$('mode').value=saved.mode;$('timerChoice').value=saved.timed?'180':'none'}
-  $('loadStatus').textContent='All 200 bilingual source questions loaded · original scan crops for Q98 and Q200 · 200 provisional booklet-mark practice grades; final key not published.';
+  $('loadStatus').textContent='All 200 bilingual source questions loaded · original scan crops for Q98 and Q200 · 200 recorded marks matched to source; provisional practice only, final key not listed.';
  }).catch(e=>{$('loadStatus').textContent='Quiz cannot start: '+e.message;$('start').disabled=true});
 })();
