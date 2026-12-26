@@ -175,9 +175,9 @@ Promise.allSettled([
  }
  if(results[3].status==='fulfilled'){
  const supplement=results[3].value;
- if(supplement?.schemaVersion===1&&Array.isArray(supplement.entries)&&supplement.entries.length===3&&
+ if(supplement?.schemaVersion===1&&Array.isArray(supplement.entries)&&supplement.entries.length===4&&new Set(supplement.entries.map(e=>e.year)).size===4&&
  !supplement.entries.some(e=>e.exam!=='TNUSRB'||!/^Police Constable/.test(e.paper)||
- ![2019,2020,2022].includes(e.year)||!Number.isInteger(e.typed)||e.typed!==e.total||
+ ![2019,2020,2022,2025].includes(e.year)|| (e.year===2025&&(e.id!=='tnusrb-pc-2025'||e.total!==150||e.scorable!==144||e.link!=='tnusrb-pc-2025-quiz.html'))||!Number.isInteger(e.typed)||e.typed!==e.total||
  !Number.isInteger(e.scorable)||e.scorable<0||e.scorable>e.typed||!expectedLink.test(e.link))){
  entries=entries.concat(supplement.entries);
  }

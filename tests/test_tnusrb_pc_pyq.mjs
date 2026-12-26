@@ -1,6 +1,8 @@
 /* TNUSRB PC 2019/2020/2022 source-numbered study-bank safety regression. */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
 const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json = p => JSON.parse(read(p));
 const years = [{year:2019,count:80,scored:62,figures:[56,60],series:'B'},
@@ -8,7 +10,18 @@ const years = [{year:2019,count:80,scored:62,figures:[56,60],series:'B'},
  {year:2022,count:150,scored:148,figures:[48,51,65,66,67,68,69],series:'A'}];
 const cat=json('data/quizzes/tnusrb-pc-catalog.json');
 assert.equal(cat.schemaVersion,1);
-assert.equal(cat.entries.length,3);
+assert.equal(cat.entries.length,4);
+assert.deepEqual(cat.entries.map(e=>e.year),[2019,2020,2022,2025]);
+const newBank=json('data/quizzes/tnusrb-pc-2025-series-d.json');
+const newEntry=cat.entries.find(e=>e.year===2025);
+assert.equal(newEntry.link,'tnusrb-pc-2025-quiz.html');
+assert.equal(newEntry.typed,newBank.questions.length);
+assert.equal(newEntry.scorable,newBank.questions.filter(q=>q.acceptedAnswers.length).length);
+assert.equal(newEntry.scorable,144);
+assert.equal(newEntry.total,150);
+assert.deepEqual(newBank.questions.filter(q=>!q.acceptedAnswers.length).map(q=>q.number),[9,23,54,60,67,143]);
+assert.ok(read('tnusrb/previous_year_questions.html').includes(newEntry.link));
+assert.ok(read('tnusrb.html').includes(newEntry.link));
 let all=0,scoredTotal=0;
 for(const meta of years){
  const d=json('data/quizzes/tnusrb-pc-'+meta.year+'.json');
@@ -104,6 +117,8 @@ assert.ok(read('tnusrb.html').includes('tnusrb-pc-quiz.html?year=2019'));
 const typedLibrary=read('pyq-typed-library.html');
 assert.ok(lib.includes("fetchJSON('data/quizzes/cds-gk/index.json')"));
 assert.ok(typedLibrary.includes('tnusrb')||typedLibrary.includes('TNUSRB'),'TNUSRB must remain discoverable');
-assert.ok(lib.includes("fetchJSON('data/quizzes/tnusrb-pc-catalog.json')"),'Three police constable papers must remain loaded');
+assert.ok(lib.includes("fetchJSON('data/quizzes/tnusrb-pc-catalog.json')"),'Four police constable papers must remain loaded');
 assert.ok(read('sitemap.xml').includes('/tnusrb-pc-quiz.html'));
 console.log('PASS TNUSRB PC: 310 questions, 284 provisional grades, 26 exclusions and all source diagrams.');
+
+require('./test_tnusrb_pc_2025_quiz.cjs');
