@@ -1,8 +1,9 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const path = 'data/quizzes/tnusrb-si-2025-series-b.json';
-  const key = 'clearexams:si-2025:series-b:practice:v1';
+  const revised = document.currentScript?.dataset?.edition === 'revised';
+  const path = revised ? 'data/quizzes/tnusrb-si-2025-series-b-revised.json' : 'data/quizzes/tnusrb-si-2025-series-b.json';
+  const key = revised ? 'clearexams:si-2025:series-b:revised:v1' : 'clearexams:si-2025:series-b:practice:v1';
   const size = 140, duration = 150 * 60 * 1000, letters = 'ABCD';
   const diagrams = {
     103: ['intersection', 'Triangle contains 9, 5, 2. Circle contains 5, 2, 1. Rectangle contains 2, 1, 8.'],
@@ -29,7 +30,7 @@
   };
   const nonempty = v => typeof v === 'string' && v.trim().length > 0;
   const four = a => Array.isArray(a) && a.length === 4 && a.every(nonempty) && new Set(a).size === 4;
-  const validBank = d => d?.id === 'tnusrb-si-2025-open-series-b' && d.schemaVersion === 1 &&
+  const validLegacyBank = d => d?.id === 'tnusrb-si-2025-open-series-b' && d.schemaVersion === 1 &&
     d.mode === 'editorial-practice' && d.bookletSeries === 'B' && d.finalKeyMapped === false &&
     d.standardScorable === 0 && d.practiceOnlyScorable === size && d.total === size &&
     /^https:\/\/www\.adda247\.com\//.test(d.sourceBooklet) && /^https:\/\/cdn\.testbook\.com\//.test(d.preliminaryKey) &&
@@ -39,6 +40,20 @@
       four(q.options) && four(q.tamilOptions) && /^[A-D]$/.test(q.practiceAnswer) &&
       /^[A-D]$/.test(q.preliminaryAnswer) &&
       (i === 3 ? q.practiceAnswer === 'A' && q.preliminaryAnswer === 'D' : q.practiceAnswer === q.preliminaryAnswer));
+  const excludedRevised = [6,13,17,28,59,66,72,82,88,94,101];
+  const validRevisedBank = d => d?.id === 'tnusrb-si-2025-open-series-b-revised' && d.schemaVersion === 1 &&
+    d.mode === 'revised-mirror-practice' && d.bookletSeries === 'B' && d.finalKeyMapped === true &&
+    d.officialHostAuthenticated === false && d.verbatimCertified === false && d.standardScorable === 0 &&
+    d.practiceOnlyScorable === 129 && d.total === size && JSON.stringify(d.excluded) === JSON.stringify(excludedRevised) &&
+    /^https:\/\/www\.adda247\.com\//.test(d.sourceBooklet) &&
+    d.revisedKeyPdf === 'https://media.9curry.com/uploads/attachment/attachment/87829/tnusrb-tnusrb-si-2025-revised-main-exam-answer-key-revised-answer-key-pdf-66e738.pdf' &&
+    Array.isArray(d.keyRows) && d.keyRows.length === size && d.keyRows.every((r,i)=>r.number===i+1&&['A','B','C','D'].every(a=>/^(?:[A-D]|A\/B\/C\/D)$/.test(r.revisedFinal?.[a]))) &&
+    Array.isArray(d.questions) && d.questions.length === size && d.questions.every((q,i)=>
+      q.number===i+1 && Number.isInteger(q.pdfPage) && q.pdfPage>=3 && q.pdfPage<=47 &&
+      q.figure===diagrams[i+1]?.[0] && [q.text,q.tamilText,q.explanation].every(nonempty) && four(q.options) && four(q.tamilOptions) &&
+      q.publishedRevisedKey===d.keyRows[i].revisedFinal.B && q.scoreEligible===!excludedRevised.includes(q.number) &&
+      (q.scoreEligible ? /^[A-D]$/.test(q.practiceAnswer)&&q.practiceAnswer===q.publishedRevisedKey : q.practiceAnswer===null&&nonempty(q.reviewNote)));
+  const validBank = revised ? validRevisedBank : validLegacyBank;
   let paper, state;
   const validState = s => s && Number.isInteger(s.index) && s.index >= 0 && s.index < size &&
     ['en','ta','both'].includes(s.language) && ['active','submitted','expired'].includes(s.status) &&
@@ -47,7 +62,8 @@
     Array.isArray(s.flags) && s.flags.length === size && s.flags.every(x => typeof x === 'boolean');
   const finished = () => state.status !== 'active';
   const expired = () => state.deadline !== null && state.deadline <= Date.now();
-  const correct = i => state.answers[i] === paper.questions[i].practiceAnswer;
+  const eligible = i => !revised || paper.questions[i].scoreEligible;
+  const correct = i => eligible(i) && state.answers[i] === paper.questions[i].practiceAnswer;
   const answered = () => state.answers.filter(Boolean).length;
   function warnStorage() {
     $('storage').hidden = false;
@@ -100,7 +116,7 @@
       img.className = 'diagram';
       img.alt = diagrams[q.number][1];
       img.onerror = () => img.replaceWith(el('p', img.alt));
-      img.src = 'assets/tnusrb-si-2025/' + q.figure + '.svg';
+      img.src = 'assets/tnusrb-si-2025/' + (revised ? 'revised/' + q.figure + '.webp' : q.figure + '.svg');
       box.append(img);
     }
   }
@@ -126,7 +142,7 @@
       option.append(label, text);
       option.disabled = done;
       if (done && letter === q.practiceAnswer) option.classList.add('right');
-      if (done && letter === answer && !correct(i)) option.classList.add('wrong');
+      if (done && eligible(i) && letter === answer && !correct(i)) option.classList.add('wrong');
       $('choices').append(option);
     }
     $('clear').hidden = done;
@@ -136,9 +152,9 @@
     $('solution').hidden = !done;
     if (done) {
       const result = correct(i) ? 'Correct' : answer ? 'Your answer ' + answer : 'Unanswered';
-      set('outcome', result + ' · Practice answer ' + q.practiceAnswer);
+      set('outcome', eligible(i) ? result + ' · Practice answer ' + q.practiceAnswer : 'Ungraded · Published revised key ' + q.publishedRevisedKey);
       set('why', q.explanation);
-      set('note', q.note || '');
+      set('note', [q.note,q.reviewNote].filter(Boolean).join(' · '));
       for (const [n, url] of (q.references || []).entries()) {
         if (!/^https:\/\/www\.pib\.gov\.in\//.test(url)) continue;
         const link = el('a', n ? 'Sikkim rail project' : 'Meghalaya rail service');
@@ -159,8 +175,9 @@
     all: () => true,
     flagged: i => state.flags[i],
     blank: i => !state.answers[i],
-    mistakes: i => !correct(i),
-    incorrect: i => state.answers[i] && !correct(i),
+    mistakes: i => eligible(i) && !correct(i),
+    incorrect: i => eligible(i) && state.answers[i] && !correct(i),
+    excluded: i => !eligible(i),
     correct
   };
   function palette() {
@@ -174,10 +191,11 @@
         if (!filter(i)) continue;
         const b = button(i+1, () => navigate(i));
         const has = !!state.answers[i];
-        const status = !has ? 'unanswered' : !done ? 'answered' : correct(i) ? 'correct' : 'incorrect';
+        const status = done && !eligible(i) ? 'ungraded' : !has ? 'unanswered' : !done ? 'answered' : correct(i) ? 'correct' : 'incorrect';
         b.setAttribute('aria-label','Question ' + (i+1) + ', ' + status + (state.flags[i] ? ', flagged' : ''));
         if (state.index === i) b.setAttribute('aria-current','true');
-        if (has) b.classList.add(done && !correct(i) ? 'wrong' : 'done');
+        if(done && !eligible(i)) b.classList.add('excluded');
+        else if (has) b.classList.add(done && !correct(i) ? 'wrong' : 'done');
         if (state.flags[i]) b.classList.add('flagged');
         grid.append(b);
       }
@@ -186,7 +204,7 @@
     if (!box.childElementCount) box.append(el('p','No questions match this filter.'));
     box.scrollTop = top;
     set('flags', state.flags.filter(Boolean).length + ' flagged');
-    set('legend', (done ? 'Green = correct · Red = incorrect' : 'Green = answered') + ' · White = blank · Dot = flagged');
+    set('legend', (done ? 'Green = correct · Red = incorrect' : 'Green = answered') + ' · White = blank · Dot = flagged' + (done&&revised?' · Grey = ungraded':''));
     set('progressText', answered() + ' / 140 answered');
     $('progress').value = answered();
   }
@@ -226,11 +244,14 @@
     const total = scores.reduce((a,b) => a+b,0);
     const first = scores.slice(0,80).reduce((a,b) => a+b,0);
     set('finishType', state.status === 'expired' ? 'Time up · Practice score' : 'Paper submitted · Practice score');
-    set('mark', (total/2).toFixed(1) + ' / 70');
-    set('breakdown', total + ' correct · ' + (answered()-total) + ' incorrect · ' + (size-answered()) + ' unanswered');
-    set('split', 'General Knowledge ' + first/2 + ' / 40 · Psychology ' + (total-first)/2 + ' / 30');
-    $('mistakes').hidden = total === size;
-    for (const [value, label] of [['mistakes','Incorrect and blank'],['incorrect','Incorrect'],['correct','Correct']]) {
+    const graded = paper.questions.filter((q,i)=>eligible(i)).length;
+    const gradedAnswered = state.answers.filter((a,i)=>a&&eligible(i)).length;
+    const firstGraded = paper.questions.slice(0,80).filter((q,i)=>eligible(i)).length;
+    set('mark', (total/2).toFixed(1) + ' / ' + graded/2);
+    set('breakdown', total + ' correct · ' + (gradedAnswered-total) + ' incorrect · ' + (graded-gradedAnswered) + ' unanswered' + (revised ? ' · '+(size-graded)+' excluded' : ''));
+    set('split', 'General Knowledge ' + first/2 + ' / '+firstGraded/2+' · Psychology ' + (total-first)/2 + ' / '+(graded-firstGraded)/2);
+    $('mistakes').hidden = total === graded;
+    for (const [value, label] of [['mistakes','Incorrect and blank'],['incorrect','Incorrect'],['correct','Correct'],...(revised?[['excluded','Ungraded']]:[])]) {
       $('filter').add(new Option(label,value));
     }
   }
@@ -312,7 +333,7 @@
   $('filter').onchange = () => { palette(); $('palette').scrollTop = 0; };
   $('mistakes').onclick = () => {
     $('filter').value = 'mistakes';
-    navigate(paper.questions.findIndex((_,i) => !correct(i)));
+    navigate(paper.questions.findIndex((_,i) => eligible(i)&&!correct(i)));
     $('palette').scrollTop = 0;
   };
   $('jump').onclick = () => {
@@ -327,7 +348,7 @@
       paper = await res.json();
       if (!validBank(paper)) throw Error('Incompatible paper');
       $('book').href = paper.sourceBooklet;
-      $('prelim').href = paper.preliminaryKey + '#page=6';
+      $('prelim').href = revised ? paper.revisedKeyPdf : paper.preliminaryKey + '#page=6';
       $('book').hidden = $('prelim').hidden = false;
       state = restore();
       render();

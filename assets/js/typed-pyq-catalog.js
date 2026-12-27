@@ -32,7 +32,7 @@ function coveredByTyped(e){
 return entries.some(x=>x.exam===e.category&&x.year===e.year&&
  ((x.categoryName&&x.categoryName===e.exam)||
  (e.category==='UPSC'&&e.exam==='NDA / NA'&&x.paper.startsWith('NDA / NA '))||
- (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&(x.link===e.textQuiz||x.id==='tnusrb-si-2022-open-a-typed'&&e.year===2022)&&x.paper.startsWith('SI Open'))||
+ (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&(x.link===e.textQuiz||x.id==='tnusrb-si-2022-open-a-typed'&&e.year===2022||x.id==='tnusrb-si-2025-open-series-b'&&e.year===2025&&x.link==='tnusrb-si-2025-revised-quiz.html')&&x.paper.startsWith('SI Open'))||
  (e.category==='TNPSC'&&e.exam==='Group II / IIA'&&x.paper.startsWith('Group II / IIA · '))||
  (e.category==='TNPSC'&&e.exam==='Group IV'&&/^Group IV\b/.test(x.paper))||
  (e.category==='TNPSC'&&e.exam==='Group I'&&/^Group I\b/.test(x.paper))||
@@ -102,6 +102,7 @@ card.append(element('div','status',[count,e.notice].filter(Boolean).join(' · ')
 const start=element('a','play',e.partial?'Practice available questions':e.written?'Start writing':'Start Quiz');
 start.href=e.link;card.append(start);
 if(e.id==='tnusrb-si-2022-open-a-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2022-quiz.html';card.append(old)}
+if(e.id==='tnusrb-si-2025-open-series-b'&&e.link==='tnusrb-si-2025-revised-quiz.html'){const old=element('a','official-link','Previous preliminary practice attempt');old.href='tnusrb-si-2025-quiz.html';card.append(old)}
 const original=groupPapers.get(e.id)||e.pdf;
 const sections=sectionSources.get(e.link);
 if(sections?.length){

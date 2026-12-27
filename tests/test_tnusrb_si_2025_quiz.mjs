@@ -11,13 +11,15 @@ const entry = json('typed-pyq-catalog').entries.find(e=>e.id==='tnusrb-si-2025-o
 const html = read(entry.link);
 const program = read('assets/js/tnusrb-si-2025-quiz.js');
 assert.equal(entry.link,'tnusrb-si-2025-quiz.html');
+assert.equal(entry.fullPaperPracticeLink,'tnusrb-si-2025-revised-quiz.html');
+assert.equal(entry.legacyPracticeOnlyScorable,140);
 assert.equal(bank.id,entry.id);
 assert.equal(bank.bookletSeries,'B');
 assert.equal(bank.finalKeyMapped,false);
 assert.equal(bank.verbatimCertified,false);
 assert.equal(bank.sourceBooklet,preliminary.sourceBooklet.url);
 assert.equal(bank.preliminaryKey,preliminary.preliminaryKeyMirror);
-assert.deepEqual([entry.typed,entry.scorable,entry.practiceOnlyScorable,entry.keyStatus],[140,0,140,'tentative-only']);
+assert.deepEqual([entry.typed,entry.scorable,entry.practiceOnlyScorable,entry.keyStatus],[140,0,129,'revised-mirror-practice']);
 assert.deepEqual([bank.questions.length,bank.standardScorable,bank.practiceOnlyScorable],[140,0,140]);
 assert.match(html,/src="assets\/js\/tnusrb-si-2025-quiz.js"/);
 assert.match(html,/Practice score only/);

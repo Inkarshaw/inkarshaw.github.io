@@ -14,7 +14,7 @@ window.pyqPapers = function(rows) {
   const graded=full||row.practiceOnlyScorable||row.scorable||row.editorialPracticeScorable;
   entry.notice=graded?'Provisional answer key':'Ungraded practice';
   if(/^tnpsc-g1-(2007|2009|2010)$/.test(row.id))entry.notice='Adapted practice · Unofficial answers';
-  if(row.id==='tnusrb-si-2025-open-series-b')entry.notice='Adapted practice · Provisional answer key';
+  if(row.id==='tnusrb-si-2025-open-series-b')entry.notice=row.keyStatus==='revised-mirror-practice'&&row.practiceOnlyScorable===129?'129/140 graded · revised mirror · Practice wording':'Adapted practice · Provisional answer key';
   if(/^tnpsc-g1-(2011|2015|2017|2024)$/.test(row.id))entry.notice='';
   if(row.booklet||row.gk){
    entry.notice=(row.booklet?'Typed practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
