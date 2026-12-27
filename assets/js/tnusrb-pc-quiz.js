@@ -35,7 +35,7 @@ function restore() {
  deadline = Number.isFinite(saved.deadline) && saved.deadline>0 ? saved.deadline : null;
  $('mode').value = mode;
 }
-function audited() { return bank && ['2019','2020'].includes(year); }
+function audited() { return bank && ['2019','2020','2022'].includes(year); }
 function timed() { return mode==='exam' && audited(); }
 function startClock() { if(timed() && !deadline) { deadline=Date.now()+bank.paperAudit.minutes*60000; save(); } }
 function updateClock() {
@@ -63,7 +63,7 @@ function setNotice() {
  [bank.questionCount + ' source-numbered questions',
   provisionalCount + ' provisionally scorable',
   (bank.questionCount - provisionalCount) + ' ungraded',
-  'Booklet ' + bank.bookletSeries, ...(audited()?[bank.paperAudit.minutes+'-minute exam mode',bank.paperAudit.comparisonCount+' published-key comparison positions']:[])]
+  'Booklet ' + bank.bookletSeries, ...(audited()?[bank.paperAudit.minutes+'-minute exam mode',bank.paperAudit.comparisonCount+' ordinary-key positions']:[]), ...(year==='2022'?['Main 70 · Tamil eligibility 80']:[])]
   .forEach(message => $('meta').append(newElement('span', message)));
  $('sourceNote').textContent = bank.sourceKeyNote + ' Original figures open full size. Tamil wording is normalized for practice.';
  if (bank.keyMirror) {
@@ -172,7 +172,19 @@ function openResult() {
  ' provisionally incorrect, ' + (scored.length-attempted.length) + ' unattempted gradable, ' : '') +
  notScored + ' ungraded. These are not official exam marks.';
  const comparison=$('keyComparison'); comparison.hidden=!audited();
- if(audited()){
+ if(year==='2022'){
+  const a=bank.paperAudit, main=correct.filter(q=>q.number<=a.mainQuestions).length, tamil=correct.filter(q=>q.number>a.mainQuestions).length;
+  const mainOrdinary=a.mainQuestions-a.allOptionPositions.length;
+  const allSelected=a.allOptionPositions.filter(n=>letters.includes(answers[n])).length;
+  const mainEstimate=main>=a.mainMinimum?'ordinary marks reach the 25-mark minimum':main+a.allOptionPositions.length<a.mainMinimum?'below the 25-mark minimum even if both ALL positions receive credit':'25-mark outcome depends on ALL credit';
+  comparison.replaceChildren(
+   newElement('p','Main written paper: '+main+' / '+mainOrdinary+' ordinary practice marks (70 original positions).'),
+   newElement('p','Tamil eligibility: '+tamil+' / '+a.tamilEligibilityQuestions+' · '+(tamil>=a.tamilMinimum?'32-mark threshold reached in this attempt.':'32-mark threshold not reached; the 2022 notification requires Tamil eligibility before the main answer sheet is evaluated.')),
+   newElement('p','Main threshold comparison: '+mainEstimate+'. Main is shown for study regardless of Tamil eligibility.'),
+   newElement('p','Published-key comparison for the main paper: '+(main+allSelected)+' / 70 if an A–D selection on an ALL item counts; '+allSelected+' of 2 ALL items answered. Actual official ALL-credit treatment is unverified.'),
+   newElement('p','Tamil eligibility marks are not added to selection marks. The combined practice count above is not a recruitment score.')
+  );
+ }else if(audited()){
   const keyed=bank.questions.filter(q=>letters.includes(q.mirrorToken));
   const matches=keyed.filter(q=>answers[q.number]===q.mirrorToken).length;
   comparison.textContent='Published-key comparison: '+matches+' / '+keyed.length+' ('+bank.paperAudit.allOptionPositions.length+' all-option items excluded). Includes '+bank.paperAudit.disputedPositions.length+' disputed positions; not an endorsed practice grade or official score.';
@@ -232,6 +244,15 @@ function validateBank(data) {
    data.questions.some(q=>a.keyRows[q.number]?.[year==='2019'?1:3]?.replace('ABCD','X')!==q.mirrorToken ||
     a.allOptionPositions.includes(q.number)!==(q.mirrorToken==='X') ||
     a.disputedPositions.includes(q.number)!==(q.scoringStatus==='ungraded_source_dispute')))throw Error('Published key audit failed');
+ }
+ if(year==='2022'){
+  const a=data.paperAudit;
+  if(!a||a.minutes!==160||a.bookletSeries!=='A'||a.keyCellsCompared!==600||a.seriesACorroborated!==150||
+    a.mainQuestions!==70||a.generalKnowledgeQuestions!==45||a.psychologyQuestions!==25||a.tamilEligibilityQuestions!==80||
+    a.tamilMinimum!==32||a.mainMinimum!==25||a.comparisonCount!==148||
+    a.allOptionPositions.join(',')!=='17,25'||a.multiAnswerPositions.join(',')!=='48,108'||
+    data.questions.some(q=>a.keyRows[q.number]?.[0]?.join('')!==q.acceptedAnswers.join('') ||
+     q.section!==(q.number<=45?'General knowledge':q.number<=70?'Psychology':'Tamil eligibility')))throw Error('2022 sectional or final-key audit failed');
  }
  if (data.bookletSeries!==series || scored!==expected || data.provisionallyScorable!==expected || data.ungraded!==count-expected) throw Error('Scoring audit failed');
 }
