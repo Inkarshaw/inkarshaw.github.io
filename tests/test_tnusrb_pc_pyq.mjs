@@ -10,8 +10,8 @@ const years = [{year:2019,count:80,scored:62,figures:[56,60],series:'B'},
  {year:2022,count:150,scored:148,figures:[48,51,65,66,67,68,69],series:'A'}];
 const cat=json('data/quizzes/tnusrb-pc-catalog.json');
 assert.equal(cat.schemaVersion,1);
-assert.equal(cat.entries.length,8);
-assert.deepEqual(cat.entries.map(e=>e.year),[2019,2020,2022,2025,2023,2018,2017,2012]);
+assert.equal(cat.entries.length,9);
+assert.deepEqual(cat.entries.map(e=>e.year),[2019,2020,2022,2025,2023,2018,2017,2012,2010]);
 const newBank=json('data/quizzes/tnusrb-pc-2025-series-d.json');
 const newEntry=cat.entries.find(e=>e.year===2025);
 assert.equal(newEntry.link,'tnusrb-pc-2025-quiz.html');
@@ -139,3 +139,8 @@ require('./test_tnusrb_pc_2012_quiz.cjs');
 const pc12=cat.entries.find(e=>e.year===2012);
 assert.equal(pc12.scorable,70);
 for(const f of ['tnusrb.html','tnusrb/previous_year_questions.html','pyq-hub.html','sitemap.xml'])assert.ok(read(f).includes(pc12.link));
+
+require('./test_tnusrb_pc_2010_quiz.cjs');
+const pc10=cat.entries.find(e=>e.year===2010);
+assert.equal(pc10.scorable,77);
+for(const f of ['tnusrb.html','tnusrb/previous_year_questions.html','pyq-hub.html','sitemap.xml'])assert.ok(read(f).includes(pc10.link));
