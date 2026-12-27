@@ -145,4 +145,8 @@ const dept=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.htm
 assert.ok(dept,'Departmental police must appear separately from Open and Tamil eligibility');
 assert.match(dept.textContent,/Departmental Police main examination/);
 assert.match(dept.textContent,/155\/170 graded/);
+const fire23=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html?paper=tnusrb-si-2023-dept-fire-a-typed'));
+assert.ok(fire23,'Fire and Rescue departmental paper distinct from police, Tamil and Open');
+assert.match(fire23.textContent,/Departmental Fire & Rescue Services main examination/);
+assert.match(fire23.textContent,/157\/170 graded/);
 console.log('PASS CDS discoverability: 17 selectable full-paper cards, UPSC/year/search/coverage filters and safe deep links.');
