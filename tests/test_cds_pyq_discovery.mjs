@@ -136,6 +136,10 @@ const tet=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html
 assert.ok(tet,'SI Tamil eligibility must appear separately from the 2022 SI main exam');
 assert.match(tet.textContent,/Tamil Eligibility Test/);
 assert.match(tet.textContent,/100\/100 graded/);
+const dept22=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html?paper=tnusrb-si-2022-dept-police-a-typed'));
+assert.ok(dept22,'SI 2022 departmental main must be separately discoverable');
+assert.match(dept22.textContent,/Departmental Police main examination/);
+assert.match(dept22.textContent,/156\/170 graded/);
 nodes.yearFilter.value='2023';nodes.yearFilter.dispatch('change');
 const tet23=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html?paper=tnusrb-si-2023-tamil-a-typed'));
 assert.ok(tet23,'SI Tamil eligibility must appear separately from 2023 SI main');
