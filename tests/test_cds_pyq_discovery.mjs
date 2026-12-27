@@ -47,7 +47,7 @@ function cdsCards(){
 }
 function links(card){return card.children.filter(child=>child.tagName==='a').map(child=>child.href);}
 assert.equal(cdsCards().length,17,'All 17 CDS paper cards must load on the initial PYQ library screen');
-const allLinks=['typed-pyq-catalog','tnusrb-pc-catalog','tnusrb-fireman-catalog'].flatMap(name=>JSON.parse(read('data/quizzes/'+name+'.json')).entries.map(e=>e.fullPaperPracticeLink||e.link));
+const allLinks=['typed-pyq-catalog','tnusrb-pc-catalog','tnusrb-fireman-catalog'].flatMap(name=>JSON.parse(read('data/quizzes/'+name+'.json')).entries.map(e=>e.revisedPracticeLink||e.fullPaperPracticeLink||e.link));
 const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provisionalFourOptionSets, 0);
 assert.equal(cdsPositions,2040);
 // The total includes eligible adapted quizzes and indexed objective papers.

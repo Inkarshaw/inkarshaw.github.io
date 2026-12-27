@@ -11,7 +11,7 @@ const entry = json('typed-pyq-catalog').entries.find(e=>e.id==='tnusrb-si-2025-o
 const html = read(entry.link);
 const program = read('assets/js/tnusrb-si-2025-quiz.js');
 assert.equal(entry.link,'tnusrb-si-2025-quiz.html');
-assert.equal(entry.fullPaperPracticeLink,'tnusrb-si-2025-revised-quiz.html');
+assert.equal(entry.revisedPracticeLink,'tnusrb-si-2025-revised-quiz.html');
 assert.equal(entry.legacyPracticeOnlyScorable,140);
 assert.equal(bank.id,entry.id);
 assert.equal(bank.bookletSeries,'B');
