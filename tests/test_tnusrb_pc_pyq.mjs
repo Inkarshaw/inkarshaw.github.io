@@ -6,7 +6,7 @@ const require=createRequire(import.meta.url);
 const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json = p => JSON.parse(read(p));
 const years = [{year:2019,count:80,scored:65,figures:[56,60],series:'B'},
- {year:2020,count:80,scored:74,figures:[56,58,67,68,69,75,76,79],series:'D'},
+ {year:2020,count:80,scored:76,figures:[56,58,67,68,69,75,76,79],series:'D'},
  {year:2022,count:150,scored:148,figures:[48,51,65,66,67,68,69],series:'A'}];
 const cat=json('data/quizzes/tnusrb-pc-catalog.json');
 assert.equal(cat.schemaVersion,1);
@@ -94,6 +94,12 @@ assert.match(y20.questions[3].question,/Thermometer/,
  'Retain the supplied Q4 transcription; never silently rewrite a contested original label');
 assert.match(y20.questions[3].editorialNote,/Hydrometer/,
  'Q4 must explain why Archimedes applies to a hydrometer, not a thermometer');
+assert.equal(y20.paperAudit.comparisonCount,78);
+assert.deepEqual(y20.paperAudit.recoveredGrades,[35,39]);
+assert.deepEqual(y20.paperAudit.disputedPositions,[5,56]);
+assert.equal(y20.paperAudit.finalRevisions.length,4);
+for(const n of [35,39]) assert.deepEqual(y20.questions[n-1].acceptedAnswers,[n===35?'C':'A']);
+for(const q of y20.questions) assert.equal(y20.paperAudit.keyRows[q.number][3].replace('ABCD','X'),q.mirrorToken);
 const y22=json('data/quizzes/tnusrb-pc-2022.json');
 const q=n=>y22.questions[n-1];
 assert.deepEqual(q(17).acceptedAnswers,['A','B','C','D']);
@@ -102,7 +108,7 @@ assert.deepEqual(q(48).acceptedAnswers,['B','C']);
 assert.deepEqual(q(108).acceptedAnswers,['A','B']);
 assert.equal(q(108).scoringStatus,'provisional_key');
 assert.equal(all,310);
-assert.equal(scoredTotal,287);
+assert.equal(scoredTotal,289);
 const html=read('tnusrb-pc-quiz.html'),js=read('assets/js/tnusrb-pc-quiz.js');
 for(const value of ['id="questionText"','id="palette"','id="feedback"','id="resultList"','id="start"','id="finish"','id="check"','id="prev"','id="next"','id="mode"','tnusrb-pc-quiz.js']){
  assert.ok(html.includes(value),'Missing quiz UI '+value);
@@ -126,7 +132,7 @@ assert.ok(lib.includes("fetchJSON('data/quizzes/cds-gk/index.json')"));
 assert.ok(typedLibrary.includes('tnusrb')||typedLibrary.includes('TNUSRB'),'TNUSRB must remain discoverable');
 assert.ok(lib.includes("fetchJSON('data/quizzes/tnusrb-pc-catalog.json')"),'Four police constable papers must remain loaded');
 assert.ok(read('sitemap.xml').includes('/tnusrb-pc-quiz.html'));
-console.log('PASS TNUSRB PC: 310 questions, 287 provisional grades, 23 exclusions and all source diagrams.');
+console.log('PASS TNUSRB PC: 310 questions, 289 provisional grades, 21 exclusions and all source diagrams.');
 
 require('./test_tnusrb_pc_2025_quiz.cjs');
 require('./test_tnusrb_pc_2023_quiz.cjs');

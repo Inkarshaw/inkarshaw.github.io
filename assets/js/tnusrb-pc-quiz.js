@@ -35,8 +35,9 @@ function restore() {
  deadline = Number.isFinite(saved.deadline) && saved.deadline>0 ? saved.deadline : null;
  $('mode').value = mode;
 }
-function timed() { return mode==='exam' && year==='2019'; }
-function startClock() { if(timed() && !deadline) { deadline=Date.now()+80*60000; save(); } }
+function audited() { return bank && ['2019','2020'].includes(year); }
+function timed() { return mode==='exam' && audited(); }
+function startClock() { if(timed() && !deadline) { deadline=Date.now()+bank.paperAudit.minutes*60000; save(); } }
 function updateClock() {
  const out=$('timer');out.hidden=!timed()||finished||!deadline;
  if(out.hidden) return;
@@ -62,7 +63,7 @@ function setNotice() {
  [bank.questionCount + ' source-numbered questions',
   provisionalCount + ' provisionally scorable',
   (bank.questionCount - provisionalCount) + ' ungraded',
-  'Booklet ' + bank.bookletSeries, ...(year==='2019'?['80-minute exam mode','73 published-key comparison positions']:[])]
+  'Booklet ' + bank.bookletSeries, ...(audited()?[bank.paperAudit.minutes+'-minute exam mode',bank.paperAudit.comparisonCount+' published-key comparison positions']:[])]
   .forEach(message => $('meta').append(newElement('span', message)));
  $('sourceNote').textContent = bank.sourceKeyNote + ' Original figures open full size. Tamil wording is normalized for practice.';
  if (bank.keyMirror) {
@@ -110,7 +111,7 @@ function drawQuestion() {
  $('questionSource').replaceChildren(newElement('span', 'Source: ' + q.source));
  addFigure(q, $('questionSource'));
  if (q.sourceCaution) $('questionSource').append(newElement('p', 'Source limitation: ' + q.sourceCaution));
- if (bank.sourcePaperUrl && (q.figureRef || year==='2019')) {
+ if (bank.sourcePaperUrl && (q.figureRef || audited())) {
   const page = /PDF p\.\s*(\d+)/i.exec(q.source);
   const link = newElement('a', 'Open externally hosted '+year+' source PDF' + (page ? ' near page ' + page[1] : ''));
   link.href = bank.sourcePaperUrl + (page ? '#page=' + encodeURIComponent(Number(page[1])+(bank.sourcePaperPageOffset||0)) : '');
@@ -170,11 +171,11 @@ function openResult() {
  (scored.length ? correct.length + ' provisionally correct, ' + (attempted.length-correct.length) +
  ' provisionally incorrect, ' + (scored.length-attempted.length) + ' unattempted gradable, ' : '') +
  notScored + ' ungraded. These are not official exam marks.';
- const comparison=$('keyComparison'); comparison.hidden=year!=='2019';
- if(year==='2019'){
+ const comparison=$('keyComparison'); comparison.hidden=!audited();
+ if(audited()){
   const keyed=bank.questions.filter(q=>letters.includes(q.mirrorToken));
   const matches=keyed.filter(q=>answers[q.number]===q.mirrorToken).length;
-  comparison.textContent='Published-key comparison: '+matches+' / '+keyed.length+' (7 all-option items excluded). Includes 8 disputed positions; not an endorsed practice grade or official score.';
+  comparison.textContent='Published-key comparison: '+matches+' / '+keyed.length+' ('+bank.paperAudit.allOptionPositions.length+' all-option items excluded). Includes '+bank.paperAudit.disputedPositions.length+' disputed positions; not an endorsed practice grade or official score.';
  }
  $('reviewPaper').disabled=timed()&&deadline&&deadline<=Date.now();
  const list = $('resultList'); list.replaceChildren();
@@ -191,7 +192,7 @@ function openResult() {
   for (const letter of letters) body.append(newElement('p',letter+'. '+q.options[letter]));
   const review=newElement('div');
   explain(q, review, true);
-  if(year==='2019' && !provisional(q) && letters.includes(q.mirrorToken)) review.append(newElement('p','Published mirror token: '+q.mirrorToken+' (disputed; not endorsed as a practice answer).'));
+  if(audited() && !provisional(q) && letters.includes(q.mirrorToken)) review.append(newElement('p','Published mirror token: '+q.mirrorToken+' (disputed; not endorsed as a practice answer).'));
   body.append(review);
   panel.append(body); list.append(panel);
  }
@@ -223,7 +224,15 @@ function validateBank(data) {
    scored++;
   }
  });
- const [series,expected] = {2019:['B',65],2020:['D',74],2022:['A',148]}[year];
+ const [series,expected] = {2019:['B',65],2020:['D',76],2022:['A',148]}[year];
+ if (['2019','2020'].includes(year)){
+  const a=data.paperAudit, expectedComparison=year==='2019'?73:78;
+  if(!a||a.minutes!==80||a.bookletSeries!==series||a.keyCellsCompared!==320||a.comparisonCount!==expectedComparison||
+   a.allOptionPositions.length!==count-expectedComparison||a.disputedPositions.length!==expectedComparison-scored||
+   data.questions.some(q=>a.keyRows[q.number]?.[year==='2019'?1:3]?.replace('ABCD','X')!==q.mirrorToken ||
+    a.allOptionPositions.includes(q.number)!==(q.mirrorToken==='X') ||
+    a.disputedPositions.includes(q.number)!==(q.scoringStatus==='ungraded_source_dispute')))throw Error('Published key audit failed');
+ }
  if (data.bookletSeries!==series || scored!==expected || data.provisionallyScorable!==expected || data.ungraded!==count-expected) throw Error('Scoring audit failed');
 }
 $('start').addEventListener('click', () => { mode = $('mode').value==='exam'?'exam':'practice'; finished = false; if(timed())startClock(); else deadline=null; save(); drawQuestion(); });
