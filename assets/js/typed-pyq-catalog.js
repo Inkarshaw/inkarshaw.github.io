@@ -229,7 +229,7 @@ if(results[7].status==='fulfilled'){
 }
 if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)throw Error('All PYQ indexes unavailable');
  for(const row of results[8].value?.entries||[])if(officialLink(row.paperUrl))groupPapers.set('tnpsc-g1-'+row.year,row.paperUrl);
- entries=pyqPapers(entries);
+ entries=pyqPapers(entries).map(e=>e.id==='tnusrb-fireman-2008'?{...e,notice:'Reprint / editorial practice only'}:e);
  // Match the original scan and the playable edition. Never collapse by exam/year alone.
  const book=results[9].value;
  if(book?.schemaVersion===1&&Array.isArray(book.entries)){

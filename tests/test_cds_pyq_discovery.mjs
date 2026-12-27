@@ -128,6 +128,7 @@ nodes.coverageFilter.value='all';nodes.coverageFilter.dispatch('change');
 const fire=nodes.cards.children.find(card=>links(card).includes('tnusrb-fireman-2008-quiz.html'));
 assert.ok(fire,'Fireman 2008 quiz must be playable under TNUSRB');
 assert.match(fire.textContent,/Fireman · Series A study reprint/);
+assert.match(fire.textContent,/Reprint \/ editorial practice only/);
 assert.ok(nodes.cards.children.some(card=>/PC 2008 — incomplete source/.test(card.textContent)&&/Source only/.test(card.textContent)));
 assert.ok(!nodes.cards.children.some(card=>links(card).includes('tnusrb-pc-2008-quiz.html')));
 console.log('PASS CDS discoverability: 17 selectable full-paper cards, UPSC/year/search/coverage filters and safe deep links.');
