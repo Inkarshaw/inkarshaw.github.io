@@ -7,7 +7,7 @@ const requested = new URLSearchParams(location.search).get('year');
 const year = allowed.has(requested) ? requested : '2022';
 const letters = ['A', 'B', 'C', 'D'];
 const storageKey = 'clearexams:tnusrb-pc-pyq:v1:' + year;
-let bank = null, answers = {}, flags = {}, checked = {}, index = 0, mode = 'practice', finished = false;
+let bank = null, answers = {}, flags = {}, checked = {}, index = 0, mode = 'practice', finished = false, deadline = null;
 const newElement = (tag, text, css) => {
  const el = document.createElement(tag);
  if (text !== undefined && text !== null) el.textContent = text;
@@ -15,7 +15,7 @@ const newElement = (tag, text, css) => {
  return el;
 };
 function save() {
- try { localStorage.setItem(storageKey, JSON.stringify({answers, flags, checked, index, mode, finished})); } catch {}
+ try { localStorage.setItem(storageKey, JSON.stringify({answers, flags, checked, index, mode, finished, deadline})); } catch {}
 }
 function restore() {
  let saved;
@@ -32,8 +32,19 @@ function restore() {
  index = Number.isInteger(saved.index) && saved.index >= 0 && saved.index < bank.questions.length ? saved.index : 0;
  mode = saved.mode === 'exam' ? 'exam' : 'practice';
  finished = saved.finished === true;
+ deadline = Number.isFinite(saved.deadline) && saved.deadline>0 ? saved.deadline : null;
  $('mode').value = mode;
 }
+function timed() { return mode==='exam' && year==='2019'; }
+function startClock() { if(timed() && !deadline) { deadline=Date.now()+80*60000; save(); } }
+function updateClock() {
+ const out=$('timer');out.hidden=!timed()||finished||!deadline;
+ if(out.hidden) return;
+ const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ out.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ if(n===0 && bank && !finished) openResult();
+}
+setInterval(updateClock,1000);
 function countAnswered() { return bank.questions.filter(q => letters.includes(answers[q.number])).length; }
 function provisional(q) { return q.scoringStatus === 'provisional_key'; }
 function showOnly(section) {
@@ -51,7 +62,7 @@ function setNotice() {
  [bank.questionCount + ' source-numbered questions',
   provisionalCount + ' provisionally scorable',
   (bank.questionCount - provisionalCount) + ' ungraded',
-  'Booklet ' + bank.bookletSeries]
+  'Booklet ' + bank.bookletSeries, ...(year==='2019'?['80-minute exam mode','73 published-key comparison positions']:[])]
   .forEach(message => $('meta').append(newElement('span', message)));
  $('sourceNote').textContent = bank.sourceKeyNote + ' Original figures open full size. Tamil wording is normalized for practice.';
  if (bank.keyMirror) {
@@ -99,10 +110,10 @@ function drawQuestion() {
  $('questionSource').replaceChildren(newElement('span', 'Source: ' + q.source));
  addFigure(q, $('questionSource'));
  if (q.sourceCaution) $('questionSource').append(newElement('p', 'Source limitation: ' + q.sourceCaution));
- if (q.figureRef && bank.sourcePaperUrl) {
+ if (bank.sourcePaperUrl && (q.figureRef || year==='2019')) {
   const page = /PDF p\.\s*(\d+)/i.exec(q.source);
-  const link = newElement('a', 'Open externally hosted 2022 source PDF' + (page ? ' near page ' + page[1] : ''));
-  link.href = bank.sourcePaperUrl + (page ? '#page=' + encodeURIComponent(page[1]) : '');
+  const link = newElement('a', 'Open externally hosted '+year+' source PDF' + (page ? ' near page ' + page[1] : ''));
+  link.href = bank.sourcePaperUrl + (page ? '#page=' + encodeURIComponent(Number(page[1])+(bank.sourcePaperPageOffset||0)) : '');
   link.target = '_blank'; link.rel = 'noopener noreferrer';
   $('questionSource').append(link);
  }
@@ -112,6 +123,7 @@ function drawQuestion() {
   button.setAttribute('aria-pressed', String(answers[q.number] === letter));
   button.append(newElement('b', letter), newElement('span', q.options[letter]));
   button.addEventListener('click', () => {
+   if(timed() && deadline && Date.now()>=deadline){openResult();return;}
    answers[q.number] = letter; delete checked[q.number]; save(); drawQuestion();
   });
   options.append(button);
@@ -122,6 +134,7 @@ function drawQuestion() {
  $('feedback').hidden = !(mode === 'practice' && checked[q.number]);
  if (!$('feedback').hidden) explain(q, $('feedback'), true);
  drawPalette();
+ updateClock();
 }
 function explanationText(q) {
  if (q.scoringStatus === 'ungraded_all_options_accepted') return 'Ungraded · All four answers were accepted in the key.';
@@ -147,7 +160,7 @@ function explain(q, target, includeReason) {
  target.append(list);
 }
 function openResult() {
- finished = true; save(); showOnly('result');
+ finished = true; save(); showOnly('result'); $('timer').hidden=true;
  const scored = bank.questions.filter(provisional);
  const attempted = scored.filter(q => letters.includes(answers[q.number]));
  const correct = attempted.filter(q => q.acceptedAnswers.includes(answers[q.number]));
@@ -157,6 +170,13 @@ function openResult() {
  (scored.length ? correct.length + ' provisionally correct, ' + (attempted.length-correct.length) +
  ' provisionally incorrect, ' + (scored.length-attempted.length) + ' unattempted gradable, ' : '') +
  notScored + ' ungraded. These are not official exam marks.';
+ const comparison=$('keyComparison'); comparison.hidden=year!=='2019';
+ if(year==='2019'){
+  const keyed=bank.questions.filter(q=>letters.includes(q.mirrorToken));
+  const matches=keyed.filter(q=>answers[q.number]===q.mirrorToken).length;
+  comparison.textContent='Published-key comparison: '+matches+' / '+keyed.length+' (7 all-option items excluded). Includes 8 disputed positions; not an endorsed practice grade or official score.';
+ }
+ $('reviewPaper').disabled=timed()&&deadline&&deadline<=Date.now();
  const list = $('resultList'); list.replaceChildren();
  for (const q of bank.questions) {
   const panel = newElement('details');
@@ -171,6 +191,7 @@ function openResult() {
   for (const letter of letters) body.append(newElement('p',letter+'. '+q.options[letter]));
   const review=newElement('div');
   explain(q, review, true);
+  if(year==='2019' && !provisional(q) && letters.includes(q.mirrorToken)) review.append(newElement('p','Published mirror token: '+q.mirrorToken+' (disputed; not endorsed as a practice answer).'));
   body.append(review);
   panel.append(body); list.append(panel);
  }
@@ -202,13 +223,13 @@ function validateBank(data) {
    scored++;
   }
  });
- const [series,expected] = {2019:['B',62],2020:['D',74],2022:['A',148]}[year];
+ const [series,expected] = {2019:['B',65],2020:['D',74],2022:['A',148]}[year];
  if (data.bookletSeries!==series || scored!==expected || data.provisionallyScorable!==expected || data.ungraded!==count-expected) throw Error('Scoring audit failed');
 }
-$('start').addEventListener('click', () => { mode = $('mode').value==='exam'?'exam':'practice'; finished = false; save(); drawQuestion(); });
+$('start').addEventListener('click', () => { mode = $('mode').value==='exam'?'exam':'practice'; finished = false; if(timed())startClock(); else deadline=null; save(); drawQuestion(); });
 $('restart').addEventListener('click', () => {
  if (!window.confirm('Clear saved answers and flags for ' + year + '?')) return;
- answers={}; flags={}; checked={}; index=0; finished=false; save(); $('mode').value='practice'; $('setup').hidden=false; showOnly('setup');
+ answers={}; flags={}; checked={}; index=0; finished=false; deadline=null; save(); $('mode').value='practice'; $('setup').hidden=false; showOnly('setup');
 });
 $('check').addEventListener('click', () => { if (!bank || mode==='exam') return; checked[bank.questions[index].number]=true; save(); drawQuestion(); });
 $('flag').addEventListener('click', () => { const n=bank.questions[index].number; if(flags[n])delete flags[n];else flags[n]=true;save();drawQuestion(); });
@@ -216,17 +237,17 @@ $('clear').addEventListener('click', () => { const n=bank.questions[index].numbe
 $('prev').addEventListener('click', () => {if(index>0){index--;save();drawQuestion();}});
 $('next').addEventListener('click', () => {if(bank&&index<bank.questions.length-1){index++;save();drawQuestion();}});
 $('finish').addEventListener('click', () => {if(bank)openResult();});
-$('reviewPaper').addEventListener('click', () => {finished=false;save();drawQuestion();});
+$('reviewPaper').addEventListener('click', () => {if(timed()&&deadline&&deadline<=Date.now())return;finished=false;startClock();save();drawQuestion();});
 $('newAttempt').addEventListener('click', () => {
  if (!window.confirm('Clear this attempt and start again?'))return;
- answers={};flags={};checked={};index=0;finished=false;save();showOnly('setup');
+ answers={};flags={};checked={};index=0;finished=false;deadline=null;save();showOnly('setup');
 });
 fetch('data/quizzes/tnusrb-pc-'+year+'.json', {cache:'no-store'})
 .then(response => {if(!response.ok) throw Error('HTTP '+response.status);return response.json();})
 .then(data => {
  validateBank(data); bank=data; restore(); setNotice();
  $('loadStatus').textContent='All '+bank.questionCount+' source-numbered questions loaded.';
- if(finished) openResult(); else if(countAnswered()>0) drawQuestion(); else showOnly('setup');
+ if(finished) openResult(); else if(countAnswered()>0 || deadline){startClock();drawQuestion();} else showOnly('setup');
 })
 .catch(error => {
  $('loadStatus').textContent='The source-numbered paper could not be opened: '+error.message+'. Please reload later.';

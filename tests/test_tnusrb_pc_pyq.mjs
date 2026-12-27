@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json = p => JSON.parse(read(p));
-const years = [{year:2019,count:80,scored:62,figures:[56,60],series:'B'},
+const years = [{year:2019,count:80,scored:65,figures:[56,60],series:'B'},
  {year:2020,count:80,scored:74,figures:[56,58,67,68,69,75,76,79],series:'D'},
  {year:2022,count:150,scored:148,figures:[48,51,65,66,67,68,69],series:'A'}];
 const cat=json('data/quizzes/tnusrb-pc-catalog.json');
@@ -41,7 +41,7 @@ for(const meta of years){
  assert.ok(d.sourceNote.includes('not a visually certified verbatim original booklet'));
  assert.deepEqual(d.questions.map(q=>q.number),Array.from({length:meta.count},(_,i)=>i+1));
  assert.deepEqual(d.questions.filter(q=>q.figureRef).map(q=>q.number),meta.figures);
- const disputed = meta.year===2019 ? [55,64,66,69,71,72] : meta.year===2020 ? [4,5,34] : [];
+ const disputed = meta.year===2019 ? [55,64,69,71,72] : meta.year===2020 ? [4,5,34] : [];
  assert.deepEqual(d.questions.filter(q=>q.studyAnswerReliability==='disputed').map(q=>q.number),disputed,
   'Contested workbook answers must be explicitly identified for '+meta.year);
  for (const n of disputed) {
@@ -82,6 +82,13 @@ for(const meta of years){
  }
  all+=d.questionCount;scoredTotal+=d.provisionallyScorable;
 }
+const reviewed=json('data/quizzes/tnusrb-pc-2019.json');
+assert.equal(reviewed.paperAudit.minutes,80);
+assert.equal(reviewed.paperAudit.keyCellsCompared,320);
+assert.equal(reviewed.paperAudit.comparisonCount,73);
+assert.deepEqual(reviewed.paperAudit.recoveredGrades,[3,28,66]);
+for(const n of reviewed.paperAudit.recoveredGrades) assert.deepEqual(reviewed.questions[n-1].acceptedAnswers,['B']);
+for(const q of reviewed.questions) assert.equal(reviewed.paperAudit.keyRows[q.number][1].replace('ABCD','X'),q.mirrorToken);
 const y20=json('data/quizzes/tnusrb-pc-2020.json');
 assert.match(y20.questions[3].question,/Thermometer/,
  'Retain the supplied Q4 transcription; never silently rewrite a contested original label');
@@ -95,7 +102,7 @@ assert.deepEqual(q(48).acceptedAnswers,['B','C']);
 assert.deepEqual(q(108).acceptedAnswers,['A','B']);
 assert.equal(q(108).scoringStatus,'provisional_key');
 assert.equal(all,310);
-assert.equal(scoredTotal,284);
+assert.equal(scoredTotal,287);
 const html=read('tnusrb-pc-quiz.html'),js=read('assets/js/tnusrb-pc-quiz.js');
 for(const value of ['id="questionText"','id="palette"','id="feedback"','id="resultList"','id="start"','id="finish"','id="check"','id="prev"','id="next"','id="mode"','tnusrb-pc-quiz.js']){
  assert.ok(html.includes(value),'Missing quiz UI '+value);
@@ -119,7 +126,7 @@ assert.ok(lib.includes("fetchJSON('data/quizzes/cds-gk/index.json')"));
 assert.ok(typedLibrary.includes('tnusrb')||typedLibrary.includes('TNUSRB'),'TNUSRB must remain discoverable');
 assert.ok(lib.includes("fetchJSON('data/quizzes/tnusrb-pc-catalog.json')"),'Four police constable papers must remain loaded');
 assert.ok(read('sitemap.xml').includes('/tnusrb-pc-quiz.html'));
-console.log('PASS TNUSRB PC: 310 questions, 284 provisional grades, 26 exclusions and all source diagrams.');
+console.log('PASS TNUSRB PC: 310 questions, 287 provisional grades, 23 exclusions and all source diagrams.');
 
 require('./test_tnusrb_pc_2025_quiz.cjs');
 require('./test_tnusrb_pc_2023_quiz.cjs');

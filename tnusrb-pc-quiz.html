@@ -47,7 +47,7 @@ details.navpanel{background:#f5f9ff;border:1px solid var(--line);border-radius:1
 <p class="small">Answer choices and marked questions are saved in this browser for the selected year. Select a figure to open the original scan at full size.</p>
 </section>
 <section class="card" id="quiz" hidden>
-<div class="topline"><strong id="position">Question</strong><span id="status"></span></div>
+<div class="topline"><strong id="position">Question</strong><span id="status"></span><strong id="timer" hidden aria-label="Exam time remaining"></strong></div>
 <div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="100" id="progress"><span id="progressFill"></span></div>
 <details class="navpanel"><summary>Question palette · jump to any original number</summary><div class="palette" id="palette"></div></details>
 <p id="section" class="small"></p>
@@ -59,11 +59,11 @@ details.navpanel{background:#f5f9ff;border:1px solid var(--line);border-radius:1
 <div class="bottom"><button type="button" id="prev">Previous</button><button type="button" class="primary" id="next">Save &amp; next</button><button type="button" id="finish">Finish paper</button></div>
 </section>
 <section class="card" id="result" hidden>
-<h2>Paper review</h2><div id="score"></div><p id="scoreDetails"></p>
+<h2>Paper review</h2><div id="score"></div><p id="scoreDetails"></p><p id="keyComparison" class="note" hidden></p>
 <p class="note">Marks are an unofficial practice estimate only. Disputed items and questions accepting all options are excluded. Review the key source above.</p>
 <div class="actions"><button id="reviewPaper" type="button">Return to questions</button><button id="newAttempt" type="button" class="primary">New attempt</button></div>
 <h3>All questions</h3><div id="resultList"></div>
 </section>
 </main>
-<script src="assets/js/tnusrb-pc-quiz.js?v=20261217" defer></script>
+<script src="assets/js/tnusrb-pc-quiz.js?v=20261227-pc2019" defer></script>
 </body></html>
