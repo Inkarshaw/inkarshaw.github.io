@@ -150,7 +150,8 @@ Promise.allSettled([
  fetchJSON('data/quizzes/railway-pyq-reference-catalog.json'),
  fetchJSON('data/quizzes/banking-pyq-reference-catalog.json'),
  fetchJSON('data/quizzes/tnpsc-group1-all-years.json'),
- fetchJSON('data/quizzes/pyq-booklets.json')
+ fetchJSON('data/quizzes/pyq-booklets.json'),
+ fetchJSON('data/quizzes/tnusrb-fireman-catalog.json')
 ]).then(results=>{
  if(results[0].status==='fulfilled'){
  const d=results[0].value;
@@ -180,6 +181,13 @@ Promise.allSettled([
  ![2009,2010,2012,2017,2018,2019,2020,2022,2023,2025].includes(e.year)|| (e.year===2009&&(e.id!=='tnusrb-pc-2009'||e.total!==80||e.scorable!==70||e.link!=='tnusrb-pc-2009-quiz.html'))|| (e.year===2010&&(e.id!=='tnusrb-pc-2010'||e.total!==80||e.scorable!==77||e.link!=='tnusrb-pc-2010-quiz.html'))|| (e.year===2012&&(e.id!=='tnusrb-pc-2012'||e.total!==80||e.scorable!==70||e.link!=='tnusrb-pc-2012-quiz.html'))|| (e.year===2017&&(e.id!=='tnusrb-pc-2017'||e.total!==80||e.scorable!==78||e.link!=='tnusrb-pc-2017-quiz.html'))|| (e.year===2018&&(e.id!=='tnusrb-pc-2018'||e.total!==80||e.scorable!==72||e.link!=='tnusrb-pc-2018-quiz.html'))|| (e.year===2023&&(e.id!=='tnusrb-pc-2023'||e.total!==150||e.scorable!==147||e.link!=='tnusrb-pc-2023-quiz.html'))|| (e.year===2025&&(e.id!=='tnusrb-pc-2025'||e.total!==150||e.scorable!==144||e.link!=='tnusrb-pc-2025-quiz.html'))||!Number.isInteger(e.typed)||e.typed!==e.total||
  !Number.isInteger(e.scorable)||e.scorable<0||e.scorable>e.typed||!expectedLink.test(e.link))){
  entries=entries.concat(supplement.entries);
+ }
+ }
+ if(results[10].status==='fulfilled'){
+ const fire=results[10].value;
+ if(fire?.schemaVersion===1&&Array.isArray(fire.entries)){
+ const e=fire.entries.find(e=>e.id==='tnusrb-fireman-2008'&&e.exam==='TNUSRB'&&e.categoryName==='Fireman'&&e.paper.startsWith('Fireman · ')&&e.year===2008&&e.total===80&&e.typed===80&&e.scorable===76&&e.link==='tnusrb-fireman-2008-quiz.html');
+ if(e&&!entries.some(x=>x.id===e.id))entries.push(e);
  }
  }
  if(results[4].status==='fulfilled'){

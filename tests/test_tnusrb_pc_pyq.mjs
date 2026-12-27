@@ -149,3 +149,8 @@ require('./test_tnusrb_pc_2009_quiz.cjs');
 const pc09=cat.entries.find(e=>e.year===2009);
 assert.equal(pc09.scorable,70);
 for(const f of ['tnusrb.html','tnusrb/previous_year_questions.html','pyq-hub.html','sitemap.xml'])assert.ok(read(f).includes(pc09.link));
+
+require('./test_tnusrb_fireman_2008_quiz.cjs');
+const fire=json('data/quizzes/tnusrb-fireman-catalog.json').entries[0];
+assert.equal(fire.categoryName,'Fireman');assert.equal(fire.scorable,76);assert.ok(!cat.entries.some(e=>e.year===2008));
+for(const f of ['tnusrb.html','tnusrb/previous_year_questions.html','pyq-hub.html','sitemap.xml'])assert.ok(read(f).includes(fire.link));
