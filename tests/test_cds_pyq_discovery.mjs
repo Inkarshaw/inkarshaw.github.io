@@ -141,4 +141,8 @@ const tet23=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.ht
 assert.ok(tet23,'SI Tamil eligibility must appear separately from 2023 SI main');
 assert.match(tet23.textContent,/Tamil Eligibility Test/);
 assert.match(tet23.textContent,/100\/100 graded/);
+const dept=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html?paper=tnusrb-si-2023-dept-police-a-typed'));
+assert.ok(dept,'Departmental police must appear separately from Open and Tamil eligibility');
+assert.match(dept.textContent,/Departmental Police main examination/);
+assert.match(dept.textContent,/155\/170 graded/);
 console.log('PASS CDS discoverability: 17 selectable full-paper cards, UPSC/year/search/coverage filters and safe deep links.');

@@ -270,6 +270,11 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
     if(card){entries.push({...card,type:'full-numbered-draft',typed:100});links.add(row.link)}
     continue;
    }
+   if(row.id==='tnusrb-si-2023-dept-police-a-typed'&&row.exam==='TNUSRB'&&row.year===2023&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===170&&row.scorable===155&&!row.partial&&/^[ABCDX]{170}$/.test(row.key)&&row.key.replaceAll('X','').length===155&&row.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Police_OFFICIAL.pdf'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
+    const [card]=pyqPapers([row]);
+    if(card){entries.push({...card,type:'full-numbered-draft',typed:170});links.add(row.link)}
+    continue;
+   }
    const src=drafts.get(row.file);
    if(!src||!row.booklet||src.sourcePdf!==row.pdf||src.category!==row.exam||src.year!==row.year||
      !/^[a-z0-9-]+$/.test(row.id)||row.link!=='pyq-booklet.html?paper='+row.id||
