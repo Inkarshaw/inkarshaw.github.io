@@ -47,7 +47,7 @@ function cdsCards(){
 }
 function links(card){return card.children.filter(child=>child.tagName==='a').map(child=>child.href);}
 assert.equal(cdsCards().length,17,'All 17 CDS paper cards must load on the initial PYQ library screen');
-const allLinks=['typed-pyq-catalog','tnusrb-pc-catalog'].flatMap(name=>JSON.parse(read('data/quizzes/'+name+'.json')).entries.map(e=>e.fullPaperPracticeLink||e.link));
+const allLinks=['typed-pyq-catalog','tnusrb-pc-catalog','tnusrb-fireman-catalog'].flatMap(name=>JSON.parse(read('data/quizzes/'+name+'.json')).entries.map(e=>e.fullPaperPracticeLink||e.link));
 const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provisionalFourOptionSets, 0);
 assert.equal(cdsPositions,2040);
 // The total includes eligible adapted quizzes and indexed objective papers.
@@ -120,4 +120,14 @@ assert.equal(cdsCards().length,0,'CDS text papers must not be mislabelled source
 nodes.coverageFilter.value='full-numbered-draft';nodes.coverageFilter.dispatch('change');
 assert.equal(cdsCards().length,17,'All CDS text papers belong in complete-numbered draft coverage');
 
+// The old Fireman exam must not turn the incomplete PC 2008 archive into a completed PC quiz.
+nodes.search.value='';nodes.search.dispatch('input');
+nodes.examFilter.value='TNUSRB';nodes.examFilter.dispatch('change');
+nodes.yearFilter.value='2008';nodes.yearFilter.dispatch('change');
+nodes.coverageFilter.value='all';nodes.coverageFilter.dispatch('change');
+const fire=nodes.cards.children.find(card=>links(card).includes('tnusrb-fireman-2008-quiz.html'));
+assert.ok(fire,'Fireman 2008 quiz must be playable under TNUSRB');
+assert.match(fire.textContent,/Fireman · Series A study reprint/);
+assert.ok(nodes.cards.children.some(card=>/PC 2008 — incomplete source/.test(card.textContent)&&/Source only/.test(card.textContent)));
+assert.ok(!nodes.cards.children.some(card=>links(card).includes('tnusrb-pc-2008-quiz.html')));
 console.log('PASS CDS discoverability: 17 selectable full-paper cards, UPSC/year/search/coverage filters and safe deep links.');
