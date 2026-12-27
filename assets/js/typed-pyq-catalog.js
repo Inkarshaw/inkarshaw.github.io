@@ -175,9 +175,9 @@ Promise.allSettled([
  }
  if(results[3].status==='fulfilled'){
  const supplement=results[3].value;
- if(supplement?.schemaVersion===1&&Array.isArray(supplement.entries)&&supplement.entries.length===7&&new Set(supplement.entries.map(e=>e.year)).size===7&&
+ if(supplement?.schemaVersion===1&&Array.isArray(supplement.entries)&&supplement.entries.length===8&&new Set(supplement.entries.map(e=>e.year)).size===8&&
  !supplement.entries.some(e=>e.exam!=='TNUSRB'||!/^Police Constable/.test(e.paper)||
- ![2017,2018,2019,2020,2022,2023,2025].includes(e.year)|| (e.year===2017&&(e.id!=='tnusrb-pc-2017'||e.total!==80||e.scorable!==78||e.link!=='tnusrb-pc-2017-quiz.html'))|| (e.year===2018&&(e.id!=='tnusrb-pc-2018'||e.total!==80||e.scorable!==72||e.link!=='tnusrb-pc-2018-quiz.html'))|| (e.year===2023&&(e.id!=='tnusrb-pc-2023'||e.total!==150||e.scorable!==147||e.link!=='tnusrb-pc-2023-quiz.html'))|| (e.year===2025&&(e.id!=='tnusrb-pc-2025'||e.total!==150||e.scorable!==144||e.link!=='tnusrb-pc-2025-quiz.html'))||!Number.isInteger(e.typed)||e.typed!==e.total||
+ ![2012,2017,2018,2019,2020,2022,2023,2025].includes(e.year)|| (e.year===2012&&(e.id!=='tnusrb-pc-2012'||e.total!==80||e.scorable!==70||e.link!=='tnusrb-pc-2012-quiz.html'))|| (e.year===2017&&(e.id!=='tnusrb-pc-2017'||e.total!==80||e.scorable!==78||e.link!=='tnusrb-pc-2017-quiz.html'))|| (e.year===2018&&(e.id!=='tnusrb-pc-2018'||e.total!==80||e.scorable!==72||e.link!=='tnusrb-pc-2018-quiz.html'))|| (e.year===2023&&(e.id!=='tnusrb-pc-2023'||e.total!==150||e.scorable!==147||e.link!=='tnusrb-pc-2023-quiz.html'))|| (e.year===2025&&(e.id!=='tnusrb-pc-2025'||e.total!==150||e.scorable!==144||e.link!=='tnusrb-pc-2025-quiz.html'))||!Number.isInteger(e.typed)||e.typed!==e.total||
  !Number.isInteger(e.scorable)||e.scorable<0||e.scorable>e.typed||!expectedLink.test(e.link))){
  entries=entries.concat(supplement.entries);
  }
