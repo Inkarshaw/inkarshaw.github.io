@@ -1,6 +1,7 @@
 // Check the stored inputs loaded by the scored pages. This does not authenticate a key.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import './test_tnusrb_si_2023_final_key.mjs';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -24,7 +25,7 @@ async function checkSiFlow(html,path,keyLetters){
       document:{getElementById:get,createElement:element}, localStorage:{
         getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)
       },fetch:async p=>({ok:true,json:async()=>json(p)}),setInterval:()=>0,confirm:()=>true,
-      location:{reload(){}}
+      location:{reload(){},search:path==='tnusrb-si-2023-quiz.html'?'?mode=editorial':''},URLSearchParams
     },{timeout:4000});
     await new Promise(resolve=>setImmediate(resolve));
     assert.match(get('qno').textContent,/Question \d+ of 140/,path+' load');
@@ -81,8 +82,13 @@ for(const e of entries){
     }else{
       assert.equal(key.officialFinalKeyMapped,false);
       assert.equal(key.officialFinalScorable,0);
-      assert.equal(e.scorable,0);
-      assert.equal(graded,e.practiceOnlyScorable);
+      const current=json('data/quizzes/tnusrb-si-2023-series-b-final-key-practice.json');
+      assert.equal(current.officialHostAuthenticated,false);
+      assert.equal(e.scorable,current.scorable);
+      assert.equal(e.scorable,current.questions.filter(q=>q.scoreEligible).length);
+      assert.equal(e.practiceOnlyScorable,0);
+      assert.equal(e.keyStatus,'provisional-mirrored');
+      ordered(current.questions,e.typed,e.id+' restored final-key mode');
       assert.equal(graded,key.practiceOnlyScorable);
     }
     assert.equal(h.match(/\bKEY=['"]([A-DX]+)['"]/)?.[1],runtimeLetters.join(''),e.id+' runtime key drift');
