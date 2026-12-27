@@ -19,7 +19,7 @@ window.pyqPapers = function(rows) {
   if(row.booklet||row.gk){
    entry.notice=(row.booklet?'Typed practice · ':'')+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
    if(row.keyKind==='commission')entry.notice='Typed practice · '+row.scorable+'/'+row.total+' graded with published key';
-   if(row.questionText)entry.notice=row.scorable+'/'+row.total+' graded with published key · Practice wording';
+   if(row.questionText)entry.notice=row.id==='tnusrb-si-2015-open-a-typed'?row.scorable+'/'+row.total+' graded · Editorial practice key':row.scorable+'/'+row.total+' graded with published key · Practice wording';
    if(row.partial)entry.notice='Incomplete · '+(row.scorable?row.scorable+'/'+row.total+' provisionally graded':'Ungraded');
    if(row.written)entry.notice='Written practice · Self-review';
    entry.label=row.total+(row.partial?' of '+row.fullCount:'')+' questions · '+entry.notice;

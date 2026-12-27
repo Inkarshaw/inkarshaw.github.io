@@ -32,7 +32,7 @@ function coveredByTyped(e){
 return entries.some(x=>x.exam===e.category&&x.year===e.year&&
  ((x.categoryName&&x.categoryName===e.exam)||
  (e.category==='UPSC'&&e.exam==='NDA / NA'&&x.paper.startsWith('NDA / NA '))||
- (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&(x.link===e.textQuiz||x.id==='tnusrb-si-2020-open-c-typed'&&(e.year===2020||e.year===2019)||x.id==='tnusrb-si-2022-open-a-typed'&&e.year===2022||x.id==='tnusrb-si-2025-open-series-b'&&e.year===2025&&x.link==='tnusrb-si-2025-revised-quiz.html')&&x.paper.startsWith('SI Open'))||
+ (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&(x.link===e.textQuiz||x.id==='tnusrb-si-2015-open-a-typed'&&e.year===2015||x.id==='tnusrb-si-2020-open-c-typed'&&(e.year===2020||e.year===2019)||x.id==='tnusrb-si-2022-open-a-typed'&&e.year===2022||x.id==='tnusrb-si-2025-open-series-b'&&e.year===2025&&x.link==='tnusrb-si-2025-revised-quiz.html')&&x.paper.startsWith('SI Open'))||
  (e.category==='TNPSC'&&e.exam==='Group II / IIA'&&x.paper.startsWith('Group II / IIA · '))||
  (e.category==='TNPSC'&&e.exam==='Group IV'&&/^Group IV\b/.test(x.paper))||
  (e.category==='TNPSC'&&e.exam==='Group I'&&/^Group I\b/.test(x.paper))||
@@ -101,6 +101,7 @@ const count=e.partial?e.total+' of '+e.fullCount+' questions':e.booklet||e.typed
 card.append(element('div','status',[count,e.notice].filter(Boolean).join(' · ')));
 const start=element('a','play',e.partial?'Practice available questions':e.written?'Start writing':'Start Quiz');
 start.href=e.link;card.append(start);
+if(e.id==='tnusrb-si-2015-open-a-typed'){const old=element('a','official-link','Previous 2015 attempt');old.href='tnusrb-si-2015-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2020-open-c-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2020-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2022-open-a-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2022-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2025-open-series-b'&&e.link==='tnusrb-si-2025-revised-quiz.html'){const old=element('a','official-link','Previous preliminary practice attempt');old.href='tnusrb-si-2025-quiz.html';card.append(old)}
@@ -271,6 +272,11 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
    if(row.id==='tnusrb-si-2023-tamil-a-typed'&&row.exam==='TNUSRB'&&row.year===2023&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===100&&row.scorable===100&&!row.partial&&/^[ABCD]{100}$/.test(row.key)&&row.pdf==='https://drive.google.com/file/d/1yCdxKo-cob8hGQoKt_7EmkDuE8p-k0NX/view?usp=sharing'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
     const [card]=pyqPapers([row]);
     if(card){entries.push({...card,type:'full-numbered-draft',typed:100});links.add(row.link)}
+    continue;
+   }
+   if(row.id==='tnusrb-si-2015-open-a-typed'&&row.exam==='TNUSRB'&&row.year===2015&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===140&&row.scorable===125&&!row.partial&&/^[ABCDX]{140}$/.test(row.key)&&row.key.replaceAll('X','').length===125&&row.pdf==='https://www.educationobserver.com/forum/attachment.php?aid=13769'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
+    const [card]=pyqPapers([row]);
+    if(card){entries=entries.filter(e=>e.id!=='tnusrb-si-2015');entries.push({...card,type:'full-numbered-draft',typed:140});links.add(row.link)}
     continue;
    }
    if(row.id==='tnusrb-si-2020-open-c-typed'&&row.exam==='TNUSRB'&&row.year===2020&&row.series==='C'&&row.questionText===true&&row.booklet===true&&row.total===140&&row.scorable===136&&!row.partial&&/^[ABCDX]{140}$/.test(row.key)&&row.key.replaceAll('X','').length===136&&row.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2019_Taluk-AR-TSP_OFFICIAL.pdf'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
