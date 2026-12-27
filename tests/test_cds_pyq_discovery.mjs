@@ -52,7 +52,7 @@ const cdsPositions = cds.paperStatuses.reduce((sum, paper) => sum + paper.provis
 assert.equal(cdsPositions,2040);
 // The total includes eligible adapted quizzes and indexed objective papers.
 // Written practice and incomplete scans have separate counts.
-const booklets=JSON.parse(read('data/quizzes/pyq-booklets.json')).entries.filter(q=>q.file||q.shift);
+const booklets=JSON.parse(read('data/quizzes/pyq-booklets.json')).entries.filter(q=>q.file||q.shift||q.questionText);
 const shifts=booklets.filter(q=>q.shift);
 assert.equal(shifts.length,48);
 assert(shifts.every(q=>q.scorable===100&&q.total===100));
@@ -131,4 +131,9 @@ assert.match(fire.textContent,/Fireman · Series A study reprint/);
 assert.match(fire.textContent,/Reprint \/ editorial practice only/);
 assert.ok(nodes.cards.children.some(card=>/PC 2008 — incomplete source/.test(card.textContent)&&/Source only/.test(card.textContent)));
 assert.ok(!nodes.cards.children.some(card=>links(card).includes('tnusrb-pc-2008-quiz.html')));
+nodes.yearFilter.value='2022';nodes.yearFilter.dispatch('change');
+const tet=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html?paper=tnusrb-si-2022-tamil-a-typed'));
+assert.ok(tet,'SI Tamil eligibility must appear separately from the 2022 SI main exam');
+assert.match(tet.textContent,/Tamil Eligibility Test/);
+assert.match(tet.textContent,/100\/100 graded/);
 console.log('PASS CDS discoverability: 17 selectable full-paper cards, UPSC/year/search/coverage filters and safe deep links.');

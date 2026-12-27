@@ -259,6 +259,12 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
     if(card){entries.push({...card,type:'booklet'});links.add(row.link)}
     continue;
    }
+   // A fully visually transcribed Tamil eligibility paper, separate from the SI main exam.
+   if(row.id==='tnusrb-si-2022-tamil-a-typed'&&row.exam==='TNUSRB'&&row.year===2022&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===100&&row.scorable===100&&!row.partial&&/^[ABCD]{100}$/.test(row.key)&&row.pdf==='https://www.freshersnow.com/wp-content/uploads/2025/04/TNUSRB-SI-Exam-Tamil-Eligibility-Test-Questions-Paper-2022.pdf'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
+    const [card]=pyqPapers([row]);
+    if(card){entries.push({...card,type:'full-numbered-draft',typed:100});links.add(row.link)}
+    continue;
+   }
    const src=drafts.get(row.file);
    if(!src||!row.booklet||src.sourcePdf!==row.pdf||src.category!==row.exam||src.year!==row.year||
      !/^[a-z0-9-]+$/.test(row.id)||row.link!=='pyq-booklet.html?paper='+row.id||
