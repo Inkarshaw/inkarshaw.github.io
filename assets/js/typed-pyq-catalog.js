@@ -32,7 +32,7 @@ function coveredByTyped(e){
 return entries.some(x=>x.exam===e.category&&x.year===e.year&&
  ((x.categoryName&&x.categoryName===e.exam)||
  (e.category==='UPSC'&&e.exam==='NDA / NA'&&x.paper.startsWith('NDA / NA '))||
- (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&x.link===e.textQuiz&&x.paper.startsWith('SI Open'))||
+ (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (I|II) · /.test(x.paper))||(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&(x.link===e.textQuiz||x.id==='tnusrb-si-2022-open-a-typed'&&e.year===2022)&&x.paper.startsWith('SI Open'))||
  (e.category==='TNPSC'&&e.exam==='Group II / IIA'&&x.paper.startsWith('Group II / IIA · '))||
  (e.category==='TNPSC'&&e.exam==='Group IV'&&/^Group IV\b/.test(x.paper))||
  (e.category==='TNPSC'&&e.exam==='Group I'&&/^Group I\b/.test(x.paper))||
@@ -101,6 +101,7 @@ const count=e.partial?e.total+' of '+e.fullCount+' questions':e.booklet||e.typed
 card.append(element('div','status',[count,e.notice].filter(Boolean).join(' · ')));
 const start=element('a','play',e.partial?'Practice available questions':e.written?'Start writing':'Start Quiz');
 start.href=e.link;card.append(start);
+if(e.id==='tnusrb-si-2022-open-a-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2022-quiz.html';card.append(old)}
 const original=groupPapers.get(e.id)||e.pdf;
 const sections=sectionSources.get(e.link);
 if(sections?.length){
@@ -268,6 +269,14 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
    if(row.id==='tnusrb-si-2023-tamil-a-typed'&&row.exam==='TNUSRB'&&row.year===2023&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===100&&row.scorable===100&&!row.partial&&/^[ABCD]{100}$/.test(row.key)&&row.pdf==='https://drive.google.com/file/d/1yCdxKo-cob8hGQoKt_7EmkDuE8p-k0NX/view?usp=sharing'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
     const [card]=pyqPapers([row]);
     if(card){entries.push({...card,type:'full-numbered-draft',typed:100});links.add(row.link)}
+    continue;
+   }
+   if(row.id==='tnusrb-si-2022-open-a-typed'&&row.exam==='TNUSRB'&&row.year===2022&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===140&&row.scorable===133&&!row.partial&&/^[ABCDX]{140}$/.test(row.key)&&row.key.replaceAll('X','').length===133&&row.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Open_OFFICIAL.pdf'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
+    const [card]=pyqPapers([row]);
+    if(card){
+     // The old Series C attempt stays at its old URL. One primary edition in the library.
+     entries=entries.filter(e=>e.id!=='tnusrb-si-2022-open-series-c-reviewed');
+     entries.push({...card,type:'full-numbered-draft',typed:140});links.add(row.link)}
     continue;
    }
    if(row.id==='tnusrb-si-2022-dept-police-a-typed'&&row.exam==='TNUSRB'&&row.year===2022&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===170&&row.scorable===156&&!row.partial&&/^[ABCDX]{170}$/.test(row.key)&&row.key.replaceAll('X','').length===156&&row.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Dept_OFFICIAL.pdf'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
