@@ -107,7 +107,7 @@ const request=new URLSearchParams(location.search).get('review');
 const review=request==='gs'||request===variant?request:null;
 const label={gs:'General Studies',en:'General English',ta:'General Tamil'};
 const store='clearexams-group2-2024-'+(review?'review-'+review:variant)+'-v1', letters=['A','B','C','D','E'];
-let questions=[],state,timer;
+let questions=[],state,timer,englishAudit=null,reviewedNumbers=new Set();
 const fresh=()=>({answers:Array(questions.length).fill(null),flags:Array(questions.length).fill(false),index:0,deadline:null,submitted:false});
 const valid=s=>s&&Array.isArray(s.answers)&&s.answers.length===questions.length&&s.answers.every(a=>a===null||letters.includes(a))&&Array.isArray(s.flags)&&s.flags.length===questions.length&&s.flags.every(x=>typeof x==='boolean')&&Number.isInteger(s.index)&&s.index>=0&&s.index<questions.length&&(s.deadline===null||Number.isFinite(s.deadline))&&typeof s.submitted==='boolean';
 function save(){try{localStorage.setItem(store,JSON.stringify(state))}catch{}}
@@ -126,6 +126,7 @@ $('worked').textContent=state.submitted&&explanation?explanation:'';
 $('worked').hidden=!$('worked').textContent;
 $('worked').lang=q.number>100&&isTamil?'ta':'en';
 $('caution').textContent=state.submitted?(q.issues||[]).slice(1).map(x=>x.replace(/(?:; | )(?:no grading|no scoring|No scoring|no independent certification or grading)\./gi,'.').replace('retained without grading','retained for historical review')).join(' '):'';
+if(state.submitted&&englishAudit&&!review&&!reviewedNumbers.has(q.number))$('caution').textContent=(q.key==='ALL'?'ALL-key exception. ':'Historical practice only; excluded from source-cautious comparison. ')+$('caution').textContent;
 $('caution').hidden=!$('caution').textContent;
 $('options').replaceChildren();for(const l of letters){const b=document.createElement('button');b.type='button';b.className='option'+(a===l?' chosen':'')+(state.submitted&&accepted(q).includes(l)?' correct':'')+(state.submitted&&a===l&&!accepted(q).includes(l)?' incorrect':'');b.textContent=l+'. '+q.options[l];b.disabled=state.submitted;b.setAttribute('aria-pressed',String(a===l));b.onclick=()=>{tick();if(state.submitted)return;state.answers[i]=l;save();render()};$('options').append(b)}
 $('feedback').textContent=state.submitted?('Official final-key entry: '+q.key+' · '+grade(q,a)+'. '+(q.key==='ALL'?'ALL practice credit only; E/blank treatment unconfirmed.':'Historical exam answer, not an independent factual endorsement.')):'';
@@ -135,6 +136,12 @@ const r=stats();$('result').textContent=state.submitted?'Final-key practice scor
 if(state.submitted){
  const regular=questions.filter(v=>v.key!=='ALL').length;
  $('result').textContent+='\nExcluding ALL entries: '+(r.correct*1.5-r.allMarks)+' / '+regular*1.5+' marks.';
+ if(englishAudit&&!review){
+  const sourceChecked=questions.filter(q=>reviewedNumbers.has(q.number));
+  const matched=questions.reduce((sum,q,i)=>sum+(reviewedNumbers.has(q.number)&&grade(q,state.answers[i])==='correct'?1:0),0);
+  const attempted=questions.filter((q,i)=>reviewedNumbers.has(q.number)&&state.answers[i]!==null).length;
+  $('result').textContent+='\nSource-cautious comparison: '+(matched*1.5).toFixed(1)+' / '+(sourceChecked.length*1.5).toFixed(1)+' marks · '+matched+' correct · '+attempted+' attempted of '+sourceChecked.length+' separately reviewed positions. The other '+(questions.length-sourceChecked.length)+' are historical practice only, not independently certified.';
+ }
 }
 }
 function begin(){if(!review&&state.deadline===null&&!state.submitted){state.deadline=Date.now()+180*60000;save()}$('setup').hidden=true;$('quiz').hidden=false;render();tick()}
@@ -142,11 +149,17 @@ $('start').onclick=begin;$('prev').onclick=()=>go(state.index-1);$('next').oncli
 function setupLabel(){
  const saved=state.deadline!==null||state.submitted||state.answers.some(Boolean)||state.flags.some(Boolean)||state.index!==0;
  const all=questions.filter(q=>q.key==='ALL').length;
- $('status').textContent=questions.length+' questions · '+all+' ALL entries · '+questions.filter(q=>q.key.includes('/')).length+' multiple-answer entries.'+(saved?' Saved attempt available.':'');
+ $('status').textContent=questions.length+' questions · '+all+' ALL entries · '+questions.filter(q=>q.key.includes('/')).length+' multiple-answer entries.'+(englishAudit&&!review?' 135 separately reviewed positions; 65 historical practice cautions. All 200 key entries cross-checked.':'')+(saved?' Saved attempt available.':'');
  $('start').textContent=saved?'Resume / review saved attempt':review?'Start untimed review':'Start 180-minute practice';
 }
 async function load(id,start,keys){const r=await fetch('data/quizzes/pyq-reader-drafts/'+id+'.json',{cache:'no-store'});if(!r.ok)throw Error('Source unavailable');const d=await r.json(),a=d.questionCandidates;if(d.id!==id||d.year!==2024||a?.length!==100||keys?.length!==100||!keys.every(k=>/^(ALL|[A-D](\/[A-D])*)$/.test(k))||!a.every((q,i)=>q.number===start+i&&q.text?.trim()&&letters.every(l=>q.options[l]?.trim())&&Number.isInteger(q.sourcePdfPage)&&q.sourcePdfPage>0))throw Error('Source/key validation failed');if(!/^https:\/\/(www\.)?tnpsc\.gov\.in\/Tentative\/Document\//.test(d.sourcePdf))throw Error('Unexpected source URL');return a.map((q,i)=>({...q,key:keys[i],pdf:d.sourcePdf}))}
-fetch('data/quizzes/tnpsc-group2-2024-full-final-keys.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Final key unavailable');return r.json()}).then(k=>{if(k.year!==2024||k.booklets?.ta!=='CCSE2T/2024'||k.booklets?.en!=='CCSE2E/2024')throw Error('Unexpected booklet');return Promise.all([load(ids.gs,1,k.gs),load(ids[variant],101,k[variant])])}).then(([a,b])=>{questions=[...a,...b];if(questions.length!==200||questions.some((q,i)=>q.number!==i+1)||questions.filter(q=>q.key==='ALL').length!==6)throw Error('Unexpected final-key coverage');if(review){
+fetch('data/quizzes/tnpsc-group2-2024-full-final-keys.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Final key unavailable');return r.json()}).then(k=>{if(k.year!==2024||k.booklets?.ta!=='CCSE2T/2024'||k.booklets?.en!=='CCSE2E/2024')throw Error('Unexpected booklet');if(!isTamil){
+ const a=k.englishFullReview, all=[...k.gs,...k.en];
+ if(!a||a.keyMatchedPositions!==200||a.verbatimCertified!==false||a.reviewedTotal!==135||a.cautionTotal!==65||a.reviewedGsNumbers?.length!==74||a.reviewedEnglishNumbers?.length!==61)throw Error('English source audit unavailable');
+ const n=[...a.reviewedGsNumbers,...a.reviewedEnglishNumbers];
+ if(new Set(n).size!==135||!a.reviewedGsNumbers.every(i=>Number.isInteger(i)&&i>=1&&i<=100)||!a.reviewedEnglishNumbers.every(i=>Number.isInteger(i)&&i>=101&&i<=200)||n.some(i=>all[i-1]==='ALL')||JSON.stringify(a.allNumbers)!==JSON.stringify(all.flatMap((key,i)=>key==='ALL'?[i+1]:[])))throw Error('English source audit coverage mismatch');
+ englishAudit=a;reviewedNumbers=new Set(n);
+}return Promise.all([load(ids.gs,1,k.gs),load(ids[variant],101,k[variant])])}).then(([a,b])=>{questions=[...a,...b];if(questions.length!==200||questions.some((q,i)=>q.number!==i+1)||questions.filter(q=>q.key==='ALL').length!==6)throw Error('Unexpected final-key coverage');if(review){
  questions=questions.filter(q=>Object.hasOwn(notes[review],q.number));
  if(questions.length!==(review==='en'?39:26))throw Error('Review set mismatch');
  $('title').textContent='Group II / IIA · 2024 review';
