@@ -17,3 +17,17 @@ const state=mod.restore(JSON.stringify({index:2,answers:{71:'C',1:'A'},flags:{71
 assert.deepEqual(state.answers,{71:'C'});assert.equal(state.index,2);assert.equal(state.flags[71],true);
 assert.equal(mod.restore(JSON.stringify(state),tamil,'tamil',201).finished,true);
 console.log('2023: all 150 rows, 600 key cells, section grading, exclusions, multi-answer, diagram, resume and deadline passed');
+
+assert.equal(bank.paperAudit.finalRevisions.length,8);
+assert.deepEqual(bank.paperAudit.finalRevisions.filter(r=>r.series==='A').map(r=>r.number),[29,62]);
+const comparison={1:'A',29:'C',57:'D',62:'B',67:'A',71:'C'};
+assert.deepEqual(mod.comparePublished(full,comparison),{positions:149,matches:5,allPositions:1,allSelected:1,disputed:2});
+assert.deepEqual(mod.comparePublished(main,comparison),{positions:69,matches:4,allPositions:1,allSelected:1,disputed:2});
+assert.equal(mod.score(main,comparison).correct,2);
+assert.match(mod.thresholdSummary({correct:22,excluded:3},{correct:31}).main,/depends/);
+assert.match(mod.thresholdSummary({correct:21,excluded:3},{correct:31}).main,/falls below/);
+assert.match(mod.thresholdSummary({correct:25,excluded:3},{correct:32}).main,/reach/);
+assert.match(mod.thresholdSummary({correct:25,excluded:3},{correct:32}).tamil,/reached/);
+assert.match(mod.thresholdSummary(null,{correct:31}).main,/not assessed/);
+assert.match(mod.thresholdSummary({correct:25,excluded:3},null).tamil,/not assessed/);
+console.log('2023 published-key comparisons, conditional thresholds and eight revisions passed');
