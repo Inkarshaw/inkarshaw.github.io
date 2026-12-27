@@ -136,4 +136,9 @@ const tet=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html
 assert.ok(tet,'SI Tamil eligibility must appear separately from the 2022 SI main exam');
 assert.match(tet.textContent,/Tamil Eligibility Test/);
 assert.match(tet.textContent,/100\/100 graded/);
+nodes.yearFilter.value='2023';nodes.yearFilter.dispatch('change');
+const tet23=nodes.cards.children.find(card=>links(card).includes('pyq-booklet.html?paper=tnusrb-si-2023-tamil-a-typed'));
+assert.ok(tet23,'SI Tamil eligibility must appear separately from 2023 SI main');
+assert.match(tet23.textContent,/Tamil Eligibility Test/);
+assert.match(tet23.textContent,/100\/100 graded/);
 console.log('PASS CDS discoverability: 17 selectable full-paper cards, UPSC/year/search/coverage filters and safe deep links.');
