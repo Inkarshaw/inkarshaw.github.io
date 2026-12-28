@@ -76,6 +76,7 @@ assert.match(page,/tnpsc-group1-syllabus\.html/);
 assert.match(page,/descriptive-questions\.html/);
 assert.doesNotMatch(page,/PDF answer sheet|Earlier study edition/);
 assert.match(page,/all 200 questions/i);
+assert.match(page,/2022, 2024, 2025 and 2026/);
 assert.match(page,/Original Question Paper/);
 assert.match(page,/hasBilingual\(x\)\?'English & Tamil'/);
 const hub=read('pyq-hub.html');
@@ -107,5 +108,42 @@ assert.match(script,/digital scoring not verified/);
 const inline=page.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(inline);
 new vm.Script(inline[1],{filename:'tnpsc-group1-pyq.html:inline-js'});
+// Verify actual card rendering, not merely the presence of route strings.
+const src25=JSON.parse(read('data/quizzes/tnpsc-g1-2025-beta-source-bilingual.json'));
+const y25=keyByYear.get(2025);
+assert.equal(y25.bilingualSourceTypedQuestionCount,src25.questions.length);
+assert.equal(y25.bilingualSourceTypedIndicativeScorable,src25.questions.filter(q=>q.scoreEligible).length);
+assert.equal(y25.bilingualSourceTypedExcluded,src25.questions.filter(q=>!q.scoreEligible).length);
+assert.equal(y25.fullPracticeUrl,'pyq-group1-2025-full.html','Retain legacy attempts and their separate scoring');
+assert.equal(y25.fullPracticeScorable,200,'Do not overwrite the legacy comparison count');
+class El {
+ constructor(tag=''){this.tag=tag;this.children=[];this.dataset={};this.attributes={};this.textContent='';this.classList={add(){}};}
+ append(...nodes){this.children.push(...nodes);}
+ replaceChildren(...nodes){this.children=nodes;}
+ setAttribute(k,v){this.attributes[k]=v;}
+ addEventListener(k,cb){this[k]=cb;}
+ get text(){return this.textContent+this.children.map(n=>n.text).join(' | ');}
+}
+const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new El());return nodes.get(id);};
+const buttons=['all','bilingual','pdf'].map(filter=>{const el=new El('button');el.dataset.filter=filter;return el;});
+vm.runInNewContext(inline[1],{document:{getElementById:get,querySelectorAll:()=>buttons,createElement:tag=>new El(tag)},URL,Date,fetch:async()=>({ok:true,json:async()=>catalog})});
+await new Promise(resolve=>setImmediate(resolve));
+const cardFor=year=>get('cards').children.find(c=>c.children[0]?.children[0]?.textContent===String(year));
+const actions=c=>c.children.find(n=>n.className==='actions').children;
+assert.equal(get('cards').children.length,14);
+assert.equal(get('typed').textContent,'2,800 typed questions','Do not double count editions');
+const c25=cardFor(2025);
+assert.match(c25.text,/English & Tamil/);
+assert.match(c25.text,/195\/200 indicative final-key practice grades · 5 ALL excluded/);
+assert.deepEqual(actions(c25).slice(0,2).map(a=>a.href),['tnpsc-g1-2025-source-quiz.html','pyq-group1-2025-full.html']);
+assert.ok(actions(c25).some(a=>a.href===y25.paperUrl));
+buttons[1].click();
+assert.deepEqual(get('cards').children.map(c=>Number(c.children[0].children[0].textContent)),[2026,2025,2024,2022]);
+for(const year of [2026,2024,2022])assert.equal(actions(cardFor(year))[0].href,'tnpsc-g1-'+year+'-source-quiz.html');
+buttons[2].click();
+assert.ok(cardFor(2025));
+buttons[0].click();
+assert.equal(get('cards').children.length,14);
+
 new vm.Script(script,{filename:'assets/js/pyq-original-paper.js'});
 console.log('Group I all-years PYQ source, discoverability, and interaction checks passed');

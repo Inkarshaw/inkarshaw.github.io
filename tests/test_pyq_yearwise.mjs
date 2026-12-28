@@ -10,11 +10,22 @@ const hub=read("pyq-hub.html"), daily=read("daily-quiz.html");
 assert.equal(catalog.schemaVersion,1);
 assert.ok(catalog.entries.length>=60,"Large year-wise official archive inventory is available");
 const ids=new Set();
+const historical=new Map([
+ ['tnusrb-police-constable-common-recruitment-2010-written-exam',[2010,'Police Constable / Common Recruitment','tnusrb-pc-2010-quiz.html']],
+ ['tnusrb-police-constable-common-recruitment-2009-written-exam',[2009,'Police Constable / Common Recruitment','tnusrb-pc-2009-quiz.html']],
+ ['tnusrb-fireman-2008-written-exam',[2008,'Fireman','tnusrb-fireman-2008-quiz.html']],
+ ['tnusrb-police-constable-2008-written-exam',[2008,'Police Constable / Common Recruitment',undefined]]
+]);
+assert.deepEqual(catalog.entries.filter(e=>e.year<2012).map(e=>e.id).sort(),[...historical.keys()].sort());
 for(const record of catalog.entries){
  assert.ok(!ids.has(record.id),"No duplicate exam-year records: "+record.id);
  ids.add(record.id);
  assert.match(record.url,/^https:\/\//);
- assert.ok(record.year>=2012&&record.year<=2026);
+ if(record.year<2012){
+  assert.equal(record.category,'TNUSRB');
+  assert.deepEqual([record.year,record.exam,record.textQuiz],historical.get(record.id));
+  if(record.id==='tnusrb-police-constable-2008-written-exam'){assert.ok(!record.quiz&&!record.textQuiz);assert.match(record.notes,/Full MCQ booklet and official answer key not recovered/);}
+ }else assert.ok(record.year>=2012&&record.year<=2026);
  assert.ok(["TNPSC","TNUSRB","UPSC","SSC","Railways"].includes(record.category));
  assert.ok(["official-archive","official-paper","login-or-limited"].includes(record.access));
  if(record.access==="official-paper")assert.ok(record.url.toLowerCase().includes(".pdf"),"Claim direct PDF only for actual PDF links");

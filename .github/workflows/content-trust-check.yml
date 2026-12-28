@@ -7,6 +7,11 @@ on:
       - "tnusrb-source-verification.html"
       - "tests/test_tnusrb_source_verification.mjs"
       - "tnpsc-group1-syllabus.html"
+      - "tnpsc-g1-2025-source-quiz.html"
+      - "assets/js/tnpsc-g1-2025-source-quiz.js"
+      - "data/quizzes/tnpsc-g1-2025-beta-source-bilingual.json"
+      - "tests/test_tnpsc_g1_2025_beta_source_review.mjs"
+      - "tests/test_pyq_yearwise.mjs"
       - "tnpsc-group1-pyq.html"
       - "tnpsc-group1-typed-years.html"
       - "assets/js/tnpsc-group1-typed-years.js"
@@ -144,6 +149,14 @@ on:
       - "tnusrb-source-verification.html"
       - "tests/test_tnusrb_source_verification.mjs"
       - "tnpsc-group1-syllabus.html"
+      - "tnpsc-group1-pyq.html"
+      - "data/quizzes/tnpsc-group1-all-years.json"
+      - "tests/test_group1_all_year_pyq.mjs"
+      - "tnpsc-g1-2025-source-quiz.html"
+      - "assets/js/tnpsc-g1-2025-source-quiz.js"
+      - "data/quizzes/tnpsc-g1-2025-beta-source-bilingual.json"
+      - "tests/test_tnpsc_g1_2025_beta_source_review.mjs"
+      - "tests/test_pyq_yearwise.mjs"
       - "tnpsc-group1-topic-practice.html"
       - "assets/css/clear-pathways.css"
       - "assets/js/tnpsc-group1-syllabus.js"
@@ -312,6 +325,8 @@ jobs:
         run: node tests/test_tnpsc_g1_2015_export.mjs
       - name: Validate Group I all-years source index, text status and full-paper sessions
         run: node tests/test_group1_all_year_pyq.mjs
+      - name: Validate Group I 2025 bilingual source questions, key exclusions and saved attempts
+        run: node tests/test_tnpsc_g1_2025_beta_source_review.mjs
       - name: Validate Group I typed starter-years and no fabricated answer keys
         run: node tests/test_group1_multiyear_typed.mjs
       - name: Validate local original-PYQ verbatim digitization workbench
