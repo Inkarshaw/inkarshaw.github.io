@@ -21,3 +21,10 @@ assert.equal(mod.fresh('full',100).deadline,4800100);
 const s=mod.restore(JSON.stringify({index:7,answers:{58:'D',1:'C'},flags:{58:true},deadline:200,finished:false}),psych,'psychology',150);
 assert.deepEqual(s.answers,{58:'D'});assert.equal(s.flags[58],true);assert.equal(mod.restore(JSON.stringify(s),psych,'psychology',201).finished,true);
 console.log('2012: 80 rows, 320 cells per key, five diagrams and practice scoring verified');
+
+const published=Object.fromEntries(full.map(q=>[q.number,q.publishedAccepted[0]]));
+assert.deepEqual(mod.publishedComparison(full,published),{total:80,graded:76,correct:76,wrong:0,blank:0,excluded:4});
+assert.equal(mod.publishedComparison(full,{40:'B',55:'C',61:'D',57:'A',71:'B'}).correct,3);
+assert.equal(mod.score(full,{40:'B',55:'C',61:'D',57:'A',71:'B'}).correct,2);
+assert.match(full[70].reviewNote,/no relationship clues/);
+assert.match(full[79].reviewNote,/no information/);
