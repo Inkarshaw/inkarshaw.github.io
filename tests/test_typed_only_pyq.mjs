@@ -10,6 +10,6 @@ assert.match(go('booklet','not-typed').nodes.status.textContent,/retired/);
 for(const path of ['pyq-original-paper.html','pyq-cds-source.html','pyq-retired-booklet.html']){assert.ok(!read(path).includes('<iframe'));assert.match(read(path),/pyq-retired-route\.js/);}
 const catalogue=JSON.parse(read('data/quizzes/pyq-booklets.json')).entries;const window={};vm.runInNewContext(read('assets/js/pyq-paper-cards.js'),{window});const cards=window.pyqPapers(catalogue);assert.ok(cards.every(c=>!c.booklet||c.questionText));assert.ok(cards.some(c=>c.questionText));
 for(const y of [2022,2025])assert.match(read('tnusrb-si-'+y+'-response-checker.html'),new RegExp('tnusrb-si-'+y+'-quiz.html'));
-assert.match(read('group4-diagnostic.html'),/href="tnpsc-g4-typed-review\.html\?year=2024"/);
+assert.match(read('group4-diagnostic.html'),/href="tnpsc-g4-typed-review\.html\?year=2024&amp;diagnostic=group4"/);
 assert.match(read('assets/js/tnpsc-g4-typed-review.js'),/deadline,onlyTyped/);
 console.log('PASS typed-only migration: all legacy TNPSC papers route to text, PDF-only catalog rows suppressed, SI routes retired');

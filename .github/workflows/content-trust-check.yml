@@ -34,6 +34,12 @@ on:
       - "data/quizzes/typed-pyq-catalog.json"
       - "tests/test_typed_pyq_catalog.mjs"
       - "tnpsc-g4-typed-review.html"
+      - "group4-diagnostic.html"
+      - "assets/js/group4-typed-diagnostic.js"
+      - "assets/js/group4-diagnostic-analytics.js"
+      - "tests/test_group4_typed_diagnostic.mjs"
+      - "tests/test_group4_diagnostic_tracking.mjs"
+      - "tests/test_typed_only_pyq.mjs"
       - "assets/js/tnpsc-g4-typed-review.js"
       - "data/quizzes/tnpsc-g4-2024-typed-review.json"
       - "data/quizzes/tnpsc-g4-2025-typed-review.json"
@@ -172,6 +178,12 @@ on:
       - "data/quizzes/typed-pyq-catalog.json"
       - "tests/test_typed_pyq_catalog.mjs"
       - "tnpsc-g4-typed-review.html"
+      - "group4-diagnostic.html"
+      - "assets/js/group4-typed-diagnostic.js"
+      - "assets/js/group4-diagnostic-analytics.js"
+      - "tests/test_group4_typed_diagnostic.mjs"
+      - "tests/test_group4_diagnostic_tracking.mjs"
+      - "tests/test_typed_only_pyq.mjs"
       - "assets/js/tnpsc-g4-typed-review.js"
       - "data/quizzes/tnpsc-g4-2024-typed-review.json"
       - "data/quizzes/tnpsc-g4-2025-typed-review.json"
@@ -295,6 +307,12 @@ jobs:
         run: node tests/test_typed_pyq_catalog.mjs
       - name: Validate 2024 and 2025 Group IV source-linked typed draft integrity
         run: node tests/test_tnpsc_g4_typed_review.mjs
+      - name: Verify typed diagnostic start, submission, resume and return tracking without touching legacy cohorts
+        run: node tests/test_group4_typed_diagnostic.mjs
+      - name: Verify legacy diagnostic tracking remains separately functional
+        run: node tests/test_group4_diagnostic_tracking.mjs
+      - name: Verify retired PDF routes still open text quizzes
+        run: node tests/test_typed_only_pyq.mjs
       - name: Validate Group I 2026 200 user-extracted A–E text questions with no fabricated keys
         run: node tests/test_tnpsc_g1_2026_quiz.mjs
       - name: Validate Group I syllabus-first unit, topic and previous-year-question routing

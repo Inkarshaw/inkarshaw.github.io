@@ -79,7 +79,7 @@
     complete:complete,
     getState:read,
     hasActiveAttempt:function(){const state=read();return !!(state&&state.last_started_at&&!state.attempt_completed)},
-    trackHomepageClick:function(){send('g4_diagnostic_home_cta_click',{placement:'homepage_hero'})}
+    trackHomepageClick:function(){send('g4_diagnostic_home_cta_click',{placement:'homepage_hero',diagnostic_format:'typed_text_practice'})}
   };
   flushStart();
   checkReturn();
