@@ -173,3 +173,13 @@ require('./test_tnusrb_fireman_2008_quiz.cjs');
 const fire=json('data/quizzes/tnusrb-fireman-catalog.json').entries[0];
 assert.equal(fire.categoryName,'Fireman');assert.equal(fire.scorable,76);assert.ok(!cat.entries.some(e=>e.year===2008));
 for(const f of ['tnusrb.html','tnusrb/previous_year_questions.html','pyq-hub.html','sitemap.xml'])assert.ok(read(f).includes(fire.link));
+
+// Published PC archive counts must agree with the actual primary typed catalog.
+const typedPC=cat.entries.reduce((s,e)=>s+e.typed,0),gradedPC=cat.entries.reduce((s,e)=>s+e.scorable,0);
+for(const page of ['tnusrb.html','tnusrb/previous_year_questions.html']){
+ const content=read(page);
+ assert.ok(content.includes(typedPC+' typed PC positions')||content.includes(typedPC+' typed positions'),page+' typed count');
+ assert.ok(content.includes(gradedPC+' indicative practice grades'),page+' grade count');
+ for(const year of [2019,2020]){const e=cat.entries.find(x=>x.year===year);assert.ok(content.includes(year+' ('+e.scorable+'/'+e.total+')'));}
+ assert.ok(content.includes('3 August 2008')&&content.includes('5 October 2008 Fireman booklet')&&content.includes('No incomplete source is counted as a typed quiz.'));
+}
