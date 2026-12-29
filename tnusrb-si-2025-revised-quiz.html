@@ -8,7 +8,13 @@
   <meta name="description" content="Practise the TNUSRB SI 2025 main exam with 140 adapted questions, English and Tamil prompts, figures, a saved timer and explanations.">
   <link rel="canonical" href="https://clearexams.ink/tnusrb-si-2025-revised-quiz.html">
   <link rel="stylesheet" href="assets/css/tnusrb-si-2025-quiz.css">
-  <script src="assets/js/tnusrb-si-2025-quiz.js?v=20261227-final" data-edition="revised" defer></script>
+  <style>
+    #compare{margin:1rem 0;padding:1rem;border:1px solid #b6d9d6;border-radius:12px;background:#f2faf9;color:#112e47}
+    #compare h3{margin:0 0 .4rem;font-size:1.15rem}
+    #compare p{margin:.4rem 0;line-height:1.5}
+    #compare button{margin-top:.65rem}
+  </style>
+  <script src="assets/js/tnusrb-si-2025-quiz.js?v=20261229-compare" data-edition="revised" defer></script>
 </head>
 <body>
 <header><nav class="wrap" aria-label="Main">
@@ -40,14 +46,22 @@
       <div class="sectionline"><strong>Psychology</strong><span>Q81–140</span></div>
       <p class="info">Each correct answer earns ½ mark. Wrong and blank answers earn zero. Your progress saves on this device when browser storage is available. The timer continues while the page is closed.</p>
       <div class="row start"><button class="primary" id="timed">Start timed paper →</button><button id="untimed">Practise without timer</button></div>
-      <p class="info"><strong>Practice score only.</strong> 129 of 140 questions receive indicative marks using the 16 Dec 2026 revised-key mirror, checked against a separately published table. Seven all-option and four caution items are excluded. Adapted bilingual wording; board-host authentication and independent verbatim proofreading are pending. Explanations are in English.</p>
+      <p class="info"><strong>Practice score only.</strong> 129 of 140 questions receive indicative marks using the 16 Dec 2026 revised-key mirror, checked against a separately published table. After submission, a second score compares all 140 responses with the mirrored key, including seven all-option and four disputed items. Adapted bilingual wording; board-host authentication and independent verbatim proofreading are pending. Explanations are in English.</p>
     </div>
   </section>
   <div id="attempt" hidden>
     <section id="summary" class="panel pad" tabindex="-1" hidden aria-label="Practice results">
       <div class="label" id="finishType"></div>
       <h2 id="mark"></h2><strong id="breakdown"></strong><p id="split"></p>
-      <p class="info">These indicative marks apply only to this adapted study paper. The eleven excluded questions carry no practice marks; this is not an official exam score.</p>
+      <p class="info">The practice score excludes 11 items because of multiple accepted answers or differences in the wording and sources.</p>
+      <section id="compare" hidden aria-label="Full key comparison">
+        <h3 id="comparisonMark"></h3>
+        <p id="comparisonCounts"></p>
+        <p id="comparisonExtra"></p>
+        <p id="comparisonSplit"></p>
+        <p class="info">Unofficial Series B comparison. Each matching answer earns ½ mark. Any A–D choice counts on the seven all-option items. Blanks earn zero. The adapted wording may differ from the original. Board scoring rules and the board-hosted key remain unverified.</p>
+        <button id="reviewExcluded">Review the 11 items</button>
+      </section>
       <div class="row"><button id="mistakes" class="primary">Review mistakes</button><button id="retry">New attempt</button></div>
     </section>
     <div class="toolbar">

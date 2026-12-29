@@ -41,6 +41,7 @@
       /^[A-D]$/.test(q.preliminaryAnswer) &&
       (i === 3 ? q.practiceAnswer === 'A' && q.preliminaryAnswer === 'D' : q.practiceAnswer === q.preliminaryAnswer));
   const excludedRevised = [6,13,17,28,59,66,72,82,88,94,101];
+  const comparisonExceptions = {6:'B',13:'A/B/C/D',17:'D',28:'A/B/C/D',59:'B',66:'A/B/C/D',72:'A/B/C/D',82:'D',88:'A/B/C/D',94:'A/B/C/D',101:'A/B/C/D'};
   const validRevisedBank = d => d?.id === 'tnusrb-si-2025-open-series-b-revised' && d.schemaVersion === 1 &&
     d.mode === 'revised-mirror-practice' && d.bookletSeries === 'B' && d.finalKeyMapped === true &&
     d.officialHostAuthenticated === false && d.verbatimCertified === false && d.standardScorable === 0 &&
@@ -52,7 +53,7 @@
       q.number===i+1 && Number.isInteger(q.pdfPage) && q.pdfPage>=3 && q.pdfPage<=47 &&
       q.figure===diagrams[i+1]?.[0] && [q.text,q.tamilText,q.explanation].every(nonempty) && four(q.options) && four(q.tamilOptions) &&
       q.publishedRevisedKey===d.keyRows[i].revisedFinal.B && q.scoreEligible===!excludedRevised.includes(q.number) &&
-      (q.scoreEligible ? /^[A-D]$/.test(q.practiceAnswer)&&q.practiceAnswer===q.publishedRevisedKey : q.practiceAnswer===null&&nonempty(q.reviewNote)));
+      (q.scoreEligible ? /^[A-D]$/.test(q.practiceAnswer)&&q.practiceAnswer===q.publishedRevisedKey : q.practiceAnswer===null&&nonempty(q.reviewNote)&&q.publishedRevisedKey===comparisonExceptions[q.number]));
   const validBank = revised ? validRevisedBank : validLegacyBank;
   let paper, state;
   const validState = s => s && Number.isInteger(s.index) && s.index >= 0 && s.index < size &&
@@ -152,7 +153,7 @@
     $('solution').hidden = !done;
     if (done) {
       const result = correct(i) ? 'Correct' : answer ? 'Your answer ' + answer : 'Unanswered';
-      set('outcome', eligible(i) ? result + ' · Practice answer ' + q.practiceAnswer : 'Ungraded · Published revised key ' + q.publishedRevisedKey);
+      set('outcome', eligible(i) ? result + ' · Practice answer ' + q.practiceAnswer : 'Comparison only · ' + (answer ? 'Your answer ' + answer : 'Blank') + ' · Mirrored key ' + q.publishedRevisedKey + ' · ' + (matchesKey(i) ? '½ mark' : '0 marks'));
       set('why', q.explanation);
       set('note', [q.note,q.reviewNote].filter(Boolean).join(' · '));
       for (const [n, url] of (q.references || []).entries()) {
@@ -204,7 +205,7 @@
     if (!box.childElementCount) box.append(el('p','No questions match this filter.'));
     box.scrollTop = top;
     set('flags', state.flags.filter(Boolean).length + ' flagged');
-    set('legend', (done ? 'Green = correct · Red = incorrect' : 'Green = answered') + ' · White = blank · Dot = flagged' + (done&&revised?' · Grey = ungraded':''));
+    set('legend', (done ? 'Green = correct · Red = incorrect' : 'Green = answered') + ' · White = blank · Dot = flagged' + (done&&revised?' · Grey = comparison only':''));
     set('progressText', answered() + ' / 140 answered');
     $('progress').value = answered();
   }
@@ -239,6 +240,27 @@
     $('timer').classList.toggle('urgent', remaining <= 300);
     return false;
   }
+  function matchesKey(i) {
+    const answer = state.answers[i];
+    return typeof answer === 'string' && /^[A-D]$/.test(answer) &&
+      paper.questions[i].publishedRevisedKey.split('/').includes(answer);
+  }
+  function showComparison(total) {
+    const accepted = excludedRevised.filter(n => matchesKey(n-1));
+    const any = accepted.filter(n => comparisonExceptions[n] === 'A/B/C/D').length;
+    const matches = total + accepted.length;
+    const gk = paper.questions.slice(0,80).filter((_,i)=>matchesKey(i)).length;
+    set('comparisonMark', 'Full key comparison · ' + (matches/2).toFixed(1) + ' / 70');
+    set('comparisonCounts', matches + ' matched · ' + (answered()-matches) + ' unmatched · ' + (size-answered()) + ' blank');
+    set('comparisonExtra', 'Additional credit +' + (accepted.length/2).toFixed(1) + ' · ' + any + '/7 all-option · ' + (accepted.length-any) + '/4 disputed');
+    set('comparisonSplit','General Knowledge ' + gk/2 + ' / 40 · Psychology ' + (matches-gk)/2 + ' / 30');
+    $('compare').hidden = false;
+    $('reviewExcluded').onclick = () => {
+      $('filter').value = 'excluded';
+      navigate(excludedRevised[0]-1);
+      $('palette').scrollTop = 0;
+    };
+  }
   function showResults() {
     const scores = paper.questions.map((q,i) => Number(correct(i)));
     const total = scores.reduce((a,b) => a+b,0);
@@ -250,8 +272,9 @@
     set('mark', (total/2).toFixed(1) + ' / ' + graded/2);
     set('breakdown', total + ' correct · ' + (gradedAnswered-total) + ' incorrect · ' + (graded-gradedAnswered) + ' unanswered' + (revised ? ' · '+(size-graded)+' excluded' : ''));
     set('split', 'General Knowledge ' + first/2 + ' / '+firstGraded/2+' · Psychology ' + (total-first)/2 + ' / '+(graded-firstGraded)/2);
+    if (revised && $('compare')) showComparison(total);
     $('mistakes').hidden = total === graded;
-    for (const [value, label] of [['mistakes','Incorrect and blank'],['incorrect','Incorrect'],['correct','Correct'],...(revised?[['excluded','Ungraded']]:[])]) {
+    for (const [value, label] of [['mistakes','Incorrect and blank'],['incorrect','Incorrect'],['correct','Correct'],...(revised?[['excluded','Comparison only (11)']]:[])]) {
       $('filter').add(new Option(label,value));
     }
   }

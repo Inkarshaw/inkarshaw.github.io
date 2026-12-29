@@ -95,11 +95,26 @@ for(let i=1;i<140;i++){
   get('next').onclick();
 }
 assert.equal(get('mark').textContent,'64.5 / 64.5');
+assert.equal(get('comparisonMark').textContent,'Full key comparison · 68.0 / 70');
+assert.match(get('comparisonExtra').textContent,/7\/7 all-option · 0\/4 disputed/);
 assert.equal(get('split').textContent,'General Knowledge 36.5 / 36.5 · Psychology 28 / 28');
 ({get}=await mount());
 assert.equal(get('summary').hidden,false);
 assert.equal(get('solution').hidden,false);
 assert.ok(get('choices').children.every(b=>b.disabled));
+assert.equal(get('comparisonMark').textContent,'Full key comparison · 68.0 / 70');
+get('reviewExcluded').onclick();
+assert.equal(get('filter').value,'excluded');
+assert.match(get('outcome').textContent,/Mirrored key B · 0 marks/);
+get('retry').onclick();get('untimed').onclick();
+for (let i=0;i<140;i++){
+  choose(q[i].publishedRevisedKey.includes('/')?'D':q[i].publishedRevisedKey);
+  get('next').onclick();
+}
+assert.equal(get('mark').textContent,'64.5 / 64.5');
+assert.equal(get('comparisonMark').textContent,'Full key comparison · 70.0 / 70');
+assert.equal(get('comparisonSplit').textContent,'General Knowledge 40 / 40 · Psychology 30 / 30');
+assert.match(get('comparisonExtra').textContent,/7\/7 all-option · 4\/4 disputed/);
 get('retry').onclick();get('untimed').onclick();
 choose('A');get('next').onclick();choose('B');
 now+=10_000_000;
@@ -116,6 +131,8 @@ now+=9_000_000;
 choose('C');
 assert.equal(get('mark').textContent,'0.0 / 64.5');
 assert.match(get('breakdown').textContent,/129 unanswered/);
+assert.equal(get('comparisonCounts').textContent,'0 matched · 0 unmatched · 140 blank');
+assert.equal(get('comparisonMark').textContent,'Full key comparison · 0.0 / 70');
 assert.match(get('finishType').textContent,/Time up/);
 get('retry').onclick();
 ({get}=await mount(bank,true));
