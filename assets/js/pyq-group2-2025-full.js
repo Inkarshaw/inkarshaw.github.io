@@ -146,6 +146,63 @@ function stats(){const r={correct:0,incorrect:0,blank:0,ungraded:0};questions.fo
 function tick(){if(!state||state.deadline===null){$('timer').textContent='Not started';return}if(state.submitted){$('timer').textContent='Submitted';return}const n=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$('timer').textContent=Math.floor(n/3600)+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n)finish(true)}
 function finish(expired=false){if(state.submitted)return;if(!expired&&!confirm('Submit and review your practice score?'))return;state.submitted=true;save();render();tick()}
 function go(i){state.index=Math.max(0,Math.min(199,i));save();render()}
+// These new exercises are independent of both the submitted answers and the timed study attempt.
+function renderRevisions(r){
+ const box=$('revision');
+ if(!box)return;
+ box.replaceChildren();
+ box.hidden=study||!state.submitted;
+ if(box.hidden)return;
+ const items=questions.filter(q=>q.key===null);
+ const picks=state.revisionPicks||{};
+ const locked=state.revisionDone===true;
+ function add(tag,text){
+  const el=document.createElement(tag);el.textContent=text;box.append(el);return el;
+ }
+ const heading=add('h2','Revised practice · '+items.map(q=>'Q'+q.number).join(' & '));
+ heading.tabIndex=-1;
+ add('p','These exercises have different choices. Your submitted answers and tentative score stay unchanged.');
+ let right=0;
+ for(const {number} of items){
+  const item=corrections[number],answer=picks[number];
+  add('p','Q'+number+' · '+item.text);
+  for(const letter of letters){
+   const choice=add('button',letter+'. '+item.options[letter]);
+   choice.type='button';
+   choice.className='option'+(letter===answer?' chosen':'');
+   choice.disabled=locked;
+   choice.setAttribute('aria-pressed',String(letter===answer));
+   if(locked){
+    if(letter===item.key)choice.className+=' correct';
+    else if(letter===answer)choice.className+=' incorrect';
+   }
+   choice.onclick=()=>{
+    if(!state.submitted||state.revisionDone)return;
+    state.revisionPicks={...state.revisionPicks,[number]:letter};
+    save();renderRevisions(r);
+    $('revision').querySelector?.('[data-pick="'+number+letter+'"]')?.focus();
+   };
+   choice.setAttribute('data-pick',number+letter);
+  }
+  if(locked){
+   if(answer===item.key)right++;
+   add('p','Revised answer '+item.key+' · '+(answer===item.key?'Correct':'Incorrect')+'\n'+item.why);
+  }
+ }
+ if(locked){
+  heading.textContent='Revised exercises '+right+'/'+items.length+' correct · '+(right*1.5).toFixed(1)+' / '+(items.length*1.5).toFixed(1)+' marks';
+  add('p','Combined study score '+((r.correct+right)*1.5).toFixed(1)+' / 300 · Includes revised exercises. This is a practice score only.');
+ }else{
+  const check=add('button','Check revised answers');
+  check.className='primary';check.type='button';
+  check.disabled=items.some(q=>!letters.includes(picks[q.number]));
+  check.onclick=()=>{
+   if(check.disabled||state.revisionDone||!state.submitted)return;
+   state.revisionDone=true;save();render();
+   $('revision').querySelector?.('h2')?.focus();
+  };
+ }
+}
 function render(){const q=questions[state.index],a=state.answers[state.index],i=state.index,n=state.answers.filter(Boolean).length;
 $('position').textContent='Question '+q.number+' / 200 · '+(q.number<=100?(isTamil?'General Tamil':'General English'):'General Studies & Aptitude');
 $('progress').value=n;$('count').textContent=n+' / 200 answered';$('stem').textContent=q.text;$('stem').lang=q.number<=100&&isTamil?'ta':'en';
@@ -158,12 +215,12 @@ $('reference').hidden=true;
 if(state.submitted){
  const solution=worked[q.number];
  if(solution)$('worked').textContent=solution[1]+'\n'+solution[2];
- if(q.editorial||q.key===null){
+ if(q.editorial||(q.key===null&&state.revisionDone)){
   $('worked').textContent=corrections[q.number].why;
   $('reference').hidden=q.number!==101;
  }
 }
-$('feedback').textContent=state.submitted&&q.editorial?'Editorial answer '+q.key+' · '+grade(q,a):state.submitted?(q.key===null?'No tentative answer published; ungraded.':'Recorded tentative answer: '+q.key+' · '+grade(q,a)+'. Not a final key or independent factual endorsement.'):'';
+$('feedback').textContent=state.submitted&&q.editorial?'Editorial answer '+q.key+' · '+grade(q,a):state.submitted?(q.key===null?(state.revisionDone?'Original item ungraded. See the revised exercise below the score.':'Ungraded. Try the revised exercise below the score.'):'Recorded tentative answer: '+q.key+' · '+grade(q,a)+'. Not a final key or independent factual endorsement.'):'';
 $('prev').disabled=i===0;$('next').disabled=i===199;$('clear').disabled=state.submitted||a===null;$('flag').disabled=state.submitted;$('flag').textContent=state.flags[i]?'Remove review flag':'Mark for review';$('submit').disabled=state.submitted;
 $('palette').replaceChildren();questions.forEach((v,j)=>{const b=document.createElement('button');b.textContent=v.number+(v.editorial?'★':'');b.className=(state.answers[j]?'answered ':'')+(state.flags[j]?'flagged ':'')+(j===i?'current ':'')+(v.key===null?'ungraded':'');b.setAttribute('aria-label','Question '+v.number+(state.flags[j]?', marked':'')+(state.answers[j]?', answered':''));b.onclick=()=>go(j);$('palette').append(b)});
 const r=stats();$('result').textContent=state.submitted?'Tentative practice score: '+(r.correct*1.5).toFixed(1)+' / '+((200-r.ungraded)*1.5).toFixed(1)+' · '+r.correct+' correct · '+r.incorrect+' incorrect · '+r.blank+' unanswered · '+r.ungraded+' ungraded. No negative marking.':'';
@@ -176,6 +233,7 @@ if(state.submitted){
  }
  $('result').textContent+='\nAptitude '+apt+'/25 correct · '+(apt*1.5).toFixed(1)+' / 37.5 marks';
 }
+renderRevisions(r);
 $('solutions').hidden=!state.submitted;
 }
 function begin(){if(state.deadline===null&&!state.submitted){state.deadline=Date.now()+180*60000;save()}$('setup').hidden=true;$('quiz').hidden=false;render();tick()}

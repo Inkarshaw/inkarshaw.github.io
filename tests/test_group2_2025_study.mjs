@@ -30,10 +30,31 @@ for(const variant of ['ta','en']) for(const study of [false,true]){
  const max=study?300:300-1.5*excluded.length;
  assert(e.result.textContent.includes(max.toFixed(1)+' / '+max),e.result.textContent);
  assert.match(e.result.textContent,/25\/25 correct/);console.log(variant,e.result.textContent);
+ assert.equal(e.revision.hidden,study);
+ if(!study){
+  const check=()=>e.revision.children.at(-1);
+  const pick=(index)=>e.revision.children.filter(el=>el.className?.startsWith('option'))[index].click();
+  assert.equal(check().disabled,true);
+  assert(!e.revision.children.some(el=>el.textContent.includes('Revised answer ')));
+  if(variant==='en'){pick(2);assert.equal(check().disabled,true)}
+  pick(variant==='en'?6:1);
+  ({e}=await mount());
+  assert.equal(check().disabled,false);check().click();
+  ({e}=await mount());
+  assert.match(check().textContent,/300\.0 \/ 300/);
+  assert(e.result.textContent.includes(max.toFixed(1)+' / '+max));
+  assert(e.revision.children.filter(el=>el.className?.startsWith('option')).every(el=>el.disabled));
+ }
  let count=0;
  for(let n=1;n<=200;n++){e.palette.children[n-1].click();assert(e.options.children.every(b=>b.disabled));if(e.worked.textContent&&!excluded.includes(n)){assert.match(e.worked.textContent,/[\u0b80-\u0bff]/);count++}}
  assert.equal(count,25);e.solutions.click();assert.match(e.position.textContent,/139/);
- e.reset.click();e.start.click();e.submit.click();assert.match(e.result.textContent,/0\.0 \/ /);
+ e.reset.click();e.start.click();assert.equal(e.revision.hidden,true);e.submit.click();if(!study)assert(e.revision.children.at(-1).disabled);assert.match(e.result.textContent,/0\.0 \/ /);
+ if(!study){
+  for(let i=0;i<excluded.length;i++)e.revision.children.filter(el=>el.className?.startsWith('option'))[5*i].click();
+  e.revision.children.at(-1).click();
+  assert.match(e.revision.children.at(-1).textContent,/0\.0 \/ 300/);
+  assert(e.revision.children.filter(el=>el.className?.includes('incorrect')).length===excluded.length);
+ }
  e.reset.click();e.start.click();e.options.children[4].click();
  const k='clearexams-group2-2025-'+variant+'-v1'+(study?'-study':'');
  storage.set(k,JSON.stringify({...JSON.parse(storage.get(k)),deadline:1}));({e}=await mount());
