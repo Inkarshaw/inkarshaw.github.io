@@ -148,6 +148,13 @@ def merge(original: dict, incoming: list[dict], today: date | None = None) -> tu
         if old:
             if old.get("syncSource") not in (None, "tnpsc") or old.get("category") != "tnpsc":
                 raise ValueError(f"Refusing overwrite of unrelated entry {entry['id']}")
+            # A table row supplies dates, not independently sourced session times or
+            # dated admission announcements. Keep those only for the same notice
+            # and exam date; an amended exam date invalidates the extra evidence.
+            if old.get("notificationNumber") == entry.get("notificationNumber") and old.get("examDate") == entry.get("examDate"):
+                for field in ("examStart", "examEnd", "examTimeSource", "admissionUpdate"):
+                    if field in old:
+                        entry[field] = old[field]
             if any(old.get(k) != v for k, v in entry.items()):
                 entry["verifiedOn"] = today.isoformat()
                 old.clear()

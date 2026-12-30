@@ -48,6 +48,21 @@ class ExamCalendarTests(unittest.TestCase):
         self.assertFalse(changed)
         self.assertEqual(again, result)
 
+    def test_preserve_source_timing_and_dated_admission_on_same_exam_date(self):
+        entry = sync.parse(ROW, date(2026, 12, 30))[0]
+        old = dict(entry, examStart="2027-01-10T09:30:00+05:30", examEnd="2027-01-10T12:30:00+05:30", examTimeSource="https://tnpsc.gov.in/example.pdf", admissionUpdate={"reportedOn":"2026-12-30"})
+        original = {"entries": [old]}
+        incoming = dict(entry, applicationEnd="2026-11-08")
+        result, changed = sync.merge(original, [incoming], date(2026, 12, 30))
+        self.assertTrue(changed)
+        updated = result["entries"][0]
+        self.assertEqual(updated["examStart"], old["examStart"])
+        self.assertEqual(updated["admissionUpdate"], old["admissionUpdate"])
+        amended, changed = sync.merge(result, [dict(entry, examDate="2027-01-11")], date(2026, 12, 31))
+        self.assertTrue(changed)
+        self.assertNotIn("examStart", amended["entries"][0])
+        self.assertNotIn("admissionUpdate", amended["entries"][0])
+
 
 if __name__ == "__main__":
     unittest.main()

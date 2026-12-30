@@ -124,6 +124,9 @@ on:
       - "tn-school-notes.html"
       - "dashboard.html"
       - "exam-calendar.html"
+      - "exam-notifications.html"
+      - "data/exams/exam-notifications.json"
+      - "tests/test_exam_calendar_export.mjs"
       - "assets/js/notes-quality.js"
       - "index.html"
       - "tnpsc.html"
@@ -268,6 +271,9 @@ on:
       - "tn-school-notes.html"
       - "dashboard.html"
       - "exam-calendar.html"
+      - "exam-notifications.html"
+      - "data/exams/exam-notifications.json"
+      - "tests/test_exam_calendar_export.mjs"
       - "assets/js/**"
       - "data/exams/review-schedule.json"
       - "data/quizzes/verified-pyqs.json"
@@ -385,3 +391,8 @@ jobs:
         run: python3 scripts/audit_pyq_year_coverage.py
       - name: Check scheduled board review policy
         run: python3 scripts/audit_calendar_freshness.py
+
+      - name: Verify sourced calendar export and admission notices
+        run: node tests/test_exam_calendar_export.mjs
+      - name: Verify importer keeps matching dated evidence
+        run: python3 -m unittest discover -s tests -p test_exam_calendar_sync.py -v
