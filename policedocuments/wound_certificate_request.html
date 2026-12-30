@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d4d">
+<title>Wound Certificate Request | காயச்சான்றிதழ் கோரிக்கை</title>
+<style>
+:root{--blue:#173b60;--line:#d8e1ed;--ink:#172338;--bg:#f2f5fa;--accent:#2260b1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Tamil","Latha",sans-serif;color:var(--ink)}
+header{background:var(--blue);color:white;padding:15px max(18px,calc((100vw - 1480px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:19px;line-height:1.5}header p{margin:3px 0 0;font-size:12px;color:#dae8fa}
+header a{color:white;text-decoration:none;font-weight:600;background:#ffffff20;padding:9px 12px;border-radius:8px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:11px 15px;font:600 14px system-ui;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #8abbff;outline-offset:1px}
+button.primary{background:#1b6cce;color:#fff}button.secondary{background:#17476e;color:white}button.ghost{background:white;color:var(--blue);border:1px solid #bbcfe6}
+main{max-width:1480px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 24px #182d4d10}
+.editor{padding:18px}.editor h2,.preview-header h2{margin:0;font-size:18px}
+.sub{color:#52667f;font-size:12px;line-height:1.6;margin:8px 0 12px}
+fieldset{border:1px solid var(--line);padding:13px;border-radius:10px;margin:14px 0}
+legend{font-size:14px;font-weight:700;padding:0 6px;color:var(--blue)}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #b9c9dc;border-radius:7px;font:14px/1.6 "Noto Sans Tamil","Latha",system-ui,sans-serif;background:white;color:#0f2138}
+textarea{min-height:85px;resize:vertical}.tall{min-height:110px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;line-height:1.6;color:#62758a;margin:7px 0}
+.preview-panel{padding:16px;min-width:0}.preview-header{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.preview-header span{font-size:12px;color:#687b8e}
+.paper-wrap{overflow:auto;background:#dfe6ef;border:1px solid #c6d3e3;border-radius:8px;padding:16px}
+.paper{width:210mm;min-height:297mm;max-width:none;margin:auto;padding:19mm 18mm 20mm;background:white;color:black;box-shadow:0 3px 18px #0002;font:12pt/1.7 "Nirmala UI","Latha","Noto Serif Tamil","Noto Sans Tamil",serif}
+
+.paper{width:100%;max-width:210mm;min-height:0;aspect-ratio:210/297;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper p{margin:0 0 4mm}.address,.ref{margin-left:10%!important}.body{text-align:justify;text-indent:10%;line-height:2}.sign{text-align:right;padding-top:12mm}
+fieldset,label,input,form{min-width:0}summary{cursor:pointer;color:var(--blue);font-weight:650}
+@media(max-width:950px){main{grid-template-columns:100%;padding:0 8px}.paper-wrap{padding:4px}.paper{padding:8%;font-size:clamp(11px,2.5vw,16px)}.preview-panel{padding:9px}input,textarea{font-size:16px}}
+@page{size:A4;margin:19mm 18mm}
+@media print{header,.editor,.preview-header,.toolbar{display:none!important}body,main,.panel,.paper-wrap,.paper{display:block;background:white;margin:0;padding:0;border:none;box-shadow:none;overflow:visible;width:auto;aspect-ratio:auto;max-width:none}.paper{font-size:12pt}.paper p{orphans:3;widows:3}.sign{break-inside:avoid}}
+</style></head><body>
+<header><div><h1>காயச்சான்றிதழ் கோரிக்கை</h1><p>Wound Certificate Request · Tamil</p></div><a href="./">← Police Documents</a></header>
+<main><form class="panel editor" autocomplete="off" onsubmit="return false">
+<h2>Letter details</h2><p class="sub">Entries stay in this page. Empty fields print as blanks. Check the preview before signing.</p>
+<fieldset><legend>01 &nbsp; Case reference</legend>
+<div class="two"><label>Police station code<input id="code" value="G-7"></label><label>Crime No. / Year<input id="crimeNo" placeholder="Number / Year"></label></div>
+<label>Sections and Act<input id="sections" placeholder="Enter sections with Act"></label></fieldset>
+<fieldset><legend>02 &nbsp; Injured person</legend>
+<label>Name, age and alias as applicable<input id="person" lang="ta"></label>
+<label>Treatment date<input id="date" type="date"></label>
+<label>Accident Register No. (AR)<input id="ar"></label>
+<label>Treatment details (editable)<textarea id="care" rows="2">சிகிச்சை பெற்றுள்ளார்.</textarea></label></fieldset>
+<fieldset><legend>03 &nbsp; Police station and hospital</legend>
+<label>அனுப்புநர் · From<textarea id="sender" rows="4">காவல் உதவி ஆய்வாளர்,
+சேத்துப்பட்டு காவல் நிலையம்,
+சேத்துப்பட்டு, சென்னை - 31.</textarea></label>
+<p class="hint">The station code above is added before the second line.</p>
+<label>பெறுநர் · To<textarea id="recipient" rows="5">அரசு மருத்துவ அதிகாரி அவர்கள்,
+கீழ்ப்பாக்கம் அரசு மருத்துவக் கல்லூரி மருத்துவமனை,
+கீழ்ப்பாக்கம், சென்னை - 10.</textarea></label></fieldset>
+<details><summary>Edit wording and signature</summary>
+<label>Subject<textarea id="subject">காயச்சான்றிதழ் வழங்கக் கோருதல் தொடர்பாக.</textarea></label>
+<label>Salutation<input id="greeting" value="அய்யா,"></label>
+<label>Opening<textarea id="opening">மேற்கண்ட பார்வையில் கண்ட குற்ற வழக்கு விசாரணையில் உள்ளது.</textarea></label>
+<label>Request<textarea id="request" rows="5">எனவே, அவருக்கு ஏற்பட்ட காயத்தின் தன்மை குறித்துக் காயச்சான்றிதழ் வழங்கி உதவுமாறு பணிவுடன் கேட்டுக்கொள்கிறேன்.</textarea></label>
+<label>Signature block (optional)<textarea id="signature"></textarea></label></details>
+<hr style="border:0;border-top:1px solid #dae3ef;margin:20px 0">
+<div class="toolbar"><button type="button" class="secondary" onclick="document.getElementById('preview').scrollIntoView()">Preview ↓</button><button type="button" class="ghost" id="reset">Reset form</button></div></form>
+<section class="panel preview-panel" id="preview"><div class="preview-header"><h2>Letter preview</h2><div class="toolbar"><button class="ghost" id="wordBtn">Word (.docx)</button><button class="primary" onclick="window.print()">Print / Save PDF</button></div></div>
+<div class="paper-wrap"><article lang="ta" class="paper" id="letter"></article></div></section></main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),val=id=>$(id).value.trim(),field=id=>val(id)||'____________';
+function blocks(){
+const from=field('sender').split('\n');
+if(from.length>1 && val('code')) from[1]=val('code')+' '+from[1];
+const date=val('date')?val('date').split('-').reverse().join('.'):'__________';
+return [['','அனுப்புநர்'],['address',from.join('\n')],['','பெறுநர்'],['address',field('recipient')],
+['ref','பொருள் : '+field('subject')],['ref','பார்வை : '+field('code')+' PS Cr. No. '+field('crimeNo')+', U/s. '+field('sections')],
+['',val('greeting')],['body',val('opening')+' இவ்வழக்கில் காயமடைந்த '+field('person')+' என்பவர் '+date+' ஆம் தேதி தங்களது மருத்துவமனைக்கு வந்து AR No. '+field('ar')+' இன் கீழ் பதிவு செய்து '+val('care')+' '+val('request')],['sign',val('signature')]].filter(b=>b[1]);
+}
+function render(){$('letter').replaceChildren(...blocks().map(([cls,str])=>{const p=document.createElement('p');p.className=cls;p.textContent=str;return p}))}
+document.querySelector('form').addEventListener('input',render);
+$('reset').onclick=()=>{if(confirm('Clear entries and restore the original addresses?')){document.querySelector('form').reset();render()}};
+render();
+function xml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function run(s,bold){var lines=String(s||'').split('\n');var all=[];for(var i=0;i<lines.length;i++){if(i)all.push('<w:br/>');all.push('<w:t xml:space="preserve">'+xml(lines[i])+'</w:t>')}return '<w:r><w:rPr><w:rFonts w:ascii="Nirmala UI" w:hAnsi="Nirmala UI" w:eastAsia="Latha" w:cs="Latha"/>'+(bold?'<w:b/>':'')+'<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>'+all.join('')+'</w:r>'}
+
+function documentXml(){
+const body=blocks().map(([cls,str])=>'<w:p><w:pPr><w:spacing w:after="200" w:before="'+(cls==='sign'?650:0)+'" w:line="360" w:lineRule="auto"/>'+(cls==='body'?'<w:ind w:firstLine="900"/><w:jc w:val="both"/>':cls==='sign'?'<w:jc w:val="right"/>':cls?'<w:ind w:left="900"/>':'')+'</w:pPr>'+run(str,false)+'</w:p>').join('');
+return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1020" w:bottom="1100" w:left="1020" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>'}
+function crc32(b){var c=0xffffffff;for(var i=0;i<b.length;i++){c^=b[i];for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+function u16(n){return [n&255,n>>>8&255]}function u32(n){return[n&255,n>>>8&255,n>>>16&255,n>>>24&255]}
+function zip(entries){
+var enc=new TextEncoder(),local=[],central=[],off=0,at=[];
+entries.forEach(function(e){var name=enc.encode(e[0]),data=enc.encode(e[1]),crc=crc32(data),sz=data.length;
+var lh=[80,75,3,4].concat(u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(name.length),u16(0));
+local.push(new Uint8Array(lh),name,data);
+var ch=[80,75,1,2].concat(u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off));
+central.push(new Uint8Array(ch),name);off+=lh.length+name.length+sz;
+});
+var csize=central.reduce(function(t,x){return t+x.length},0),eocd=[80,75,5,6].concat(u16(0),u16(0),u16(entries.length),u16(entries.length),u32(csize),u32(off),u16(0));
+var chunks=local.concat(central,[new Uint8Array(eocd)]),total=chunks.reduce(function(t,x){return t+x.length},0),out=new Uint8Array(total),p=0;
+chunks.forEach(function(c){out.set(c,p);p+=c.length});return out;
+}
+function downloadWord(){
+render();
+var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+var files=[['[Content_Types].xml',contentTypes],['_rels/.rels',rels],['word/document.xml',documentXml()]];
+var bytes=zip(files),blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Wound_Certificate_Request_'+(val('crimeNo').replace(/[^0-9A-Za-z_-]/g,'_')||'Letter')+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},3000);
+}
+$('wordBtn').addEventListener('click',downloadWord);
+})();
+</script>
+</body>
+</html>
