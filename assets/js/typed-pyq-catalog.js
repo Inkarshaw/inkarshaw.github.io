@@ -108,6 +108,10 @@ if(e.id==='tnusrb-si-2015-open-a-typed'){const old=element('a','official-link','
 if(e.id==='tnusrb-si-2020-open-c-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2020-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2022-open-a-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2022-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2025-open-series-b'&&e.link==='tnusrb-si-2025-revised-quiz.html'){const old=element('a','official-link','Previous preliminary practice attempt');old.href='tnusrb-si-2025-quiz.html';card.append(old)}
+if(e.id==='tnusrb-si-2025-open-series-b'){
+ const mainCheck=element('a','official-link','Check a printed booklet · 140 answers');
+ mainCheck.href='tnusrb-si-2025-response-checker.html';card.append(mainCheck);
+}
 if(e.id==='tnusrb-si-2025-tamil-c'){
  const checker=element('a','official-link','Check a printed booklet · 100 answers');
  checker.href='tnusrb-si-2025-tamil-check.html';card.append(checker);

@@ -305,6 +305,7 @@ function render(){
    const name=q.paper.replace(/^(Group II \/ IIA|Civil Services Prelims|Civil Services Mains) · /,"");
    action(sets.length===1?(q.partial?'Practice available questions':q.written?'Start writing':q.booklet&&!q.questionText?'Start Quiz':'Start Quiz'):name+' · '+(q.label||q.typed+' questions'),q.link);
   }
+  if(sets.some(q=>q.id==='tnusrb-si-2025-open-series-b'))action('Main · Check 140 answers with your booklet','tnusrb-si-2025-response-checker.html');
   if(sets.some(q=>q.id==='tnusrb-si-2025-tamil-c'))action('Tamil · Check 100 answers with your booklet','tnusrb-si-2025-tamil-check.html');
   if(sets.length>1&&!sets.every(q=>q.shift))paper.textContent=[...new Set(sets.filter(q=>!q.label).map(q=>q.notice).filter(Boolean))].join(" · ");
   if(x.alias&&!sets.length){

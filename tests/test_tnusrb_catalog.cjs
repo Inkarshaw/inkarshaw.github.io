@@ -4,6 +4,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const bank=name=>JSON.parse(read('data/quizzes/'+name+'.json'));
 const tamil='tnusrb-si-2025-tamil-c',pc='tnusrb-pc-2008-gk-study';
 const checker='tnusrb-si-2025-tamil-check.html';
+const mainChecker='tnusrb-si-2025-response-checker.html';
+const app=read('assets/js/tnusrb-si-2025-answer-check.js');
 const data=bank(tamil),catalog=bank('pyq-booklets').entries;
 const links=[...read('tnusrb/previous_year_questions.html').matchAll(/class="paper" href="\.\.\/([^"]+)"/g)].map(m=>m[1]);
 const inline=f=>read(f).split('<script>').at(-1).split('</script>')[0];
@@ -32,6 +34,7 @@ class Element{
  get childElementCount(){return this.children.length}
  replaceChildren(...list){this.children=list}
  querySelectorAll(t){return this.children.flatMap(c=>typeof c==='string'?[]:[...(c.tag===t?[c]:[]),...c.querySelectorAll(t)])}
+ focus(){this.focused=true}
  scrollIntoView(){}
  getBoundingClientRect(){return {top:0}}
 }
@@ -95,10 +98,64 @@ async function practice(id,n){
  ({$}=await quiz(id));choose(r.key[0]==='A'?'B':'A');$('finish').click();
  assert.match($('summary').textContent,new RegExp('0 / '+n+' · 1 wrong · '+(n-1)+' blank'));
 }
+async function openCheck(file,store,corrupt=false){
+ const ctx=setup('',store),html=read(file);
+ const exam=html.match(/data-exam="(main|tet)"/)[1];
+ assert.ok(html.includes('assets/js/tnusrb-si-2025-answer-check.js'));
+ assert.ok(html.includes(mainChecker)&&html.includes(checker));
+ for(const match of app.matchAll(/\$\('([a-zA-Z]+)'\)/g))assert.ok(html.includes('id="'+match[1]+'"'),match[1]);
+ ctx.run("document.body={dataset:{exam:'"+exam+"'}}");
+ if(corrupt)ctx.run("const get=fetch;fetch=async url=>{const d=await (await get(url)).json();d.keyRows[0].revisedFinal.A='D';return {ok:true,json:()=>d}}");
+ await ctx.run(app);return ctx.$;
+}
+async function mainCompare(){
+ const store=new Map(),paper=bank('tnusrb-si-2025-series-b-revised');
+ const invalid=await openCheck(mainChecker,store,true);
+ assert.match(invalid('loading').textContent,/could not be verified/);
+ for(const series of 'ABCD'){
+  let $=await openCheck(mainChecker,store);
+  $('series').value=series;$('series').onchange();
+  assert.equal($('status').textContent,'0 / 140 entered');
+  const key=paper.keyRows.map(row=>row.revisedFinal[series]);
+  const ans=key.map(a=>a.length>1?series:a);
+  const revised=paper.keyRows.findIndex(r=>r.revisedFinal[series]!==r.earlierFinal[series]);
+  const free=key.indexOf('A/B/C/D');
+  assert.equal(key.filter(a=>a==='A/B/C/D').length,7);
+  $('input').value=ans.join(' ').toLowerCase();$('apply').click();
+  assert.equal($('status').textContent,'140 / 140 entered');
+  for(const bad of ['A'.repeat(139),'A'.repeat(141),'A'.repeat(139)+'E','-'.repeat(140)]){
+   $('input').value=bad;$('apply').click();assert.match($('notice').textContent,/unchanged/);
+  }
+  $('compare').click();assert.match($('score').textContent,/70.0\/70 marks · 140 matched/);
+  assert.match($('detail').textContent,/40\/40 · Psychology 30\/30/);
+  assert.ok($('detail').textContent.includes('Revised Q'+(revised+1)));
+  assert.match($('detail').textContent,/\+0.5 marks/);
+  $('compare').click();
+  ans[free]='-';ans[revised]='A';$('input').value=ans.join('');$('apply').click();
+  $('firstBlank').click();assert.equal($('range').value,String(Math.floor(free/10)));
+  $('compare').click();$=await openCheck(mainChecker,store);
+  assert.equal($('series').value,series);
+  assert.match($('score').textContent,/69.0\/70 marks · 138 matched · 1 wrong · 1 blank/);
+  assert.match($('detail').textContent,/6 of 7/);assert.match($('detail').textContent,/−0.5 marks/);
+  for(let i=0;i<140;i+=10){
+   $('range').value=String(i/10);$('range').onchange();
+   for(let j=0;j<10;j++){
+    const feedback=$('rows').children[j].children.at(-1);
+    assert.equal(feedback.className,i+j===revised?'wrong':i+j===free?'blank':'right');
+    assert.ok(feedback.textContent.includes(key[i+j].length>1?'Any A–D accepted':'Key '+key[i+j]));
+   }
+  }
+ }
+ const other=await openCheck(checker,store);
+ other('series').value='C';other('series').onchange();
+ assert.equal(other('status').textContent,'0 / 100 entered');
+ other('input').value=data.keys.C;other('apply').click();other('compare').click();
+ assert.match(other('score').textContent,/100\/100 marks/);
+}
 async function compare(){
  const store=new Map();
  async function open(){
-  const ctx=setup('',store);await ctx.run(inline(checker));return ctx.$;
+  return openCheck(checker,store);
  }
  let $=await open();
  function select(series){$('series').value=series;$('series').onchange()}
@@ -128,6 +185,7 @@ async function navigation(){
   if(hub)$('showMorePapers').click();
   const parent=$(hub?'pyqItems':'cards');
   const targets=parent.querySelectorAll('a').map(a=>a.href);
+  assert.ok(targets.includes(mainChecker));
   assert.ok(targets.includes(checker),$('showing').textContent||$('catalogStats').textContent);
   assert.deepEqual(links.filter(url=>!targets.includes(url)),[],hub?'Missing hub links':'Missing library links');
   const saved='pyq-booklet.html?paper=tnusrb-si-2020-open-c-typed';
@@ -144,6 +202,6 @@ async function navigation(){
 }
 (async()=>{
  for(const row of catalog.filter(r=>r.exam==='TNUSRB'&&r.questionText))await quiz(row.id);
- await practice(tamil,70);await practice(pc,50);await compare();await navigation();
- console.log('PASS TNUSRB · 24 quiz links, 120 graded explanations, timer, resume, review, aliases and 400 series answers.');
+ await practice(tamil,70);await practice(pc,50);await compare();await mainCompare();await navigation();
+ console.log('PASS TNUSRB · 24 quiz links, 120 graded explanations, timer, resume, review, aliases and 960 series answers.');
 })().catch(e=>{console.error(e);process.exitCode=1});
