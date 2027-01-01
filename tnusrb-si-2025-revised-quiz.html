@@ -13,8 +13,13 @@
     #compare h3{margin:0 0 .4rem;font-size:1.15rem}
     #compare p{margin:.4rem 0;line-height:1.5}
     #compare button{margin-top:.65rem}
+    .printed-review{margin-top:1rem;padding:.8rem;background:white;color:#14334b;border:1px solid #b6d9d6;border-radius:.65rem}
+    .printed-review summary{cursor:pointer;font-weight:700}
+    .printed-review p{white-space:pre-line;line-height:1.6;margin:.4rem 0}
+    .printed-review>div{border-top:1px solid #dde7ec;margin-top:.5rem;padding-top:.3rem}
+    .printed-review>div:has(strong){display:flex;gap:.65rem;align-items:baseline}
   </style>
-  <script src="assets/js/tnusrb-si-2025-quiz.js?v=20261229-compare" data-edition="revised" defer></script>
+  <script src="assets/js/tnusrb-si-2025-quiz.js?v=20270102-print" data-edition="revised" defer></script>
 </head>
 <body>
 <header><nav class="wrap" aria-label="Main">
@@ -60,7 +65,7 @@
         <p id="comparisonExtra"></p>
         <p id="comparisonSplit"></p>
         <p class="info">Unofficial Series B comparison. Each matching answer earns ½ mark. Any A–D choice counts on the seven all-option items. Blanks earn zero. The adapted wording may differ from the original. Board scoring rules and the board-hosted key remain unverified.</p>
-        <button id="reviewExcluded">Review the 11 items</button>
+        <button id="reviewExcluded">Review the 11 items and printed wording</button>
       </section>
       <div class="row"><button id="mistakes" class="primary">Review mistakes</button><button id="retry">New attempt</button></div>
     </section>

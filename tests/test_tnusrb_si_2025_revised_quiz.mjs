@@ -106,6 +106,20 @@ assert.equal(get('comparisonMark').textContent,'Full key comparison · 68.0 / 70
 get('reviewExcluded').onclick();
 assert.equal(get('filter').value,'excluded');
 assert.match(get('outcome').textContent,/Mirrored key B · 0 marks/);
+for(const lang of ['en','ta','both']){
+  get('language').value=lang;get('language').onchange();
+  const buttons=get('palette').children.flatMap(grid=>grid.children);
+  assert.equal(buttons.length,11);
+  for(const button of buttons){
+    button.onclick();
+    const item=q[Number(button.textContent)-1].printed;
+    const panel=get('note').children.find(x=>x.tag==='details');
+    assert.ok(panel.textContent.includes(lang==='ta'&&item.tamilText?item.tamilText:item.text));
+    assert.equal(item.options.length,4);
+    if(item.tamilText)assert.equal(item.tamilOptions.length,4);
+    for(const choice of (lang==='ta'&&item.tamilOptions)||item.options)assert.ok(panel.textContent.includes(choice));
+  }
+}
 get('retry').onclick();get('untimed').onclick();
 for (let i=0;i<140;i++){
   choose(q[i].publishedRevisedKey.includes('/')?'D':q[i].publishedRevisedKey);

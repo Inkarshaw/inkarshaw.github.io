@@ -121,6 +121,36 @@
       box.append(img);
     }
   }
+  function printedReview(q) {
+    const item = q.printed;
+    if (!revised || q.scoreEligible || !item) return;
+    const panel = el('details');
+    panel.className = 'printed-review';
+    panel.append(el('summary', 'Series B · Printed question and options · p. ' + (q.pdfPage - 1)));
+    if (q.number === 101) {
+      languageText(panel, 'The two versions differ. English says boys will think before joining college. Tamil says they do not.',
+        'ஆங்கிலத்தில் மாணவர்கள் யோசிப்பார்கள் என்றும் தமிழில் யோசிப்பதில்லை என்றும் அச்சிடப்பட்டுள்ளது.');
+    }
+    if (q.number === 72) {
+      languageText(panel, 'Formulas are reproduced as printed, including apparent errors.',
+        'வேதிச் சூத்திரங்கள் அச்சில் உள்ள பிழைகளுடன் தரப்பட்டுள்ளன.');
+    }
+    if (!item.tamilText && $('language').value !== 'en') {
+      panel.append(el('p', 'இந்த வினா ஆங்கிலத்தில் மட்டுமே அச்சிடப்பட்டுள்ளது.'));
+    }
+    const stem = el('div');
+    languageText(stem, item.text, item.tamilText || item.text);
+    panel.append(stem);
+    for (const [i, choice] of item.options.entries()) {
+      const row = el('div');
+      row.append(el('strong', letters[i] + '.'));
+      const words = el('div');
+      languageText(words, choice, item.tamilOptions?.[i] || choice);
+      row.append(words);
+      panel.append(row);
+    }
+    $('note').append(panel);
+  }
   function drawQuestion() {
     const i = state.index, q = paper.questions[i], answer = state.answers[i], done = finished();
     set('number', 'Question ' + q.number + ' of ' + size);
@@ -156,6 +186,7 @@
       set('outcome', eligible(i) ? result + ' · Practice answer ' + q.practiceAnswer : 'Comparison only · ' + (answer ? 'Your answer ' + answer : 'Blank') + ' · Mirrored key ' + q.publishedRevisedKey + ' · ' + (matchesKey(i) ? '½ mark' : '0 marks'));
       set('why', q.explanation);
       set('note', [q.note,q.reviewNote].filter(Boolean).join(' · '));
+      printedReview(q);
       for (const [n, url] of (q.references || []).entries()) {
         if (!/^https:\/\/www\.pib\.gov\.in\//.test(url)) continue;
         const link = el('a', n ? 'Sikkim rail project' : 'Meghalaya rail service');
