@@ -56,7 +56,7 @@
   const node=(name,text)=>{const el=document.createElement(name);el.textContent=text;return el};
   const describe=key=>key==='ABCD'?'Any A–D':key.split('').join(' or ');
   const heading=node('strong',police?'Unofficial · Booklet key '+marks(first)+' · Separate key '+marks(second):'Full key comparison (unofficial) · '+marks(first));
-  const summary=node('p','Series '+series+' · '+size+' questions · '+first+' matches'+(police?' in booklet':'')+' · '+blank+' blank · '+extra+' of '+review.length+' excluded responses matched.');
+  const summary=node('p','Series '+series+' · '+size+' questions · '+first+(first===1?' match':' matches')+(police?' in booklet':'')+' · '+blank+' blank · '+extra+' of '+review.length+' excluded questions matched.');
   const details=document.createElement('details');
   details.append(node('summary','Review '+review.length+' questions excluded from practice marks'));
   details.append(node('p','This unofficial comparison uses the historical answer letters. Each match earns ½ mark, including any listed option on multi-answer questions. Blanks earn zero. Practice wording may differ from the original.'));

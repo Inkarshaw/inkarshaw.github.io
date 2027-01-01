@@ -224,6 +224,7 @@ async function historical(){
    assert.match($('historicalKey').children[0].textContent,/0.5 \//);
    assert.equal($('historicalKey').querySelectorAll('li').length,n-result.graded);
    assert.ok($('summary').textContent.includes(result.graded+' graded'));
+   assert.match($('historicalKey').children[1].textContent,/· 1 match(?: in booklet)? ·/);
    const restored=await quiz(id,store);
    assert.equal(restored.$('historicalKey').children[0].textContent,$('historicalKey').children[0].textContent);
   }
