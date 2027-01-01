@@ -55,6 +55,7 @@ function setup(search='',store=new Map()){
 }
 async function quiz(id,store){
  const ctx=setup('?paper='+id,store);
+ ctx.run(read('assets/js/tnusrb-result-comparison.js'));
  await ctx.run(read('assets/js/pyq-booklet.js'));
  const {$}=ctx;
  assert.equal($('app').hidden,false,id+' · '+$('info').textContent);
@@ -176,6 +177,61 @@ async function compare(){
   assert.match($('score').textContent,/100\/100 marks · 0 wrong · 0 blank/);
  }
 }
+async function historical(){
+ const script=read('assets/js/tnusrb-result-comparison.js');
+ const ctx=setup();ctx.run(script);
+ const {prepare}=ctx.run('window.tnusrbResults');
+ const names=['tnusrb-si-2010-open-a-typed','tnusrb-si-2020-open-c-typed','tnusrb-si-2022-open-a-typed',
+  'tnusrb-si-2022-dept-police-a-typed','tnusrb-si-2023-dept-fire-a-typed','tnusrb-si-2023-dept-police-a-typed',
+  'tnusrb-si-2023-series-b-final-key-practice'];
+ let checked=0,excluded=0;
+ for(const id of names){
+  const d=bank(id),compare=prepare(d);
+  assert.ok(compare,id);
+  const n=d.questions.length;
+  const correct=d.questions.map(q=>q.publishedFinalKey==='All Correct'?'D':q.publishedFinalKey[0]);
+  const before=JSON.stringify(correct);
+  const result=compare(correct);
+  checked+=n;excluded+=result.review.length;
+  assert.equal(JSON.stringify(correct),before);
+  assert.equal(result.first,n);
+  assert.equal(result.extra,n-result.graded);
+  assert.equal(result.second,result.police?167:n);
+  assert.equal(compare(Array(n).fill(null)).first,0);
+  assert.equal(compare(correct.slice(0,-1)),null);
+  assert.equal(compare([...correct.slice(1),'X']),null);
+  for(const letter of 'ABCD'){
+   const hits=compare(Array(n).fill(letter));
+   assert.equal(hits.first,d.questions.filter(q=>['ALL','All Correct'].includes(q.publishedFinalKey)||q.publishedFinalKey.split('/').includes(letter)).length);
+  }
+  const bad=structuredClone(d);bad.questions[1].publishedFinalKey='invalid';
+  assert.equal(prepare(bad),null);
+  if(id.includes('series-b-final')){
+   const sheet=setup(),{$}=sheet;
+   sheet.run(script);await sheet.run(inline('tnusrb-si-2023-quiz.html'));
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal($('historicalKey').childElementCount,0);
+   $('submit').click();
+   assert.match($('historicalKey').children[0].textContent,/0.0 \/ 70/);
+   assert.equal($('historicalKey').querySelectorAll('li').length,4);
+   $('reset').click();
+   assert.equal($('historicalKey').childElementCount,0);
+  }else{
+   const {$,store}=await quiz(id);
+   assert.equal($('historicalKey').childElementCount,0);
+   $('question').querySelectorAll('button').find(b=>b.value===correct[0]).click();
+   $('finish').click();
+   assert.match($('historicalKey').children[0].textContent,/0.5 \//);
+   assert.equal($('historicalKey').querySelectorAll('li').length,n-result.graded);
+   assert.ok($('summary').textContent.includes(result.graded+' graded'));
+   const restored=await quiz(id,store);
+   assert.equal(restored.$('historicalKey').children[0].textContent,$('historicalKey').children[0].textContent);
+  }
+ }
+ assert.equal(checked,1070);assert.equal(excluded,61);
+ assert.equal(prepare(bank('tnusrb-si-2015-open-a-typed')),null);
+ console.log('PASS Historical comparisons · 7 papers · '+checked+' responses · '+excluded+' exclusions kept separate.');
+}
 async function navigation(){
  for(const hub of [true,false]){
   const {$,run}=setup('?exam=TNUSRB');
@@ -202,6 +258,6 @@ async function navigation(){
 }
 (async()=>{
  for(const row of catalog.filter(r=>r.exam==='TNUSRB'&&r.questionText))await quiz(row.id);
- await practice(tamil,70);await practice(pc,50);await compare();await mainCompare();await navigation();
+ await practice(tamil,70);await practice(pc,50);await compare();await mainCompare();await historical();await navigation();
  console.log('PASS TNUSRB · 24 quiz links, 120 graded explanations, timer, resume, review, aliases and 960 series answers.');
 })().catch(e=>{console.error(e);process.exitCode=1});

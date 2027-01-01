@@ -29,6 +29,12 @@ summary{cursor:pointer;font-weight:650;margin:10px 0}#warning{color:#973508}
 #question button.key-match{border-color:#087750;background:#e5f8ed;color:#075238}
 #question button.key-match::after{content:' ✓';font-weight:800}
 #feedback p[lang=ta]{margin:8px 0 0;line-height:1.85}
+
+.key-comparison{background:#edf8f4;color:#103e38;border:1px solid #b8dcd0;border-radius:12px;padding:12px;margin:12px 0;font-size:.94rem;line-height:1.55}
+.key-comparison p{margin:6px 0}
+.key-comparison summary{cursor:pointer;color:#16568b;font-weight:700;padding:6px 0}
+.key-comparison ul{padding-left:20px;margin:8px 0 0}
+.key-comparison li{margin:6px 0}
 </style></head>
 <body><nav><a href="index.html">ClearExams.</a><a href="pyq-typed-library.html">PYQ library</a></nav>
 <main>
@@ -54,9 +60,9 @@ summary{cursor:pointer;font-weight:650;margin:10px 0}#warning{color:#973508}
 <div id="feedback" aria-live="polite" hidden></div>
 <div class="row"><button id="prev">Previous</button><button id="flag">Mark</button><button id="clear">Clear</button><button id="next" class="primary">Next</button></div>
 <p id="warning" role="alert" hidden>Storage unavailable. Keep this tab open to retain your answers.</p>
-<div id="summary" role="status" hidden></div>
+<div id="summary" role="status" hidden></div><div class="key-comparison" id="historicalKey" hidden></div>
 <details open><summary>Question numbers</summary><small id="legend">Blue means answered. An orange underline marks a question for review.</small><div id="numbers"></div></details>
 <div class="row"><button class="primary" id="finish">Finish practice</button><button id="reset" hidden>Start again</button><a id="key" hidden target="_blank" rel="noopener noreferrer">Key source ↗</a></div>
 <button id="export" style="margin-top:12px">Download responses</button><p class="muted" id="save"></p>
 </section>
-</div></div></main><script src="assets/js/pyq-booklet.js?v=20270101-tnusrb-q15"></script></body></html>
+</div></div></main><script src="assets/js/tnusrb-result-comparison.js?v=20270101-full"></script><script src="assets/js/pyq-booklet.js?v=20270101-full"></script></body></html>

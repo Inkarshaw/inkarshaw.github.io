@@ -1,0 +1,75 @@
+// Compare submitted answer letters to the recorded paper keys. Never alter the practice grade.
+(()=>{
+ 'use strict';
+ const sources=new Map([
+  ['tnusrb-si-2010-open-a-typed', ['A',140,136,'firstFinal']],
+  ['tnusrb-si-2020-open-c-typed', ['C',140,136,'firstFinal']],
+  ['tnusrb-si-2022-open-a-typed', ['A',140,133,'separateFinal']],
+  ['tnusrb-si-2022-dept-police-a-typed', ['A',170,156,'separateFinal']],
+  ['tnusrb-si-2023-open-series-b-final-key-practice', ['B',140,136,'final']],
+  ['tnusrb-si-2023-dept-police-a-typed', ['A',170,155,'separateFinal']],
+  ['tnusrb-si-2023-dept-fire-a-typed', ['A',170,157,'separateFinal']]
+ ]);
+ const conflicts=new Map([[119,'C'],[128,'B'],[144,'A']]);
+ const normalize=k=>k==='ALL'||k==='All Correct'?'ABCD':
+  typeof k==='string'&&/^[A-D](?:\/[A-D]){0,3}$/.test(k)?k.replaceAll('/',''):'';
+ function prepare(bank){
+  const spec=sources.get(bank?.id);
+  if(!spec)return null;
+  const [series,size,graded,field]=spec;
+  if(bank.series!==series||bank.questions?.length!==size||bank.keyRows?.length!==size)return null;
+  const police=bank.id==='tnusrb-si-2023-dept-police-a-typed';
+  const rows=[];
+  for(let i=0;i<size;i++){
+   const q=bank.questions[i],r=bank.keyRows[i],number=i+1;
+   const record=normalize(q?.publishedFinalKey),separate=normalize(r?.[field]?.[series]);
+   if(q?.number!==number||r?.number!==number||!record||!separate||
+      new Set(record).size!==record.length||typeof q.scoreEligible!=='boolean'||
+      !Array.isArray(q.acceptedAnswers)||q.acceptedAnswers.join('')!==(q.scoreEligible?record:''))return null;
+   if(field==='firstFinal'&&normalize(r.secondFinal?.[series])!==record)return null;
+   if(field==='separateFinal'&&normalize(r.bookletFinalSeriesA)!==record)return null;
+   if(police&&conflicts.has(number)){
+    if(record!=='ABCD'||separate!==conflicts.get(number)||q.scoreEligible)return null;
+   }else if(record!==separate)return null;
+   rows.push({number,record,separate,excluded:!q.scoreEligible});
+  }
+  if(rows.filter(row=>!row.excluded).length!==graded)return null;
+  return answers=>{
+   if(!Array.isArray(answers)||answers.length!==size||
+     !answers.every(a=>a===null||typeof a==='string'&&/^[A-D]$/.test(a)))return null;
+   const matches=(key,answer)=>Boolean(answer)&&key.includes(answer);
+   const count=field=>rows.filter((row,i)=>matches(row[field],answers[i])).length;
+   const first=count('record'),second=count('separate');
+   const extra=rows.filter(r=>r.excluded&&matches(r.record,answers[r.number-1])).length;
+   return {series,size,graded,police,first,second,extra,blank:answers.filter(a=>!a).length,
+    review:rows.filter(r=>r.excluded).map(r=>({...r,answer:answers[r.number-1],match:matches(r.record,answers[r.number-1])}))};
+  };
+ }
+ function display(box,compare,answers){
+  if(!box||!compare)return;
+  if(!answers){box.hidden=true;box.replaceChildren();return}
+  if(box.childElementCount&&!box.hidden)return;
+  const result=compare(answers);
+  if(!result)return;
+  const {series,size,police,first,second,extra,blank,review}=result;
+  const marks=hits=>(hits/2).toFixed(1)+' / '+size/2;
+  const node=(name,text)=>{const el=document.createElement(name);el.textContent=text;return el};
+  const describe=key=>key==='ABCD'?'Any A–D':key.split('').join(' or ');
+  const heading=node('strong',police?'Unofficial · Booklet key '+marks(first)+' · Separate key '+marks(second):'Full key comparison (unofficial) · '+marks(first));
+  const summary=node('p','Series '+series+' · '+size+' questions · '+first+' matches'+(police?' in booklet':'')+' · '+blank+' blank · '+extra+' of '+review.length+' excluded responses matched.');
+  const details=document.createElement('details');
+  details.append(node('summary','Review '+review.length+' questions excluded from practice marks'));
+  details.append(node('p','This unofficial comparison uses the historical answer letters. Each match earns ½ mark, including any listed option on multi-answer questions. Blanks earn zero. Practice wording may differ from the original.'));
+  if(police)details.append(node('p','The booklet accepts every option for Q119, Q128 and Q144. The separate key lists single answers. Both totals are shown because the sources disagree.'));
+  const ul=document.createElement('ul');
+  for(const item of review){
+   const dual=item.record!==item.separate;
+   ul.append(node('li','Q'+item.number+' · '+(item.answer?'You chose '+item.answer:'Blank')+
+    (dual?' · Booklet '+describe(item.record)+' · Separate key '+describe(item.separate):
+     ' · Key '+describe(item.record)+' · '+(item.match?'½ mark':'0 marks'))));
+  }
+  details.append(ul);
+  box.replaceChildren(heading,summary,details);box.hidden=false;
+ }
+ window.tnusrbResults={prepare,display};
+})();
