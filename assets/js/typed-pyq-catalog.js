@@ -38,7 +38,7 @@ return entries.some(x=>x.exam===e.category&&x.year===e.year&&
  (e.category==='TNPSC'&&e.exam==='Group II / IIA'&&x.paper.startsWith('Group II / IIA · '))||
  (e.category==='TNPSC'&&e.exam==='Group IV'&&/^Group IV\b/.test(x.paper))||
  (e.category==='TNPSC'&&e.exam==='Group I'&&/^Group I\b/.test(x.paper))||
- (e.category==='TNUSRB'&&/Police Constable/i.test(e.exam)&&/^Police Constable\b/.test(x.paper))||
+ (e.category==='TNUSRB'&&/Police Constable/i.test(e.exam)&&!x.partial&&/^Police Constable\b/.test(x.paper))||
  (e.category==='UPSC'&&e.exam==='Civil Services Prelims'&&/^Civil Services Prelims · /.test(x.paper))||
  (e.category==='UPSC'&&e.exam==='Combined Defence Services'&&/^CDS (?:I|II) · General Knowledge$/.test(x.paper))));
 }
@@ -342,7 +342,7 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
   }
   machineDrafts=machineDrafts.filter(d=>!resolved.has(d.file));
  }
- if(new URLSearchParams(location.search).get('exam')==='TNUSRB')$('examFilter').value='TNUSRB';
+ if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('exam')==='TNUSRB')$('examFilter').value='TNUSRB';
  refreshYears();render();
  const failed=results.filter(x=>x.status==='rejected').length;
  $('dataNotice').textContent=failed?'Some PYQ feeds could not be loaded; available records are still shown.':'';

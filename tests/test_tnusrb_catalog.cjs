@@ -130,7 +130,8 @@ async function navigation(){
   const saved='pyq-booklet.html?paper=tnusrb-si-2020-open-c-typed';
   assert.equal(targets.filter(h=>h===saved).length,hub?2:1);
   if(!hub){
-   assert.equal(parent.childElementCount,24);
+   assert.equal(parent.querySelectorAll('a').filter(a=>a.className==='play').length,24);
+   assert.equal(parent.childElementCount,25); // Include the separate 2008 source-only record.
    $('yearFilter').value='2019';$('yearFilter').onchange();
    assert.equal(parent.childElementCount,2);assert.ok(parent.querySelectorAll('a').some(a=>a.href===saved));
    $('yearFilter').value='all';$('coverageFilter').value='partial';$('coverageFilter').onchange();
