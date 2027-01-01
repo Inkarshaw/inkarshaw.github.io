@@ -268,6 +268,21 @@ try{
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':(p.id==='tnusrb-si-2015-open-a-typed'?'Practice key: ':'Key: ')+accepted(i).split('').join(' or '));
    if((p.id==='tnpsc-g4-2025-english'||['tnusrb-si-2010-open-a-typed','tnusrb-si-2015-open-a-typed','tnusrb-si-2020-open-c-typed','tnusrb-si-2022-open-a-typed','tnusrb-si-2022-dept-police-a-typed','tnusrb-si-2023-dept-fire-a-typed','tnusrb-si-2023-dept-police-a-typed'].includes(p.id)||p.id==='2017-csat-typed'&&[33,76].includes(i+1)||p.id==='2016-csat-typed'&&i+1===4||p.id==='2015-csat-typed'&&i+1===51||p.id==='2014-csat-typed'&&i+1>=70&&i+1<=75||p.id==='2013-csat-typed'&&i+1>=75||p.id==='2011-csat-typed'&&i+1>=73||p.id==='2012-csat-typed'&&i+1>=74)&&typeof questions?.[i]?.reviewNote==='string')$('feedback').textContent+=' · Source caution: '+questions[i].reviewNote;
    if(eligibility||pcNotes){
+    if(eligibility){
+     const q=questions[i],panel=document.createElement('details');
+     panel.lang='ta';
+     const label=document.createElement('summary');
+     const page=q.number<=30?q.sourcePdfPage+1:q.number<=73?q.sourcePdfPage+3:q.number<=95?14:15;
+     label.textContent='தொகுப்பு C · வினா '+q.number+' · அச்சுப் பக்கம் '+page+' · '+(q.bookletStem?'வினாத்தாள் வாசகம் (படத்திலிருந்து படியெடுத்தது)':'மூலக் குறிப்பு');
+     label.style.cursor='pointer';
+     const note=document.createElement('p');
+     note.style.whiteSpace='pre-line';
+     note.textContent=q.bookletStem|| (q.number===15?
+      'படம் தெளிவாக இல்லாததால் மற்றொரு பதிவுடன் ஒப்பிட்டுத் தயாரிக்கப்பட்ட பயிற்சி வினா.':
+      'படத்தில் முழு வாசகத்தையும் உறுதிப்படுத்த முடியவில்லை. மேலே உள்ள வினா பயிற்சிக்காக மாற்றி எழுதப்பட்டது.');
+     panel.append(label,note);
+     $('feedback').append(panel);
+    }
     const detail=document.createElement('p');
     detail.lang='ta';
     detail.textContent=questions[i].explanation;

@@ -16,6 +16,7 @@ const missing=[...Array.from({length:15},(_,i)=>i+31),...Array.from({length:15},
 assert.deepEqual(data.questions.map(q=>q.number),Array.from({length:100},(_,i)=>i+1).filter(n=>!missing.includes(n)));
 assert.equal(data.keyAudit.matchedCells,400);
 assert.deepEqual(data.missingNumbers,missing);
+assert.equal(data.questions.filter(q=>q.bookletStem).length,55);
 assert.equal(data.questions[14].number,15);
 assert.equal(data.questions[14].options[data.keys.C[14]],'பரஞ்சோதி முனிவர்');
 for(const series of 'ABCD')assert.match(data.keys[series],/^[ABCD]{100}$/);
@@ -93,6 +94,13 @@ async function practice(id,n){
  for(const [i,q] of items.entries()){
   $('numbers').children[i].click();
   assert.equal($('feedback').children.at(-1).textContent,q.explanation);
+  if(id===tamil){
+   const panel=$('feedback').children.at(-2);
+   assert.equal(panel.tag,'details');
+   assert.ok(panel.children[0].textContent.includes('வினா '+q.number+' ·'));
+   if(q.bookletStem)assert.equal(panel.children[1].textContent,q.bookletStem);
+   else assert.match(panel.children[1].textContent,/பயிற்சி/);
+  }
   const marked=$('question').querySelectorAll('button').filter(b=>b.attributes['key-match']);
   assert.equal(marked.length,1);assert.equal(marked[0].value,q.answer);assert.ok(marked[0].disabled);
  }
