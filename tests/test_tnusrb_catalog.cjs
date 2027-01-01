@@ -10,9 +10,12 @@ const inline=f=>read(f).split('<script>').at(-1).split('</script>')[0];
 assert.equal(links.length,24);
 assert.equal(new Set(links).size,24);
 for(const link of links)assert.ok(read(link.split('?')[0]).length);
-const missing=[15,...Array.from({length:15},(_,i)=>i+31),...Array.from({length:15},(_,i)=>i+74)];
+const missing=[...Array.from({length:15},(_,i)=>i+31),...Array.from({length:15},(_,i)=>i+74)];
 assert.deepEqual(data.questions.map(q=>q.number),Array.from({length:100},(_,i)=>i+1).filter(n=>!missing.includes(n)));
 assert.equal(data.keyAudit.matchedCells,400);
+assert.deepEqual(data.missingNumbers,missing);
+assert.equal(data.questions[14].number,15);
+assert.equal(data.questions[14].options[data.keys.C[14]],'பரஞ்சோதி முனிவர்');
 for(const series of 'ABCD')assert.match(data.keys[series],/^[ABCD]{100}$/);
 class Element{
  constructor(tag,value=''){
@@ -141,6 +144,6 @@ async function navigation(){
 }
 (async()=>{
  for(const row of catalog.filter(r=>r.exam==='TNUSRB'&&r.questionText))await quiz(row.id);
- await practice(tamil,69);await practice(pc,50);await compare();await navigation();
- console.log('PASS TNUSRB · 24 quiz links, 119 graded explanations, timer, resume, review, aliases and 400 series answers.');
+ await practice(tamil,70);await practice(pc,50);await compare();await navigation();
+ console.log('PASS TNUSRB · 24 quiz links, 120 graded explanations, timer, resume, review, aliases and 400 series answers.');
 })().catch(e=>{console.error(e);process.exitCode=1});

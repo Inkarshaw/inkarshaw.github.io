@@ -199,7 +199,7 @@ try{
     if(bilingual&&!data.questions.every((q,i)=>q.scoreEligible===(p.key[i]!=='X')&&q.answer===(p.key[i]==='X'?null:p.key[i])&&JSON.stringify(q.acceptedAnswers)==JSON.stringify(p.key[i]==='X'?[]:[...(p.alternatives?.[i+1]||p.key[i])])&&(!q.tamilText||[...letters].every(c=>typeof q.tamilOptions?.[c]==='string'&&q.tamilOptions[c].trim()))))throw Error('Question key or translation mismatch');
     if(eligibility||pcNotes){
      const seriesKey=data.keys?.C;
-     if(!p.partial||p.scorable!==n||n!==(eligibility?69:50)||p.fullCount!==(eligibility?100:80)||
+     if(!p.partial||p.scorable!==n||n!==(eligibility?70:50)||p.fullCount!==(eligibility?100:80)||
         (eligibility&&(!/^[ABCD]{100}$/.test(seriesKey)||p.availableNumbers?.length!==n))||
         !data.questions.every((q,i)=>q.number>=1&&q.number<=p.fullCount&&(!i||q.number>data.questions[i-1].number)&&
           q.sourcePdfPage===pageOf(i)&&q.scoreEligible===true&&q.answer===p.key[i]&&q.explanation?.trim()&&
