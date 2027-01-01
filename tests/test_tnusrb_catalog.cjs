@@ -1,0 +1,145 @@
+// Node only. Run the production quiz and catalogue scripts against their actual JSON.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const bank=name=>JSON.parse(read('data/quizzes/'+name+'.json'));
+const tamil='tnusrb-si-2025-tamil-c',pc='tnusrb-pc-2008-gk-study';
+const checker='tnusrb-si-2025-tamil-check.html';
+const data=bank(tamil),catalog=bank('pyq-booklets').entries;
+const links=[...read('tnusrb/previous_year_questions.html').matchAll(/class="paper" href="\.\.\/([^"]+)"/g)].map(m=>m[1]);
+const inline=f=>read(f).split('<script>').at(-1).split('</script>')[0];
+assert.equal(links.length,24);
+assert.equal(new Set(links).size,24);
+for(const link of links)assert.ok(read(link.split('?')[0]).length);
+const missing=[15,...Array.from({length:15},(_,i)=>i+31),...Array.from({length:15},(_,i)=>i+74)];
+assert.deepEqual(data.questions.map(q=>q.number),Array.from({length:100},(_,i)=>i+1).filter(n=>!missing.includes(n)));
+assert.equal(data.keyAudit.matchedCells,400);
+for(const series of 'ABCD')assert.match(data.keys[series],/^[ABCD]{100}$/);
+class Element{
+ constructor(tag,value=''){
+  this.tag=tag;this.value=value;this.children=[];this.style={};this.attributes={};
+  this.classList={toggle:(name,on)=>this.setAttribute(name,on)};
+ }
+ setAttribute(k,v){this.attributes[k]=v}
+ addEventListener(name,fn){this['on'+name]=fn}
+ click(){if(!this.disabled)this.onclick()}
+ append(...items){this.children.push(...items)}
+ appendChild(item){this.append(item);return item}
+ add(item){this.append(item)}
+ get options(){return this.children}
+ get childElementCount(){return this.children.length}
+ replaceChildren(...list){this.children=list}
+ querySelectorAll(t){return this.children.flatMap(c=>typeof c==='string'?[]:[...(c.tag===t?[c]:[]),...c.querySelectorAll(t)])}
+ scrollIntoView(){}
+ getBoundingClientRect(){return {top:0}}
+}
+function setup(search='',store=new Map()){
+ const ids=new Map();
+ function $(id){
+  if(!ids.has(id))ids.set(id,new Element(id,['yearFilter','examFilter','coverageFilter'].includes(id)?'all':''));
+  return ids.get(id);
+ }
+ const ctx={document:{getElementById:$,createElement:tag=>new Element(tag),querySelectorAll:()=>[]},
+  localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},
+  location:{href:'https://clearexams.ink/'+search,search},history:{replaceState(){}},URL,URLSearchParams,
+  fetch:async url=>({ok:true,json:async()=>JSON.parse(read(url))}),
+  Option:class extends Element{constructor(label,v){super('option',v);this.textContent=label}},
+  matchMedia:()=>({matches:true}),confirm:()=>true,console,setInterval:cb=>{ctx.tick=cb}};
+ ctx.window=ctx;vm.createContext(ctx);
+ return {$,store,run:code=>vm.runInContext(code,ctx),tick:()=>ctx.tick()};
+}
+async function quiz(id,store){
+ const ctx=setup('?paper='+id,store);
+ await ctx.run(read('assets/js/pyq-booklet.js'));
+ const {$}=ctx;
+ assert.equal($('app').hidden,false,id+' · '+$('info').textContent);
+ assert.equal($('question').querySelectorAll('button').length,4);
+ assert.equal($('frame').hidden,true);
+ return ctx;
+}
+async function practice(id,n){
+ const r=catalog.find(q=>q.id===id),items=bank(id).questions;
+ assert.equal(r.partial,true);
+ assert.equal(r.scorable,n);
+ assert.equal(items.length,n);
+ let {$,store}=await quiz(id);
+ const choose=l=>$('question').querySelectorAll('button').find(b=>b.value===l).click();
+ $('timerToggle').click();$('flag').click();choose(r.key[0]);$('next').click();
+ const before=JSON.parse([...store.values()][0]);
+ assert.ok(before.deadline>Date.now());
+ ({$}=await quiz(id,store));
+ assert.equal($('number').textContent,'Question 2');
+ assert.equal(JSON.parse([...store.values()][0]).deadline,before.deadline);
+ $('prev').click();assert.equal($('flag').textContent,'Unmark');
+ assert.equal($('status').textContent,'1 / '+n+' answered');
+ for(const [i,q] of items.entries()){
+  assert.equal($('number').textContent,'Question '+q.number);
+  assert.equal(q.answer,r.key[i]);
+  if(id===tamil)assert.equal(q.answer,data.keys.C[q.number-1]);
+  assert.ok(q.explanation.length>6);
+  assert.equal(new Set(Object.values(q.options)).size,4);
+  if(i>0)choose(q.answer);
+  if(i<n-1)$('next').click();
+ }
+ $('finish').click();
+ assert.match($('summary').textContent,new RegExp(n+' / '+n+' · 0 wrong · 0 blank'));
+ ({$}=await quiz(id,store));
+ for(const [i,q] of items.entries()){
+  $('numbers').children[i].click();
+  assert.equal($('feedback').children.at(-1).textContent,q.explanation);
+  const marked=$('question').querySelectorAll('button').filter(b=>b.attributes['key-match']);
+  assert.equal(marked.length,1);assert.equal(marked[0].value,q.answer);assert.ok(marked[0].disabled);
+ }
+ ({$}=await quiz(id));choose(r.key[0]==='A'?'B':'A');$('finish').click();
+ assert.match($('summary').textContent,new RegExp('0 / '+n+' · 1 wrong · '+(n-1)+' blank'));
+}
+async function compare(){
+ const store=new Map();
+ async function open(){
+  const ctx=setup('',store);await ctx.run(inline(checker));return ctx.$;
+ }
+ let $=await open();
+ function select(series){$('series').value=series;$('series').onchange()}
+ select('A');$('rows').children[0].children[1].click();$('compare').click();
+ assert.match($('score').textContent,/Partial entry/);
+ select('B');assert.equal($('status').textContent,'0 / 100 entered');
+ select('A');assert.equal($('status').textContent,'1 / 100 entered');
+ $('reset').click();assert.equal($('status').textContent,'0 / 100 entered');
+ for(const series of 'ABCD'){
+  select(series);
+  for(let i=0;i<100;i++){
+   if(i&&i%10===0)$('next').click();
+   const b=$('rows').children[i%10].children.find(x=>x.textContent===data.keys[series][i]);
+   assert.equal(b.attributes['aria-label'],'Q'+(i+1)+' '+data.keys[series][i]);b.click();
+  }
+  $('compare').click();$=await open();
+  assert.equal($('series').value,series);assert.equal($('range').value,'9');
+  assert.match($('score').textContent,/100\/100 marks · 0 wrong · 0 blank/);
+ }
+}
+async function navigation(){
+ for(const hub of [true,false]){
+  const {$,run}=setup('?exam=TNUSRB');
+  run(read('assets/js/pyq-paper-cards.js'));
+  await run(hub?inline('pyq-hub.html'):read('assets/js/typed-pyq-catalog.js'));
+  await new Promise(resolve=>setImmediate(resolve));
+  if(hub)$('showMorePapers').click();
+  const parent=$(hub?'pyqItems':'cards');
+  const targets=parent.querySelectorAll('a').map(a=>a.href);
+  assert.ok(targets.includes(checker),$('showing').textContent||$('catalogStats').textContent);
+  assert.deepEqual(links.filter(url=>!targets.includes(url)),[],hub?'Missing hub links':'Missing library links');
+  const saved='pyq-booklet.html?paper=tnusrb-si-2020-open-c-typed';
+  assert.equal(targets.filter(h=>h===saved).length,hub?2:1);
+  if(!hub){
+   assert.equal(parent.childElementCount,24);
+   $('yearFilter').value='2019';$('yearFilter').onchange();
+   assert.equal(parent.childElementCount,2);assert.ok(parent.querySelectorAll('a').some(a=>a.href===saved));
+   $('yearFilter').value='all';$('coverageFilter').value='partial';$('coverageFilter').onchange();
+   assert.equal(parent.childElementCount,2);
+  }
+ }
+}
+(async()=>{
+ for(const row of catalog.filter(r=>r.exam==='TNUSRB'&&r.questionText))await quiz(row.id);
+ await practice(tamil,69);await practice(pc,50);await compare();await navigation();
+ console.log('PASS TNUSRB · 24 quiz links, 119 graded explanations, timer, resume, review, aliases and 400 series answers.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -14,9 +14,10 @@ try{
  // Different response sheets for a shift can shuffle both questions and options.
  // Preserve the old storage key and PDF together for earlier ungraded attempts.
  const earlier=false;
+ const eligibility=id==='tnusrb-si-2025-tamil-c',pcNotes=id==='tnusrb-pc-2008-gk-study';
  const p=earlier?{id,paper:entry.paper,year:entry.year,total:entry.total,shift:true,pdf:entry.earlierPdf}:entry;
  const shiftSource=url=>/^https:\/\/(?:cdn-images\.prepp\.in\/public\/image|kdcampus\.live\/uploaded\/previous_year_paper)\/[a-zA-Z0-9._%+-]+\.pdf$/i.test(url);
- if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net|www\.cavalier\.in|lotusarise\.com|upscpreviousyearpapers\.waala\.in)\//.test(p.pdf)||id==='tnusrb-si-2010-open-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2010-07-04_Open_SetA_OFFICIAL.pdf'||id==='tnusrb-si-2015-open-a-typed'&&p.pdf==='https://www.educationobserver.com/forum/attachment.php?aid=13769'||id==='tnusrb-si-2020-open-c-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2019_Taluk-AR-TSP_OFFICIAL.pdf'||id==='tnusrb-si-2022-open-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Open_OFFICIAL.pdf'||id==='tnusrb-si-2022-dept-police-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Dept_OFFICIAL.pdf'||id==='tnusrb-si-2023-dept-fire-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Fire_OFFICIAL.pdf'||id==='tnusrb-si-2023-dept-police-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Police_OFFICIAL.pdf'||id==='tnusrb-si-2023-tamil-a-typed'&&p.pdf==='https://drive.google.com/file/d/1yCdxKo-cob8hGQoKt_7EmkDuE8p-k0NX/view?usp=sharing'||id==='tnusrb-si-2022-tamil-a-typed'&&p.pdf==='https://www.freshersnow.com/wp-content/uploads/2025/04/TNUSRB-SI-Exam-Tamil-Eligibility-Test-Questions-Paper-2022.pdf'||id==='2011-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2011-csat-question-paper.pdf'||id==='2012-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2012-csat-question-paper.pdf'||id==='2013-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2013-csat-question-paper.pdf'||id==='2014-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2014-csat-question-paper.pdf'||id==='2015-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2015-csat-question-paper.pdf'||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
+ if(!p||!/^[a-z0-9-]+$/.test(id)||!(/^https:\/\/(?:www\.tnpsc\.gov\.in|www\.upsc\.gov\.in|cdn\.ndaxdefence\.com|striveedgeias\.in|cdn-images\.prepp\.in|assets\.collegedunia\.com|dzcots5lswgyq\.cloudfront\.net|www\.cavalier\.in|lotusarise\.com|upscpreviousyearpapers\.waala\.in)\//.test(p.pdf)||pcNotes&&p.pdf==='https://drive.google.com/file/d/1A9APonZkeYpD8gVhhl7O5g2d7OyJre3A/view?usp=sharing'||id==='tnusrb-si-2010-open-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2010-07-04_Open_SetA_OFFICIAL.pdf'||id==='tnusrb-si-2015-open-a-typed'&&p.pdf==='https://www.educationobserver.com/forum/attachment.php?aid=13769'||id==='tnusrb-si-2020-open-c-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2019_Taluk-AR-TSP_OFFICIAL.pdf'||id==='tnusrb-si-2022-open-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Open_OFFICIAL.pdf'||id==='tnusrb-si-2022-dept-police-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Dept_OFFICIAL.pdf'||id==='tnusrb-si-2023-dept-fire-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Fire_OFFICIAL.pdf'||id==='tnusrb-si-2023-dept-police-a-typed'&&p.pdf==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Police_OFFICIAL.pdf'||id==='tnusrb-si-2023-tamil-a-typed'&&p.pdf==='https://drive.google.com/file/d/1yCdxKo-cob8hGQoKt_7EmkDuE8p-k0NX/view?usp=sharing'||id==='tnusrb-si-2022-tamil-a-typed'&&p.pdf==='https://www.freshersnow.com/wp-content/uploads/2025/04/TNUSRB-SI-Exam-Tamil-Eligibility-Test-Questions-Paper-2022.pdf'||id==='2011-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2011-csat-question-paper.pdf'||id==='2012-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2012-csat-question-paper.pdf'||id==='2013-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2013-csat-question-paper.pdf'||id==='2014-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2014-csat-question-paper.pdf'||id==='2015-csat-typed'&&p.pdf==='https://www.profera.in/pyq/papers/upsc-prelims-2015-csat-question-paper.pdf'||p.shift&&shiftSource(p.pdf))||p.file&&!/^(?:upsc|tnpsc|tnusrb)-[a-z0-9-]+\.json$/.test(p.file))throw Error('Unknown paper');
  const n=p.total,letters=p.choices==='ABCDE'?'ABCDE':'ABCD',store='ceBookletV1:'+id+(p.edition?':'+p.edition:'');
  if(p.key&&(!/^[ABCDX]+$/.test(p.key)||p.key.length!==n||p.key.replaceAll('X','').length!==p.scorable))throw Error('Invalid key');
  const printed=i=>p.availableNumbers?p.availableNumbers[i]:p.sections?'Part '+(Math.floor(i/25)+1)+' · Q'+(1+i%25):i+1+(p.offset||0);
@@ -38,10 +39,20 @@ try{
  }
  $('title').textContent=p.paper+' · '+p.year+(p.series?' · Series '+p.series:'');
  document.title=$('title').textContent+' | ClearExams';
- const scoreLabel=id==='tnpsc-g4-2025-english'?'practice graded (mapped final key)':p.keyKind==='commission'?'graded with the official final key':id==='tnusrb-si-2015-open-a-typed'?'practice graded':'provisionally graded';
+ const scoreLabel=pcNotes?'editorially graded':id==='tnpsc-g4-2025-english'?'practice graded (mapped final key)':p.keyKind==='commission'?'graded with the official final key':id==='tnusrb-si-2015-open-a-typed'?'practice graded':'provisionally graded';
  $('info').textContent=p.partial?n+' of '+p.fullCount+' questions · '+(p.key?p.scorable+' '+scoreLabel+' · '+(n-p.scorable)+' excluded · '+(p.fullCount-n)+' unavailable':'Ungraded.'):
   n+' questions · '+(p.key?p.scorable+' '+scoreLabel+(n>p.scorable?' · '+(n-p.scorable)+' excluded':''):'Ungraded practice. No matching key verified.');
  if((p.key||p.partial)&&p.keyNote)$('info').textContent+=' '+p.keyNote;
+ if(eligibility||pcNotes){
+  $('question').lang='ta';
+  $('pdf').textContent=pcNotes?'GK notes with answers ↗':'Incomplete source scan ↗';
+  if(eligibility){
+   const check=document.createElement('a');
+   check.href='tnusrb-si-2025-tamil-check.html';
+   check.textContent='Check all 100 responses with your booklet (A–D)';
+   $('info').append(' ',check);
+  }
+ }
  if(restored&&p.keyRevision)$('info').textContent+=' '+p.keyRevision;
  if(false&&entry.earlierPdf){
   const link=document.createElement('a');
@@ -108,6 +119,8 @@ try{
    $('help').textContent=p.keyKind==='editorial'?'Typed practice wording · source reference available.':'Practice wording · Check source for exact wording.';
    const q=questions[s.index],title=document.createElement('p');
    if(bilingual)$('help').textContent='Practice text · Tamil study translations; original language exercises are retained. See source for exact wording.';
+   if(pcNotes)$('help').textContent='பயிற்சி வினா · புதிய விடைத் தேர்வுகள்';
+   if(eligibility)$('help').textContent='தமிழ் மொழித் தகுதித் தேர்வு · தழுவிய பயிற்சி வினாக்கள்';
    title.textContent=printed(s.index)+'. '+localized(q.text,q.tamilText);
    $('question').replaceChildren(title);
    if(['tnusrb-si-2010-open-a-typed','tnusrb-si-2015-open-a-typed','tnusrb-si-2020-open-c-typed','tnusrb-si-2022-open-a-typed','tnusrb-si-2022-dept-police-a-typed','tnusrb-si-2023-dept-fire-a-typed','tnusrb-si-2023-dept-police-a-typed','2018-csat-typed','2015-csat-typed','2014-csat-typed','2013-csat-typed','2012-csat-typed','2011-csat-typed'].includes(p.id)&&q.visualIds){
@@ -172,7 +185,7 @@ try{
   const loadText=async()=>{
    if(p.questionText){
     const data=await json('data/quizzes/'+id+'.json');
-    if(data.id!==id||data.sourcePdf!==p.pdf||data.questions?.length!==n||!data.questions.every((q,i)=>q.number===i+1&&q.text&&[...letters].every(c=>q.options?.[c])))throw Error('Questions mismatch');
+    if(data.id!==id||data.sourcePdf!==p.pdf||data.questions?.length!==n||!data.questions.every((q,i)=>q.number===(eligibility?printed(i):i+1)&&q.text&&[...letters].every(c=>q.options?.[c])))throw Error('Questions mismatch');
     if(['tnusrb-si-2010-open-a-typed','tnusrb-si-2015-open-a-typed','tnusrb-si-2020-open-c-typed','tnusrb-si-2022-open-a-typed','tnusrb-si-2022-dept-police-a-typed','tnusrb-si-2023-dept-fire-a-typed','tnusrb-si-2023-dept-police-a-typed','2018-csat-typed','2015-csat-typed','2014-csat-typed','2013-csat-typed','2012-csat-typed','2011-csat-typed'].includes(id)){
      const expectedVisuals=id==='tnusrb-si-2010-open-a-typed'?{106:['q106']}:id==='tnusrb-si-2015-open-a-typed'?{99:['production'],100:['production'],101:['production'],102:['production'],103:['production'],104:['production'],109:['q109'],119:['q119'],120:['q120'],129:['q129']}:id==='tnusrb-si-2020-open-c-typed'?{84:['q84'],89:['q89'],95:['q95'],96:['q96'],103:['q103']}:id==='tnusrb-si-2022-open-a-typed'?{102:['q102'],103:['pop'],104:['pop'],108:['budget'],109:['budget'],110:['budget'],121:['q121'],123:['q123'],125:['q125'],126:['q126'],127:['q127']}:id==='tnusrb-si-2022-dept-police-a-typed'?{51:['graph'],52:['graph'],58:['q58'],77:['q77'],86:['q86'],88:['q88'],89:['q89']}:['tnusrb-si-2023-dept-fire-a-typed','tnusrb-si-2023-dept-police-a-typed'].includes(id)?{60:['q60'],82:['q82']}:id==='2011-csat-typed'?{"12":["q12"],"13":["q13"],"14":["town-a","town-b"],"15":["town-a","town-b"],"16":["q16"],"23":["q23"],"25":["q25"],"26":["q26"],"31":["bacteria"],"32":["bacteria"],"33":["bacteria"],"36":["q36"],"37":["q37"],"38":["q38"]}:id==='2012-csat-typed'?{"45":["q45","q45-options"],"47":["q47"],"48":["q48"],"49":["q49"],"50":["q50","q50-options"]}:id==='2013-csat-typed'?{"44":["q44","q44-options"],"45":["q45","q45-options"],"46":["q46","q46-options"],"47":["q47"],"50":["q50"],"51":["q51","q51-target"],"52":["prof-bars","prof-pie"],"53":["prof-bars","prof-pie"],"54":["prof-bars","prof-pie"],"55":["prof-bars","prof-pie"],"56":["prof-bars","prof-pie"],"57":["q57","q57-options"]}:id==='2014-csat-typed'?{"34":["graph"],"35":["graph"],"36":["graph"],"37":["graph"],"39":["q39","q39-options"],"40":["q40","q40-options"],"43":["q43","q43-options"],"44":["q44"],"45":["q45","q45-options"]}:id==='2015-csat-typed'?{"11":["q11","q11-options"],"14":["q14","q14-options"],"52":["q52"],"58":["q58"],"59":["q59"]}:{"1":["q1"],"5":["q5"],"11":["q11"],"12":["q11"],"13":["q11"],"14":["q14"],"15":["q14"],"16":["q14"],"61":["q61"],"62":["q62"],"63":["q63"],"64":["q63"],"65":["q65"],"66":["q66","q66-options"],"67":["q67"],"70":["q70","q70-options"],"71":["q71"],"73":["q73"],"76":["q76"]};
      if(!data.figures||!data.questions.every(q=>JSON.stringify(q.visualIds||[])===JSON.stringify(expectedVisuals[q.number]||[])))throw Error('Original figures mismatch');
@@ -184,6 +197,15 @@ try{
     }
     if(id==='tnpsc-g4-2025-english'&&(!p.keyAudit||p.keyAudit.matchedPositions!==200||p.scorable!==195||p.choices!=='ABCDE'||p.durationMinutes!==180||p.marksPerQuestion!==1.5||p.negativeMarksPerWrong!==0||!data.questions.every((q,i)=>q.sourcePdfPage===pageOf(i))))throw Error('English paper audit mismatch');
     if(bilingual&&!data.questions.every((q,i)=>q.scoreEligible===(p.key[i]!=='X')&&q.answer===(p.key[i]==='X'?null:p.key[i])&&JSON.stringify(q.acceptedAnswers)==JSON.stringify(p.key[i]==='X'?[]:[...(p.alternatives?.[i+1]||p.key[i])])&&(!q.tamilText||[...letters].every(c=>typeof q.tamilOptions?.[c]==='string'&&q.tamilOptions[c].trim()))))throw Error('Question key or translation mismatch');
+    if(eligibility||pcNotes){
+     const seriesKey=data.keys?.C;
+     if(!p.partial||p.scorable!==n||n!==(eligibility?69:50)||p.fullCount!==(eligibility?100:80)||
+        (eligibility&&(!/^[ABCD]{100}$/.test(seriesKey)||p.availableNumbers?.length!==n))||
+        !data.questions.every((q,i)=>q.number>=1&&q.number<=p.fullCount&&(!i||q.number>data.questions[i-1].number)&&
+          q.sourcePdfPage===pageOf(i)&&q.scoreEligible===true&&q.answer===p.key[i]&&q.explanation?.trim()&&
+          (!eligibility||q.answer===seriesKey[q.number-1])&&new Set([...letters].map(c=>q.options[c].trim())).size===4))
+      throw Error('Study key mismatch');
+    }
     questions=data.questions;
    }else{
     const d=await json('data/quizzes/pyq-reader-drafts/'+p.file);
@@ -243,8 +265,23 @@ try{
    $('feedback').hidden=Boolean(p.written);
    if(!p.written)$('feedback').textContent='Your answer: '+(s.answers[i]||'blank')+' · '+(accepted(i)==='X'?'Ungraded':(p.id==='tnusrb-si-2015-open-a-typed'?'Practice key: ':'Key: ')+accepted(i).split('').join(' or '));
    if((p.id==='tnpsc-g4-2025-english'||['tnusrb-si-2010-open-a-typed','tnusrb-si-2015-open-a-typed','tnusrb-si-2020-open-c-typed','tnusrb-si-2022-open-a-typed','tnusrb-si-2022-dept-police-a-typed','tnusrb-si-2023-dept-fire-a-typed','tnusrb-si-2023-dept-police-a-typed'].includes(p.id)||p.id==='2017-csat-typed'&&[33,76].includes(i+1)||p.id==='2016-csat-typed'&&i+1===4||p.id==='2015-csat-typed'&&i+1===51||p.id==='2014-csat-typed'&&i+1>=70&&i+1<=75||p.id==='2013-csat-typed'&&i+1>=75||p.id==='2011-csat-typed'&&i+1>=73||p.id==='2012-csat-typed'&&i+1>=74)&&typeof questions?.[i]?.reviewNote==='string')$('feedback').textContent+=' · Source caution: '+questions[i].reviewNote;
+   if(eligibility||pcNotes){
+    const detail=document.createElement('p');
+    detail.lang='ta';
+    detail.textContent=questions[i].explanation;
+    $('feedback').append(detail);
+    for(const option of $('question').querySelectorAll('button')){
+     option.classList.toggle('key-match',option.value===accepted(i));
+    }
+   }
    if(p.editorialAnswers?.[i+1])$('feedback').textContent+=' · ClearExams editorial answer. '+p.editorialAnswers[i+1];
    if(p.key&&(/^https:\/\/(?:www\.upsc\.gov\.in|www\.tnpsc\.gov\.in|docs\.aglasem\.com|baalnoiacademy\.com|www\.defenceguru\.co\.in|ssbcrackexams\.com|cdn-images\.prepp\.in|www\.ungist\.com|assets\.collegedunia\.com|iasexamportal\.com|ssbkargil\.com|www\.studocu\.com|www\.cavalier\.in|ranklao\.com)\//.test(p.source)||p.id==='tnusrb-si-2010-open-a-typed'&&p.source==='https://www.scribd.com/doc/35964571/Opensi-New-230710'||p.id==='tnusrb-si-2015-open-a-typed'&&p.source==='https://www.scribd.com/document/564036870/TNUSRB-SI-2015'||p.id==='tnusrb-si-2020-open-c-typed'&&p.source==='https://athiyamanteam.com/wp-content/uploads/2026/11/KEY-FINAL_SI_2019_Open_OFFICIAL.pdf'||p.id==='tnusrb-si-2022-open-a-typed'&&p.source==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Open_OFFICIAL.pdf#page=31'||p.id==='tnusrb-si-2022-dept-police-a-typed'&&p.source==='https://athiyamanteam.com/wp-content/uploads/2026/11/QPKEY_SI_2022_Main-Dept_OFFICIAL.pdf#page=39'||p.id==='tnusrb-si-2023-dept-fire-a-typed'&&p.source==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Fire_OFFICIAL.pdf#page=49'||p.id==='tnusrb-si-2023-dept-police-a-typed'&&p.source==='https://athiyamanteam.com/wp-content/uploads/2026/11/QP_SI_2023_Main-Dept-Police_OFFICIAL.pdf#page=49'||p.id==='tnusrb-si-2023-tamil-a-typed'&&p.source==='https://drive.google.com/file/d/1yCdxKo-cob8hGQoKt_7EmkDuE8p-k0NX/view?usp=sharing#page=16'||p.shift&&shiftSource(p.source)||p.id==='2011-csat-typed'&&p.source==='https://lh3.googleusercontent.com/-Tl6ijx0r98s/UFREgjUsF5I/AAAAAAAAAMY/tF1LdwAunVY/s0/CSAT%2525202011%252520Official%252520UPSC%252520Answerkey1.gif'||p.id==='2012-csat-typed'&&p.source==='https://www.insightsonindia.com/wp-content/uploads/2013/05/csp2012_p2_ans_keys.pdf'||p.id==='2018-csat-typed'&&p.source==='https://www.profera.in/pyq/papers/upsc-prelims-2018-csat-answer-key.pdf'||p.id==='2020-csat-typed'&&p.source==='https://forumias.com/blog/wp-content/uploads/2021/11/upsc-prelims-2020-answer-key-CSAT.pdf')){$('key').href=p.source;$('key').hidden=false}
+  }
+  if((eligibility||pcNotes)&&done){
+   $('timerToggle').disabled=true;
+   $('summary').textContent='Practice score '+nums.filter((_,j)=>outcome(j)==='right').length+' / '+n+
+    ' · '+nums.filter((_,j)=>outcome(j)==='wrong').length+' wrong · '+s.answers.filter(a=>!a).length+' blank. '+
+    (eligibility?'Partial paper. No eligibility decision.':'GK only. Editorial choices and scoring.');
   }
   save();
  }
@@ -262,7 +299,7 @@ try{
   const timer=$('timerPanel'),toggle=$('timerToggle'),clock=$('clock');timer.hidden=false;
   const duration=p.durationMinutes*60000;
   const validDeadline=()=>Number.isFinite(s.deadline);
-  const tick=()=>{const left=validDeadline()?Math.max(0,s.deadline-Date.now()):duration;const sec=Math.ceil(left/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');toggle.textContent=validDeadline()?'Timed attempt started':'Start timer';toggle.disabled=s.finished||validDeadline();if(validDeadline()&&left===0&&!s.finished){s.finished=true;update();}};
+  const tick=()=>{if((eligibility||pcNotes)&&s.finished){toggle.disabled=true;toggle.textContent='Completed';clock.textContent='';return}const left=validDeadline()?Math.max(0,s.deadline-Date.now()):duration;const sec=Math.ceil(left/1000);clock.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');toggle.textContent=validDeadline()?'Timed attempt started':'Start timer';toggle.disabled=s.finished||validDeadline();if(validDeadline()&&left===0&&!s.finished){s.finished=true;update();}};
   toggle.onclick=()=>{if(!validDeadline()&&!s.finished){s.deadline=Date.now()+duration;save();tick();}};
   tick();setInterval(tick,1000);
  }

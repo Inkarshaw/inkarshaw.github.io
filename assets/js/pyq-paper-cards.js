@@ -24,6 +24,15 @@ window.pyqPapers = function(rows) {
    if(row.written)entry.notice='Written practice · Self-review';
    entry.label=row.total+(row.partial?' of '+row.fullCount:'')+' questions · '+entry.notice;
   }
+  if(row.exam==='TNUSRB'){
+   const n=row.id==='tnusrb-si-2025-open-series-b'?row.practiceOnlyScorable:row.scorable;
+   const note=row.id==='tnusrb-pc-2008-gk-study'?'Adapted GK · Editorial choices':
+      row.id==='tnusrb-si-2025-tamil-c'?'Partial · Series C':
+      row.id==='tnusrb-si-2025-open-series-b'?'Revised key copy':
+      row.id==='tnusrb-si-2015-open-a-typed'?'Editorial key':'Practice';
+   entry.notice=note+' · '+n+'/'+row.total+' graded';
+   entry.label=row.partial?row.total+' of '+row.fullCount+' · '+note:entry.notice;
+  }
   if(row.id==='tnusrb-si-2020')entry.paper+=' · 2019 recruitment';
   papers.set(link,entry);
  }

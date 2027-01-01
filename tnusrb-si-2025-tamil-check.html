@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SI 2025 Tamil eligibility · Check 100 answers | ClearExams</title>
+<meta name="description" content="Check a TNUSRB SI 2025 Tamil eligibility answer sheet against the A, B, C or D key. Separate from the main examination.">
+<style>
+*{box-sizing:border-box}body{background:#f3f6fa;color:#122f4f;font:16px/1.55 system-ui,sans-serif;margin:0}main,nav{width:min(94%,830px);margin:auto}
+nav,header,.bar,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}nav{padding:20px 0 30px}
+a{color:#144f99;font-weight:650}nav a:first-child{font-weight:850;color:#102e50;text-decoration:none;font-size:1.25rem}
+h1{font-size:clamp(1.65rem,4vw,2.25rem);line-height:1.18;letter-spacing:-.03em;margin:8px 0}p{margin:8px 0 16px}
+small,.note{color:#49617b;font-size:.9rem}strong.kicker{color:#006b59;letter-spacing:.08em;font-size:.79rem}
+section,.bar{background:white;border-radius:16px;border:1px solid #d4dfec;padding:16px;margin:16px 0}
+button,select{border:1px solid #b6cae1;border-radius:9px;background:white;color:#173a63;min-height:44px;cursor:pointer;font:inherit;font-weight:650;padding:8px 12px}
+:focus-visible{outline:3px solid #dd8325;outline-offset:3px}button[aria-pressed=true],.primary{background:#114fa1;color:white;border-color:#114fa1}
+button:disabled{cursor:default;opacity:.6}.bar{position:sticky;top:4px;z-index:1;box-shadow:0 3px 15px #15385a10;padding:12px;gap:8px}
+#rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,326px),1fr));gap:0 25px}
+.row{display:grid;grid-template-columns:36px repeat(4,1fr);gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid #e6ecf3}
+.row output{grid-column:2/-1;font-weight:600;font-size:.89rem}.row output:empty{display:none}
+.right{color:#066443}.wrong{color:#a02d29}.blank{color:#52677e}#score{background:#e4f3ef;padding:14px;border-radius:12px;font-weight:650;scroll-margin:165px}
+#page{text-align:center;font-weight:800}#save{font-size:.85rem}footer{padding:8px 0 40px}.tools{margin:14px 0 0}.tools button{flex-grow:1}
+@media(max-width:490px){.bar{font-size:.92rem}section{padding:12px}.bar button{width:100%}.row{gap:4px}.tools{gap:6px}.tools button{font-size:.92rem;padding:7px}#page{width:100%;order:-1}}
+[hidden]{display:none!important}
+</style></head>
+<body><nav><a href="index.html">ClearExams.</a><a href="tnusrb/previous_year_questions.html">TNUSRB papers</a></nav>
+<main>
+<strong class="kicker">TNUSRB SI · 21 DEC 2025 · PART I</strong>
+<h1>Tamil eligibility answer checker</h1>
+<p>Use your printed booklet or response sheet. Choose the series on its cover and enter your answers. Tap a selected option again to clear it.</p>
+<p lang="ta" class="note">வினாத்தாள் வகையைத் தேர்ந்தெடுத்து உங்கள் விடைகளைப் பதிவு செய்யவும். இது தமிழ் மொழித் தகுதித் தேர்வுக்கான ஒப்பீடு மட்டுமே.</p>
+<a href="pyq-booklet.html?paper=tnusrb-si-2025-tamil-c">Practise the 69 available Series C questions →</a>
+<p class="note">Two published copies of the final key agree on all four series. The board-hosted file could not be independently verified. This comparison is separate from the main exam and does not certify qualification.</p>
+<div id="loading" role="status">Loading the answer key…</div>
+<div id="app" hidden>
+<div class="bar"><label>Series <select id="series"><option value="">Select</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<b id="status" aria-live="polite"></b><button id="compare" class="primary" disabled>Check answers</button></div>
+<p id="save" role="status"></p>
+<div id="paper" hidden>
+<p id="score" aria-live="polite" hidden></p>
+<section><header><label>Questions <select id="range"></select></label><button id="reset">Clear this series</button></header>
+<div id="rows"></div>
+<div class="tools"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div></section>
+</div></div>
+<footer class="note">Key copies · <a href="https://ranklao.com/papers/tnusrb-2025-si-tet-key.pdf" rel="noopener noreferrer" target="_blank">RankLao</a> · <a href="https://athiyamanteam.com/wp-content/uploads/2026/11/KEY-FINAL_SI_2025_TET_OFFICIAL.pdf" rel="noopener noreferrer" target="_blank">Athiyaman Academy</a></footer>
+</main>
+<script>
+(async()=>{
+'use strict';
+const $=id=>document.getElementById(id), letters=[...'ABCD'];
+let keys,series='',state,stored=true;
+const fresh=()=>({answers:Array(100).fill(''),block:0,review:false});
+const storage=()=> 'ce:tnusrb-si-2025:tet:v1:'+series;
+const valid=record=>record&&Array.isArray(record.answers)&&record.answers.length===100&&record.answers.every(v=>v===''||letters.includes(v))&&Number.isInteger(record.block)&&record.block>=0&&record.block<10&&typeof record.review==='boolean';
+function save(){
+ try{localStorage.setItem(storage(),JSON.stringify(state));stored=true}catch{stored=false}
+ $('save').textContent=stored?'Saved on this device. Each booklet series has separate answers.':'Storage unavailable. Keep this page open.';
+}
+const attempts=new Map();
+function choose(){
+ series=$('series').value;
+ try{localStorage.setItem('ce:tnusrb-si-2025:tet:v1:last',series)}catch{}
+ $('paper').hidden=!series;
+ if(!series){$('status').textContent=$('save').textContent='';$('compare').disabled=true;return}
+ if(!attempts.has(series)){
+  let old;
+  try{old=JSON.parse(localStorage.getItem(storage()))}catch{}
+  attempts.set(series,valid(old)?old:fresh());
+ }
+ state=attempts.get(series);
+ render();
+}
+function summary(){
+ const count=state.answers.filter(Boolean).length;
+ $('status').textContent=count+' / 100 entered';
+ $('compare').disabled=!count;
+ $('compare').textContent=state.review?'Edit answers':'Check answers';
+ $('score').hidden=!state.review;
+ if(!state.review){$('score').textContent='';return}
+ const correct=state.answers.filter((a,i)=>keys[series][i]===a).length;
+ $('score').textContent='Series '+series+' · '+correct+'/100 marks · '+(count-correct)+' wrong · '+(100-count)+' blank. '+
+  (count===100?(correct>=40?'40-mark practice benchmark met.':'Below the 40-mark practice benchmark.'):'Partial entry. No benchmark result.');
+}
+function render(){
+ const start=state.block*10;
+ $('range').value=String(state.block);
+ $('prev').disabled=!state.block;$('next').disabled=state.block===9;
+ $('page').textContent=(start+1)+'–'+(start+10)+' of 100';
+ const list=$('rows');list.replaceChildren();
+ for(let i=start;i<start+10;i++){
+  const row=document.createElement('div'),label=document.createElement('b');
+  row.className='row';row.setAttribute('role','group');row.setAttribute('aria-label','Question '+(i+1));
+  label.textContent=i+1;row.append(label);
+  for(const c of letters){
+   const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-label','Q'+(i+1)+' '+c);
+   b.setAttribute('aria-pressed',String(c===state.answers[i]));b.disabled=state.review;
+   b.onclick=()=>{
+    state.answers[i]=state.answers[i]===c?'':c;
+    row.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===state.answers[i])));
+    summary();save();
+   };
+   row.append(b);
+  }
+  if(state.review){
+   const feedback=document.createElement('output'),a=state.answers[i],key=keys[series][i];
+   feedback.className=!a?'blank':a===key?'right':'wrong';
+   feedback.textContent=(!a?'Blank':a===key?'✓ Correct':'✗ Incorrect')+' · Key '+key;
+   row.append(feedback);
+  }
+  list.append(row);
+ }
+ summary();save();
+}
+function go(block){state.block=block;render();$('paper').scrollIntoView({block:'start'})}
+try{
+ const response=await fetch('data/quizzes/tnusrb-si-2025-tamil-c.json',{cache:'no-store'});
+ if(!response.ok)throw Error();
+ const data=await response.json();keys=data.keys;
+ if(data.id!=='tnusrb-si-2025-tamil-c'||data.keyAudit?.matchedCells!==400||!letters.every(l=>/^[A-D]{100}$/.test(keys[l])))throw Error();
+ for(let i=0;i<10;i++)$('range').add(new Option((10*i+1)+'–'+(10*i+10),String(i)));
+ try{
+  const last=localStorage.getItem('ce:tnusrb-si-2025:tet:v1:last');
+  if(letters.includes(last))$('series').value=last;
+ }catch{}
+ $('series').onchange=choose;
+ $('range').onchange=()=>go(Number($('range').value));
+ $('prev').onclick=()=>go(state.block-1);$('next').onclick=()=>go(state.block+1);
+ $('compare').onclick=()=>{state.review=!state.review;render();if(state.review)$('score').scrollIntoView({block:'center'})};
+ $('reset').onclick=()=>{if(confirm('Clear all saved answers for Series '+series+'?')){attempts.set(series,fresh());choose()}};
+ $('paper').style.scrollMarginTop='145px';
+ $('app').hidden=false;$('loading').hidden=true;choose();
+}catch{$('loading').textContent='The answer key could not be verified. Refresh to retry.'}
+})();
+</script>
+</body></html>

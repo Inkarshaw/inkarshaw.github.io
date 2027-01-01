@@ -29,6 +29,8 @@ return [...map.values()].sort((a,b)=>a.exam.localeCompare(b.exam)||b.year-a.year
 
 function archiveKey(e){return e.category+'|'+e.exam+'|'+e.year}
 function coveredByTyped(e){
+if(e.category==='TNUSRB'&&e.exam==='SI (Taluk / AR)'&&e.year===2019)
+ return entries.some(x=>x.id==='tnusrb-si-2020-open-c-typed'&&x.year===2020);
 return entries.some(x=>x.exam===e.category&&x.year===e.year&&
  ((x.categoryName&&x.categoryName===e.exam)||
  (e.category==='UPSC'&&e.exam==='NDA / NA'&&x.paper.startsWith('NDA / NA '))||
@@ -83,8 +85,8 @@ if(partial)$('stats').append(element('span','',partial+' incomplete'));
 function element(tag,className,txt){const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el}
 function render(){
 const q=$('search').value.trim().toLowerCase(),board=$('examFilter').value,coverage=$('coverageFilter').value,year=$('yearFilter').value;
-const yearOK=e=>year==='all'||String(e.year)===year;
-const selected=entries.filter(e=>(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage===e.type||(coverage==='text'&&(!e.booklet||e.questionText)))&&(!q||[e.exam,e.paper,String(e.year),e.level,e.notice,e.paper.includes('General Ability Test')?'GAT':'',e.paper.includes('Mathematics')?'Maths':''].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year||a.exam.localeCompare(b.exam)||a.paper.localeCompare(b.paper));
+const yearOK=e=>year==='all'||String(e.year)===year||(year==='2019'&&e.id==='tnusrb-si-2020-open-c-typed');
+const selected=entries.filter(e=>(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage===e.type||(coverage==='adapted'&&e.id==='tnusrb-pc-2008-gk-study')||(coverage==='text'&&(!e.booklet||e.questionText)))&&(!q||[e.exam,e.paper,String(e.year),e.level,e.notice,e.paper.includes('General Ability Test')?'GAT':'',e.paper.includes('Mathematics')?'Maths':''].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year||a.exam.localeCompare(b.exam)||a.paper.localeCompare(b.paper));
 const selectedAdapted=adapted.filter(e=>(coverage==='adapted'||!entries.some(q=>q.exam===e.exam&&q.year===e.year&&e.paper.startsWith(q.exam+' '+q.paper.split(' · ')[0])))&&(board==='all'||board===e.exam)&&yearOK(e)&&(coverage==='all'||coverage==='adapted'||coverage==='text')&&(!q||[e.exam,e.paper,String(e.year),'adapted'].join(' ').toLowerCase().includes(q)));
 const selectedDrafts=machineDrafts.filter(e=>(board==='all'||board===e.category)&&yearOK(e)&&
  (coverage==='all'||coverage==='partial'||coverage==='text')&&
@@ -106,6 +108,10 @@ if(e.id==='tnusrb-si-2015-open-a-typed'){const old=element('a','official-link','
 if(e.id==='tnusrb-si-2020-open-c-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2020-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2022-open-a-typed'){const old=element('a','official-link','Previous Series C attempt');old.href='tnusrb-si-2022-quiz.html';card.append(old)}
 if(e.id==='tnusrb-si-2025-open-series-b'&&e.link==='tnusrb-si-2025-revised-quiz.html'){const old=element('a','official-link','Previous preliminary practice attempt');old.href='tnusrb-si-2025-quiz.html';card.append(old)}
+if(e.id==='tnusrb-si-2025-tamil-c'){
+ const checker=element('a','official-link','Check a printed booklet · 100 answers');
+ checker.href='tnusrb-si-2025-tamil-check.html';card.append(checker);
+}
 const original=groupPapers.get(e.id)||e.pdf;
 const sections=sectionSources.get(e.link);
 if(sections?.length){
@@ -264,6 +270,13 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
     if(card){entries.push({...card,type:'booklet'});links.add(row.link)}
     continue;
    }
+   if(row.id==='tnusrb-pc-2008-gk-study'&&row.exam==='TNUSRB'&&row.year===2008&&row.pdf==='https://drive.google.com/file/d/1A9APonZkeYpD8gVhhl7O5g2d7OyJre3A/view?usp=sharing'&&
+      row.partial&&row.questionText&&row.booklet&&row.fullCount===80&&row.total===50&&row.scorable===50&&
+      row.keyKind==='editorial'&&/^[ABCD]{50}$/.test(row.key)&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
+    const [card]=pyqPapers([row]);
+    if(card){entries.push({...card,type:'partial'});links.add(row.link)}
+    continue;
+   }
    // A fully visually transcribed Tamil eligibility paper, separate from the SI main exam.
    if(row.id==='tnusrb-si-2022-tamil-a-typed'&&row.exam==='TNUSRB'&&row.year===2022&&row.series==='A'&&row.questionText===true&&row.booklet===true&&row.total===100&&row.scorable===100&&!row.partial&&/^[ABCD]{100}$/.test(row.key)&&row.pdf==='https://www.freshersnow.com/wp-content/uploads/2025/04/TNUSRB-SI-Exam-Tamil-Eligibility-Test-Questions-Paper-2022.pdf'&&row.link==='pyq-booklet.html?paper='+row.id&&!links.has(row.link)){
     const [card]=pyqPapers([row]);
@@ -329,6 +342,7 @@ if(!entries.length&&!adapted.length&&!archive.length&&!machineDrafts.length)thro
   }
   machineDrafts=machineDrafts.filter(d=>!resolved.has(d.file));
  }
+ if(new URLSearchParams(location.search).get('exam')==='TNUSRB')$('examFilter').value='TNUSRB';
  refreshYears();render();
  const failed=results.filter(x=>x.status==='rejected').length;
  $('dataNotice').textContent=failed?'Some PYQ feeds could not be loaded; available records are still shown.':'';
