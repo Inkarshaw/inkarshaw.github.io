@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   window.CDRDevicesFactory = function(ctx){
-    const {$,state,learnTacFromRecords,updateTacStatus,ensureRemoteTacMatches,aggregateDevices,fmtInt,escapeHtml,dtFmt,imeiStructure,resolveDevice}=ctx;
+    const {$,state,imeiKey,learnTacFromRecords,updateTacStatus,ensureRemoteTacMatches,aggregateDevices,fmtInt,escapeHtml,dtFmt,imeiStructure,resolveDevice}=ctx;
   function analyzeIdentifiers(data=state.filtered){
     const byMsisdn=new Map(),byImsi=new Map(),byImei=new Map(),events=[],transitionsBySubject=new Map();
     const ensure=(map,key,base)=>{let x=map.get(key);if(!x){x=base();map.set(key,x);}return x;};
@@ -75,6 +75,11 @@
     })).sort((a,b)=>a.subject.localeCompare(b.subject,undefined,{numeric:true}));
   }
 
+  function movementButton(value){
+    const imei=imeiKey(value);
+    return imei ? `<button type="button" class="btn secondary small no-print imei-map-btn" data-movement-imei="${imei}" aria-label="Movement map for IMEI ${imei}" title="View this IMEI across mobile numbers and SIMs">Movement map</button>` : '';
+  }
+
   function renderDeviceUsageSummary(data){
     const box=$('deviceUsageSummary');if(!box)return;
     const subjects=buildSubjectDeviceUsage(data);
@@ -82,7 +87,7 @@
     box.innerHTML=subjects.map(x=>{
       const deviceLines=x.devices.length?x.devices.map(d=>{
         const info=resolveDevice(d.imei),model=[info.manufacturer,info.model].filter(Boolean).join(' ')||'Unknown model';
-        return `<div class="device-usage-row"><div class="device-usage-id"><b>IMEI</b> ${escapeHtml(d.imei)} <span class="device-model">(${escapeHtml(model)})</span></div><div class="device-usage-range"><span><b>From</b> ${escapeHtml(dtFmt(d.first)||'—')}</span><span><b>To</b> ${escapeHtml(dtFmt(d.last)||'—')}</span></div></div>`;
+        return `<div class="device-usage-row"><div class="device-usage-id"><b>IMEI</b> ${escapeHtml(d.imei)} <span class="device-model">(${escapeHtml(model)})</span> ${movementButton(d.imei)}</div><div class="device-usage-range"><span><b>From</b> ${escapeHtml(dtFmt(d.first)||'—')}</span><span><b>To</b> ${escapeHtml(dtFmt(d.last)||'—')}</span></div></div>`;
       }).join(''):'<div class="tiny">No IMEI recorded.</div>';
       const simLines=x.sims.length?x.sims.map((s,i)=>`<div class="device-usage-row"><div class="device-usage-id"><b>IMSI</b> ${escapeHtml(s.imsi)} <span class="device-model">(SIM ${i+1})</span></div><div class="device-usage-range"><span><b>From</b> ${escapeHtml(dtFmt(s.first)||'—')}</span><span><b>To</b> ${escapeHtml(dtFmt(s.last)||'—')}</span></div></div>`).join(''):'<div class="tiny">No IMSI recorded.</div>';
       return `<div class="device-usage-card">
@@ -102,7 +107,7 @@
     renderDeviceUsageSummary(data);
     const uniqueSubjects=new Set(data.map(r=>r.cdrNo).filter(Boolean)).size,uniqueImsi=A.byImsi.size,uniqueImei=A.byImei.size;
     $('identifierSummary').innerHTML=`<div class="kpis"><div class="kpi"><div class="v">${fmtInt(uniqueSubjects)}</div><div class="l">MSISDN / subjects</div></div><div class="kpi"><div class="v">${fmtInt(uniqueImsi)}</div><div class="l">Unique IMSI</div></div><div class="kpi"><div class="v">${fmtInt(uniqueImei)}</div><div class="l">Unique IMEI</div></div><div class="kpi"><div class="v">${fmtInt(A.msisdnNewImsi.length)}</div><div class="l">MSISDN with multiple IMSIs</div></div><div class="kpi"><div class="v">${fmtInt(A.imsiNewImei.length)}</div><div class="l">IMSI with multiple IMEIs</div></div><div class="kpi"><div class="v">${fmtInt(A.imeiMultiImsi.length)}</div><div class="l">IMEI with multiple IMSIs</div></div></div>`;
-    $('resolvedDeviceTable').innerHTML=`<thead><tr><th>IMEI</th><th>TAC</th><th>Manufacturer</th><th>Model</th><th>IMSI</th><th>Lookup status</th><th>Records</th><th>First</th><th>Last</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${escapeHtml(x.imei||'—')}</td><td>${escapeHtml(x.tac||'—')}</td><td>${escapeHtml(x.manufacturer||'—')}</td><td class="details">${escapeHtml(x.model||'—')}</td><td>${escapeHtml(x.imsi||'—')}</td><td>${escapeHtml(x.lookupStatus||'Unknown TAC')}</td><td class="num">${fmtInt(x.records)}</td><td>${dtFmt(x.first)}</td><td>${dtFmt(x.last)}</td></tr>`).join('')}</tbody>`;
+    $('resolvedDeviceTable').innerHTML=`<thead><tr><th>IMEI</th><th>TAC</th><th>Manufacturer</th><th>Model</th><th>IMSI</th><th>Lookup status</th><th>Records</th><th>First</th><th>Last</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${escapeHtml(x.imei||'—')} ${movementButton(x.imei)}</td><td>${escapeHtml(x.tac||'—')}</td><td>${escapeHtml(x.manufacturer||'—')}</td><td class="details">${escapeHtml(x.model||'—')}</td><td>${escapeHtml(x.imsi||'—')}</td><td>${escapeHtml(x.lookupStatus||'Unknown TAC')}</td><td class="num">${fmtInt(x.records)}</td><td>${dtFmt(x.first)}</td><td>${dtFmt(x.last)}</td></tr>`).join('')}</tbody>`;
     const uniqueImeis=[...new Set(data.map(r=>r.imei).filter(Boolean))];
     $('imeiStructureTable').innerHTML=`<thead><tr><th>IMEI / IMEISV</th><th>TAC</th><th>Serial</th><th>Check digit / SVN</th><th>IMEI validity</th><th>Resolved device</th></tr></thead><tbody>${uniqueImeis.map(imei=>{const s=imeiStructure(imei),d=resolveDevice(imei);return `<tr><td>${escapeHtml(imei)}</td><td>${escapeHtml(s.tac||'—')}</td><td>${escapeHtml(s.serial||'—')}</td><td>${escapeHtml(s.checkDigit?('CD '+s.checkDigit):s.svn?('SVN '+s.svn):'—')}</td><td>${s.luhn===true?'<span class="goodtext">Valid</span>':s.luhn===false?'<span class="warntext">Invalid</span>':'—'}</td><td class="details">${escapeHtml([d.manufacturer,d.model].filter(Boolean).join(' ')||'Unknown TAC')}</td></tr>`}).join('')}</tbody>`;
 
@@ -115,7 +120,7 @@
 
     $('imsiCrossCdrTable').innerHTML=`<thead><tr><th>IMSI</th><th>Subject/MSISDN</th><th>IMEI(s)</th><th>Files</th><th>Records</th><th>Interpretation</th></tr></thead><tbody>${A.imsiCrossCdr.slice(0,300).map(x=>`<tr><td>${escapeHtml(x.imsi)}</td><td class="details">${escapeHtml([...x.msisdns].join(', ')||'—')}</td><td class="details">${escapeHtml([...x.imeis].join(', ')||'—')}</td><td>${fmtInt(x.files.size)}</td><td>${fmtInt(x.records)}</td><td class="details">${x.msisdns.size>1?'Same IMSI appears under multiple subject numbers — possible subscription linkage':'Same IMSI appears across multiple imported files'}</td></tr>`).join('')}</tbody>`;
 
-    $('imeiMultiImsiTable').innerHTML=`<thead><tr><th>IMEI</th><th>IMSI(s)</th><th>Subject/MSISDN</th><th>Device</th><th>Records</th><th>Interpretation</th></tr></thead><tbody>${A.imeiMultiImsi.slice(0,300).map(x=>`<tr><td>${escapeHtml(x.imei)}</td><td class="details">${escapeHtml([...x.imsis].join(', '))}</td><td class="details">${escapeHtml([...x.msisdns].join(', ')||'—')}</td><td class="details">${escapeHtml(([resolveDevice(x.imei).manufacturer,resolveDevice(x.imei).model].filter(Boolean).join(' ')||x.device||'—'))}</td><td>${fmtInt(x.records)}</td><td>Multiple SIM/subscription identities observed with the same handset identifier</td></tr>`).join('')}</tbody>`;
+    $('imeiMultiImsiTable').innerHTML=`<thead><tr><th>IMEI</th><th>IMSI(s)</th><th>Subject/MSISDN</th><th>Device</th><th>Records</th><th>Interpretation</th></tr></thead><tbody>${A.imeiMultiImsi.slice(0,300).map(x=>`<tr><td>${escapeHtml(x.imei)} ${movementButton(x.imei)}</td><td class="details">${escapeHtml([...x.imsis].join(', '))}</td><td class="details">${escapeHtml([...x.msisdns].join(', ')||'—')}</td><td class="details">${escapeHtml(([resolveDevice(x.imei).manufacturer,resolveDevice(x.imei).model].filter(Boolean).join(' ')||x.device||'—'))}</td><td>${fmtInt(x.records)}</td><td>Multiple SIM/subscription identities observed with the same handset identifier</td></tr>`).join('')}</tbody>`;
 
     const imeis=[...A.byImei.keys()].slice(0,25),imsis=[...A.byImsi.keys()].slice(0,25),pair={};
     for(const r of data){if(!r.imei||!r.imsi)continue;pair[r.imei+'|'+r.imsi]=(pair[r.imei+'|'+r.imsi]||0)+1;}

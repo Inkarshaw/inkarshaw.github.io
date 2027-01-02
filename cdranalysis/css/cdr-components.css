@@ -114,3 +114,43 @@
     #dashHourValues .dashboard-hour-row{cursor:pointer}
     #dashHourValues .dashboard-hour-row:hover td,#dashHourValues .dashboard-hour-row:focus td{background:#eef4ff}
     #dashHourValues .dashboard-hour-row:focus{outline:2px solid var(--brand);outline-offset:-2px}
+
+    /* Handset movement controls and number / SIM key */
+    .imei-map-btn{margin:3px 0 3px 6px;white-space:nowrap;vertical-align:middle}
+    #devices .imei-map-btn{color:#c4f5ff;border-color:#348ba7;font-size:.8125rem}
+    #devices td:has(.imei-map-btn){max-width:none}
+    .movement-filters .subtoolbar{margin:0}
+    .movement-filters .field{flex:1 1 200px;min-width:0}
+    .movement-filters .field select{min-height:46px;font-variant-numeric:tabular-nums}
+    .movement-filters .field label,.movement-filters .field select,#movementScopeHint,#movementPlaybackLabel{font-size:.875rem}
+    #movementScopeHint,#movementPlaybackLabel{line-height:1.45;color:#b3cfda;overflow-wrap:anywhere}
+    #movementClear{margin-top:22px;min-height:44px}
+    #movementMap.no-mapped-visits,#movementDateError[hidden],#movementDeviceSummary[hidden]{display:none}
+    #movementSummary{margin-top:12px}
+    #movementDeviceSummary{scroll-margin-top:84px;border:1px solid var(--line);background:var(--panel2,#fff);border-radius:12px;padding:14px;margin:10px 0 14px;font-size:.875rem;font-variant-numeric:tabular-nums}
+    #movementDeviceSummary .imei-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;justify-content:space-between}
+    #movementDeviceSummary strong{font-size:1.0625rem;overflow-wrap:anywhere}
+    #movementDeviceSummary ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;max-height:160px;overflow:auto}
+    #movementDeviceSummary li{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+    #movementDeviceSummary li span{overflow-wrap:anywhere}
+    #movementDeviceSummary li i{height:10px;width:10px;border-radius:50%;flex:none}
+    #movementDeviceSummary li b{white-space:nowrap;color:#b8dfea}
+    #movementDeviceSummary .warntext{margin-top:8px}
+    #movement .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+    #movement .kpi .v{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+    #movement .kpi .l{color:#96b9ca}
+    #movement .playbar .btn:disabled{opacity:.55;cursor:default}
+    #movement .movement-map-actions{flex-wrap:wrap}
+    @media(max-width:700px){
+      #movement .panel-title{align-items:flex-start;flex-direction:column}
+      #movement .field{min-width:0;max-width:100%;flex:1 1 100%}
+      #movementClear{margin:0 0 8px}
+      #movement .movement-map-actions{justify-content:flex-start;max-width:100%;font-size:.875rem}
+      #movement .movement-map-actions .btn{flex:1 1 auto}
+      #movementPlaybackLabel{flex:1 1 100%}
+      #movement .movement-popup{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    }
+    @media print{
+      #movementDeviceSummary,#movementDeviceSummary li b,#movementDeviceSummary .warntext{color:#111;background:white}
+      #movementDeviceSummary ul{overflow:visible;max-height:none}
+    }

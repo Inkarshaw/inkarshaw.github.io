@@ -13,6 +13,12 @@
     caseName:['case'], circle:['circle'], operator:['operator'], lrn:['lrn'], callForward:['callforward','call forward'], location:['location','map','map link']
   };
   const normalize = s => String(s ?? '').toLowerCase().replace(/[\n\r]+/g,' ').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
+  // Compare the entire recorded identifier as text, including leading zeros.
+  // A 14-digit body, a 15-digit IMEI and a 16-digit IMEISV remain distinct.
+  function imeiKey(value){
+    const key=String(value??'').trim().replace(/[\s-]/g,'');
+    return /^\d{14,16}$/.test(key)&&!/^0+$/.test(key)?key:'';
+  }
   const escapeHtml = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmtInt = n => Number(n||0).toLocaleString('en-IN');
   const fmtDur = sec => {sec=Number(sec)||0; const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=Math.floor(sec%60); return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`;};
@@ -84,7 +90,7 @@
 
 
   window.CDRCore={
-    $,state,FIELDS,normalize,escapeHtml,fmtInt,fmtDur,dateFmt,dtFmt,val,stableKey,localDateKey,
+    $,state,FIELDS,normalize,imeiKey,escapeHtml,fmtInt,fmtDur,dateFmt,dtFmt,val,stableKey,localDateKey,
     haversineKm,percentile,incidentDateTime,escAttr,showStatus,renderFileList,renderImportHealth,uniq,fillSelect,
     sortData,typePill,safeName,duplicateSignature,uniqueRecords,analysisRecords,rebuildIndexes,getIndex,audit,sourceDateParts,sourceMinutes,sourceHour,sourceWeekday,sourceTimezoneOffsetMinutes,dateFromSourceParts
   };

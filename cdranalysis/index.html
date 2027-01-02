@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/cdranalysis/vendor/leaflet.css" />
   <script src="/cdranalysis/vendor/leaflet.js"></script>
   <script src="/cdranalysis/vendor/leaflet-heat.js"></script>
-  <link rel="stylesheet" href="/cdranalysis/css/cdr-components.css?v=83" />
+  <link rel="stylesheet" href="/cdranalysis/css/cdr-components.css?v=84" />
   <link rel="stylesheet" href="/cdranalysis/css/nexus-ui.css" />
   <link rel="stylesheet" href="/cdranalysis/css/multinumber-scope.css?v=1" />
   <link rel="stylesheet" href="/cdranalysis/css/event-type-multiselect.css?v=1" />
@@ -98,7 +98,7 @@
         <div class="field"><label>Time to</label><input type="time" id="timeTo" /></div>
       </div>
       <div class="field"><label>Event type</label><div class="cdr-event-mount" data-event-scope="global"></div><select id="callType" hidden aria-hidden="true"><option value="">All event types</option></select></div>
-      <div class="field"><label>IMEI</label><input id="imei" /></div>
+      <div class="field"><label for="imei">IMEI</label><input id="imei" placeholder="Digits or = for exact match" /></div>
       <div class="field"><label>IMSI</label><input id="imsi" /></div>
       <div class="checks">
         <label class="check"><input type="checkbox" id="callsOnly"> Calls only</label>
@@ -442,34 +442,44 @@
         <div id="contactDayMatrix" style="margin-top:18px"></div>
       </div></section>
       <section id="movement" class="view hidden">
+        <div class="panel no-print view-scope-toolbar movement-filters">
+          <div class="subtoolbar">
+            <div class="field"><label for="movementImei">IMEI / handset</label><select id="movementImei"><option value="">All IMEIs</option></select></div>
+            <div class="field"><label for="movementCdr">Mobile number / MSISDN</label><select id="movementCdr"><option value="">All subjects</option></select></div>
+            <div class="field cdr-event-field"><label>Event type</label><div class="cdr-event-mount" data-event-scope="global"></div></div>
+            <button type="button" class="btn secondary small" id="movementClear">Clear selection</button>
+          </div>
+          <div id="movementScopeHint"></div>
+        </div>
         <div class="panel">
           <div class="panel-title"><h2>Movement / tower timeline</h2><span class="muted">Chronological tower associations from CDR events</span></div>
-          <div class="notice">Tower association is an investigative lead, not proof of exact physical location. Distance and rate calculations are between recorded tower coordinates and should be corroborated independently.</div>
+          <div class="notice">This map shows recorded cell towers. The lines connect observations in time order. Distances and speeds are estimates between towers.</div>
           <div class="subtoolbar">
-            <div class="field"><label>CDR / subject</label><select id="movementCdr"><option value="">Select subject</option></select></div>
-            <div class="field"><label>From date</label><input type="date" id="movementDateFrom" /></div>
-            <div class="field"><label>To date</label><input type="date" id="movementDateTo" /></div>
-            <div class="field"><label>Merge same tower within (min)</label><input type="number" id="movementMergeMins" min="0" max="1440" value="30" /></div>
-            <div class="field"><label>Density overlay</label><select id="movementHeatMode"><option value="off">Off</option><option value="all">All</option><option value="day">Day</option><option value="night">Night</option><option value="incident">Incident window</option></select></div>
+            <div class="field"><label for="movementDateFrom">From date</label><input type="date" id="movementDateFrom" /></div>
+            <div class="field"><label for="movementDateTo">To date</label><input type="date" id="movementDateTo" /></div>
+            <div class="field"><label for="movementMergeMins">Merge same tower within (min)</label><input type="number" id="movementMergeMins" min="0" max="1440" value="30" /></div>
+            <div class="field"><label for="movementHeatMode">Density overlay</label><select id="movementHeatMode"><option value="off">Off</option><option value="all">All</option><option value="day">Day</option><option value="night">Night</option><option value="incident">Incident window</option></select></div>
             <label class="check"><input type="checkbox" id="mapPrivacyMode"> Map Privacy Mode (no external tiles)</label>
             <button class="btn secondary small" id="movementRefreshBtn">Refresh</button>
           </div>
-          <div id="movementSummary"></div>
+          <div id="movementDateError" role="alert" class="notice" hidden>Choose a start date on or before the end date.</div>
+          <div id="movementDeviceSummary" aria-live="polite" hidden></div>
           <div class="playbar no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
             <button class="btn secondary small" id="movementPlayBtn">▶ Play</button>
             <button class="btn secondary small" id="movementPrevBtn">◀ Previous</button>
             <button class="btn secondary small" id="movementNextBtn">Next ▶</button>
             <select id="movementSpeed" title="Playback speed" style="padding:6px 8px;border-radius:7px"><option value="700">0.5×</option><option value="350" selected>1×</option><option value="180">2×</option><option value="90">4×</option></select>
-            <input type="range" id="movementSlider" min="0" max="0" value="0" style="flex:1;min-width:180px">
+            <input aria-label="Mapped visit" type="range" id="movementSlider" min="0" max="0" value="0" style="flex:1;min-width:180px">
             <span class="tiny" id="movementPlaybackLabel">No movement selected</span>
           </div>
-          <div class="panel" style="margin-top:12px"><div class="panel-title"><div><h2>Movement map</h2><span class="tiny">Chronological tower associations • repeated visits grouped at the same tower</span></div><div class="movement-map-actions no-print"><label style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="movementShowArrows" checked> Direction arrows</label><label style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="movementShowCounts" checked> Tower counts</label><button class="btn secondary small" id="movementFitBtn">Fit route</button><button class="btn secondary small" id="movementStartBtn">Start</button><button class="btn secondary small" id="movementEndBtn">End</button></div></div><div id="movementMap"><div class="map-empty">Select a subject/date range with tower coordinates to display movement.</div></div><div id="movementMapStatus" class="metric-row" style="margin-top:8px"></div><div class="movement-map-legend"><span><i class="movement-map-line"></i>➜ Tower sequence (earlier to later)</span><span><i class="movement-map-dot tower"></i>Tower / visit (number = CDR events)</span><span><i class="movement-map-dot start"></i>Start</span><span><i class="movement-map-dot end"></i>End</span></div><div class="tiny" style="margin-top:8px">Dashed lines connect recorded tower coordinates in time order; arrows show the direction of the recorded sequence for a single subject. Zoom in to reveal arrows on short links. Repeated visits and co-located cells are grouped into one marker; the count shows CDR events within the current selection, not distinct visits. Tap a marker for grouped visits and cell details. These are tower associations, not the actual road travelled or precise handset location.</div></div>
+          <div class="panel" style="margin-top:12px"><div class="panel-title"><div><h2>Movement map</h2><span class="tiny">Chronological tower associations • repeated visits grouped at the same tower</span></div><div class="movement-map-actions no-print"><label style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="movementShowArrows" checked> Direction arrows</label><label style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="movementShowCounts" checked> Tower counts</label><button class="btn secondary small" id="movementFitBtn">Fit route</button><button class="btn secondary small" id="movementStartBtn">Start</button><button class="btn secondary small" id="movementEndBtn">End</button></div></div><div id="movementMap"><div class="map-empty">Select an IMEI or mobile number with recorded tower coordinates.</div></div><div id="movementMapStatus" class="metric-row" style="margin-top:8px"></div><div class="movement-map-legend"><span><i class="movement-map-line"></i>➜ Tower sequence (earlier to later)</span><span><i class="movement-map-dot tower"></i>Tower / visit (number = CDR events)</span><span><i class="movement-map-dot start"></i>Start</span><span><i class="movement-map-dot end"></i>End</span></div><div class="tiny" style="margin-top:8px">Arrows follow recorded tower times for a single number or selected IMEI. Zoom in to see short links. Tap a marker to review visits. The count includes all selected events at that location. Tower coordinates cannot establish the exact handset location, route or user.</div></div>
+          <div id="movementSummary"></div>
           <h3>Tower stay analysis</h3><div class="tablewrap" style="margin-top:8px"><table class="table" id="towerStayTable"></table></div>
           <h3>Night stay analysis</h3>
           <div class="notice">Groups nighttime CDR events into overnight windows using the current <b>Night from / Night to</b> settings. “Main recorded night tower” means the tower with the most recorded events for that subject-night; it does not prove continuous presence or an overnight stay.</div>
           <div id="nightStaySummary"></div>
           <div class="tablewrap" style="margin-top:8px"><table class="table" id="nightStayTable"></table></div>
-          <div class="tablewrap" style="margin-top:12px"><table class="table" id="movementTable"></table></div>
+          <h3>Movement timeline</h3><div class="tablewrap" style="margin-top:12px"><table class="table" id="movementTable"></table></div>
         </div>
       </section>
 
@@ -586,10 +596,10 @@
   </div>
 </div>
 
-<script src="/cdranalysis/js/core.js?v=77"></script>
+<script src="/cdranalysis/js/core.js?v=84"></script>
 <script src="/cdranalysis/js/identity.js"></script>
 <script src="/cdranalysis/js/parser.js?v=79"></script>
-<script src="/cdranalysis/js/filters.js?v=78"></script>
+<script src="/cdranalysis/js/filters.js?v=84"></script>
 <script src="/cdranalysis/js/dashboard.js?v=71"></script>
 <script src="/cdranalysis/js/records.js"></script>
 <script src="/cdranalysis/js/excelview.js?v=68"></script>
@@ -597,23 +607,23 @@
 <script src="/cdranalysis/js/contacts-extras.js?v=77"></script>
 <script src="/cdranalysis/js/contacts.js?v=77"></script>
 <script src="/cdranalysis/js/locations.js"></script>
-<script src="/cdranalysis/js/devices.js?v=70"></script>
-<script src="/cdranalysis/js/movement.js?v=76"></script>
+<script src="/cdranalysis/js/devices.js?v=84"></script>
+<script src="/cdranalysis/js/movement.js?v=84"></script>
 <script src="/cdranalysis/js/network.js?v=75"></script>
 <script src="/cdranalysis/js/linkanalysis.js?v=66"></script>
-<script src="/cdranalysis/js/analysis.js?v=69"></script>
-<script src="/cdranalysis/js/reports.js"></script>
-<script src="/cdranalysis/js/workspace.js?v=76"></script>
+<script src="/cdranalysis/js/analysis.js?v=84"></script>
+<script src="/cdranalysis/js/reports.js?v=84"></script>
+<script src="/cdranalysis/js/workspace.js?v=84"></script>
 <script src="/cdranalysis/js/case.js"></script>
 <script src="/cdranalysis/js/router.js?v=65"></script>
-<script src="/cdranalysis/js/ui.js?v=74"></script>
-<script src="/cdranalysis/js/app.js?v=78"></script>
+<script src="/cdranalysis/js/ui.js?v=84"></script>
+<script src="/cdranalysis/js/app.js?v=84"></script>
 <script src="/cdranalysis/js/event-type-multiselect.js?v=2"></script>
 <script src="/cdranalysis/js/event-common-contacts.js?v=78"></script>
 <script src="/cdranalysis/js/multinumber-scope.js?v=3"></script>
 <script src="/cdranalysis/js/multinumber-events.js?v=3"></script>
 <script src="/cdranalysis/js/relationship.js?v=76"></script>
-<script src="/cdranalysis/js/diagnostics.js?v=76"></script>
+<script src="/cdranalysis/js/diagnostics.js?v=84"></script>
 <script src="/cdranalysis/js/investigation-leads.js"></script>
 </body>
 </html>

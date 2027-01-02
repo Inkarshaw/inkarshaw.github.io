@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const {
-    $,state,FIELDS,normalize,escapeHtml,fmtInt,fmtDur,dateFmt,dtFmt,val,stableKey,localDateKey,
+    $,state,FIELDS,normalize,imeiKey,escapeHtml,fmtInt,fmtDur,dateFmt,dtFmt,val,stableKey,localDateKey,
     haversineKm,percentile,incidentDateTime,escAttr,showStatus,renderFileList,uniq,fillSelect,
     sortData,typePill,safeName,duplicateSignature,uniqueRecords,analysisRecords,rebuildIndexes,getIndex,audit,dateFromSourceParts
   }=window.CDRCore;
@@ -127,7 +127,7 @@
   parserModule?.bind();
 
   filtersModule=window.CDRFiltersFactory?.({
-    $,state,normalize,contactLabel,contactTag,escAttr,escapeHtml,fillSelect,fmtInt,isServiceSender,
+    $,state,normalize,imeiKey,contactLabel,contactTag,escAttr,escapeHtml,fillSelect,fmtInt,isServiceSender,
     renderAll,timeMins,uniq,analysisRecords,rebuildIndexes,audit
   })||null;
   filtersModule?.bind();
@@ -161,12 +161,13 @@
   locationsModule?.bind();
 
   devicesModule=window.CDRDevicesFactory?.({
-    $,state,learnTacFromRecords,updateTacStatus,ensureRemoteTacMatches,aggregateDevices,fmtInt,escapeHtml,dtFmt,imeiStructure,resolveDevice
+    $,state,imeiKey,learnTacFromRecords,updateTacStatus,ensureRemoteTacMatches,aggregateDevices,fmtInt,escapeHtml,dtFmt,imeiStructure,resolveDevice
   })||null;
 
   movementModule=window.CDRMovementFactory?.({
     $,state,localDateKey,haversineKm,fmtInt,fmtDur,dtFmt,dateFmt,escapeHtml,escAttr,mapLink,newChart,
-    incidentDateTime,contactLabel,showStatus,timeMins,withinNight
+    incidentDateTime,contactLabel,showStatus,timeMins,withinNight,imeiKey,fillSelect,uniq,switchTab,setSubjectEventScope,
+    recordsForImei:filtersModule?.recordsForImei
   })||null;
   movementModule?.bind();
 
@@ -191,7 +192,7 @@
   reportsModule=window.CDRReportsFactory?.({
     $,state,dtFmt,contactLabel,aggregateContacts,aggregateLocations,aggregateDevices,
     contactTag,serviceSenderType,imeiStructure,resolveDevice,analyzeIdentifiers,
-    smsSenderIntelligence,smsAnalysisSnapshot,movementRows,colocationEpisodes,incidentDateTime,showStatus,
+    smsSenderIntelligence,smsAnalysisSnapshot,movementRows,nightStayAnalysis:movementModule?.nightStayAnalysis,colocationEpisodes,incidentDateTime,showStatus,
     safeName,buildLeads,escapeHtml,fmtInt,fmtDur,localDateKey
   })||null;
 

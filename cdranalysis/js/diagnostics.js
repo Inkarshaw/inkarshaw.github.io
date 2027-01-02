@@ -34,7 +34,7 @@
   function runFunctional(){
     const base=run(),core=window.CDRCore,state=core?.state,checks=[...base.checks];
     if(!state||!core){return {...base,ok:false,failed:[...base.failed,{type:'functional',name:'Core state unavailable',ok:false}]};}
-    const ids=['q','dateFrom','dateTo','timeFrom','timeTo','bparty','durMin','durMax','callType','cdrNo','sourceFile','movementCdr','movementDateFrom','movementDateTo','smsIntelCdr','smsIntelFrom','smsIntelTo','relationshipA','relationshipB','relationshipFrom','relationshipTo','relationshipEvent'];
+    const ids=['q','dateFrom','dateTo','timeFrom','timeTo','bparty','durMin','durMax','callType','cdrNo','sourceFile','movementImei','movementCdr','movementDateFrom','movementDateTo','smsIntelCdr','smsIntelFrom','smsIntelTo','relationshipA','relationshipB','relationshipFrom','relationshipTo','relationshipEvent'];
     const dom={};for(const id of ids){const el=document.getElementById(id);if(el)dom[id]=el.value;}
     const checksDom=['callsOnly','smsOnly','nightOnly','weekendOnly','excludeServiceSenders','relationshipNightOnly'];const domChecks={};for(const id of checksDom){const el=document.getElementById(id);if(el)domChecks[id]=el.checked;}
     const backup={records:state.records,filtered:state.filtered,files:state.files,analysisMode:state.analysisMode,sourceTimezone:state.sourceTimezone,indexes:state.indexes,chronology:state.chronology,exactIncidentRange:state.exactIncidentRange,page:state.page,globalEventTypes:new Set(state.globalEventTypes||[])};
