@@ -238,7 +238,27 @@ async function historical(){
   }
  }
  assert.equal(checked,1070);assert.equal(excluded,61);
- assert.equal(prepare(bank('tnusrb-si-2015-open-a-typed')),null);
+ const id15='tnusrb-si-2015-open-a-typed',source=bank(id15),secondary=prepare(source);
+ const sheet15=source.questions.map(q=>q.publishedSecondaryKey);
+ const all=secondary(sheet15);
+ assert.equal(all.matched,139);assert.equal(all.extra,15);assert.equal(all.blanks,0);
+ assert.equal(secondary(Array(140).fill(null)).blanks,139);
+ assert.equal(secondary(sheet15.slice(1)),null);
+ sheet15[29]='A';assert.equal(secondary(sheet15).matched,139);
+ source.questions[29].publishedSecondaryKey='D';assert.equal(prepare(source),null);
+ const session=await quiz(id15),view=session.$;
+ assert.equal(view('historicalKey').childElementCount,0);
+ view('question').querySelectorAll('button').find(b=>b.value==='C').click();
+ view('finish').click();
+ assert.match(view('summary').textContent,/125 graded/);
+ assert.match(view('historicalKey').children[0].textContent,/1 \/ 139 matches/);
+ const lines=view('historicalKey').querySelectorAll('li').map(el=>el.textContent);
+ assert.ok(lines.some(line=>line.includes('Q30 · Blank · Practice D · Secondary unavailable')));
+ assert.ok(lines.some(line=>line.includes('Q40 · Blank · Practice excluded · Secondary A')));
+ assert.ok(lines.some(line=>line.includes('Q8 · Blank · Practice C · Secondary D')));
+ const resumed=await quiz(id15,session.store);
+ assert.equal(resumed.$('historicalKey').querySelectorAll('li').length,lines.length);
+ console.log('PASS 2015 secondary table · 139 letters · '+lines.length+' differences and exclusions');
  console.log('PASS Historical comparisons · 7 papers · '+checked+' responses · '+excluded+' exclusions kept separate.');
 }
 async function navigation(){

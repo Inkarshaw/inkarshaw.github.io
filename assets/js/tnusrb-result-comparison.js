@@ -13,7 +13,32 @@
  const conflicts=new Map([[119,'C'],[128,'B'],[144,'A']]);
  const normalize=k=>k==='ALL'||k==='All Correct'?'ABCD':
   typeof k==='string'&&/^[A-D](?:\/[A-D]){0,3}$/.test(k)?k.replaceAll('/',''):'';
+ // The 2015 table is a secondary source only. Keep it out of final-key scoring.
+ function secondaryTable(bank){
+  if(bank.series!=='A'||bank.questions?.length!==140)return null;
+  const rows=[];
+  for(const [i,q] of bank.questions.entries()){
+   const key=q?.publishedSecondaryKey;
+   if(q?.number!==i+1||(i===29?key!==null:typeof key!=='string'||!lettersOnly(key))||
+      !Array.isArray(q.acceptedAnswers)||!q.acceptedAnswers.every(lettersOnly)||
+      q.scoreEligible!==Boolean(q.acceptedAnswers.length))return null;
+   rows.push({number:q.number,key,practice:q.acceptedAnswers.join(' or '),excluded:!q.scoreEligible,
+    differs:!key||!q.scoreEligible||q.acceptedAnswers.length!==1||q.acceptedAnswers[0]!==key});
+  }
+  if(rows.filter(r=>r.excluded).length!==15)return null;
+  return answers=>{
+   if(!Array.isArray(answers)||answers.length!==140||!Array.from(answers).every(a=>a===null||lettersOnly(a)))return null;
+   const available=rows.filter(r=>r.key);
+   const hits=available.filter(r=>answers[r.number-1]===r.key);
+   return {secondary:true,matched:hits.length,available:available.length,
+    blanks:available.filter(r=>!answers[r.number-1]).length,
+    extra:hits.filter(r=>r.excluded).length,
+    review:rows.filter(r=>r.differs).map(r=>({...r,answer:answers[r.number-1]}))};
+  };
+ }
+ function lettersOnly(value){return typeof value==='string'&&/^[A-D]$/.test(value)}
  function prepare(bank){
+  if(bank?.id==='tnusrb-si-2015-open-a-typed')return secondaryTable(bank);
   const spec=sources.get(bank?.id);
   if(!spec)return null;
   const [series,size,graded,field]=spec;
@@ -51,9 +76,26 @@
   if(box.childElementCount&&!box.hidden)return;
   const result=compare(answers);
   if(!result)return;
+  const node=(name,text)=>{const el=document.createElement(name);el.textContent=text;return el};
+  if(result.secondary){
+   const heading=node('strong','2015 Series A · Secondary key · '+result.matched+' / '+result.available+' matches');
+   const summary=node('p','Q30 is missing from the secondary table. Among the other 139 questions, '+result.blanks+
+    ' were blank. '+result.extra+' of the 15 excluded responses matched. Your practice grade is unchanged.');
+   const details=document.createElement('details');
+   details.append(node('summary','Compare excluded questions and key differences ('+result.review.length+')'));
+   details.append(node('p','This table is unofficial. A match only means you chose the same letter as the table.'));
+   const list=document.createElement('ul');
+   for(const r of result.review){
+    list.append(node('li','Q'+r.number+' · '+(r.answer?'You chose '+r.answer:'Blank')+
+     ' · Practice '+(r.practice||'excluded')+' · Secondary '+(r.key||'unavailable')));
+   }
+   details.append(list);
+   box.replaceChildren(heading,summary,details);box.hidden=false;
+   return;
+  }
   const {series,size,police,first,second,extra,blank,review}=result;
   const marks=hits=>(hits/2).toFixed(1)+' / '+size/2;
-  const node=(name,text)=>{const el=document.createElement(name);el.textContent=text;return el};
+
   const describe=key=>key==='ABCD'?'Any A–D':key.split('').join(' or ');
   const heading=node('strong',police?'Unofficial · Booklet key '+marks(first)+' · Separate key '+marks(second):'Full key comparison (unofficial) · '+marks(first));
   const summary=node('p','Series '+series+' · '+size+' questions · '+first+(first===1?' match':' matches')+(police?' in booklet':'')+' · '+blank+' blank · '+extra+' of '+review.length+' excluded questions matched.');
