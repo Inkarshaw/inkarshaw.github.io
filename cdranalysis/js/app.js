@@ -167,7 +167,7 @@
   movementModule=window.CDRMovementFactory?.({
     $,state,localDateKey,haversineKm,fmtInt,fmtDur,dtFmt,dateFmt,escapeHtml,escAttr,mapLink,newChart,
     incidentDateTime,contactLabel,showStatus,timeMins,withinNight,imeiKey,fillSelect,uniq,switchTab,setSubjectEventScope,
-    recordsForImei:filtersModule?.recordsForImei
+    recordsForImeis:filtersModule?.recordsForImeis
   })||null;
   movementModule?.bind();
 

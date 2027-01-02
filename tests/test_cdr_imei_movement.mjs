@@ -18,7 +18,7 @@ const core = window.CDRCore;
 const {$, state, imeiKey} = core;
 const {timeMins} = window.CDRParserFactory(core);
 const filters = window.CDRFiltersFactory({...core, timeMins});
-const {movementRows, nightStayAnalysis} = window.CDRMovementFactory({...core, ...filters, timeMins});
+const {movementRows, nightStayAnalysis, routeParts} = window.CDRMovementFactory({...core, ...filters, timeMins});
 const device = '001234560000001';
 const other = '001234560000002';
 assert.equal(imeiKey('00123456-0000001'), device);
@@ -76,4 +76,46 @@ $('movementDateFrom').value = '';
 $('movementImei').value = '';
 assert.equal(movementRows().length, 1);
 assert.equal(+movementRows()[0].start, +state.filtered[0].dt);
-console.log('IMEI movement checks passed');
+
+// The first two devices share a number, SIM, timestamps and the first tower.
+// They then appear at different locations, while a third loses coordinates.
+const third='001234560000003';
+state.records = [
+  record(10, {imei:other, firstCellId:'B', lat:13.10}),
+  record(0), record(0, {imei:other}), record(0, {imei:'00123456-0000001'}),
+  record(1, {imei:third, firstCellId:'T', lat:13.11}), record(2),
+  record(4, {imei:third, firstCellId:'U', lat:null}),
+  record(5, {imei:third, firstCellId:'V', lat:13.12}),
+  record(6, {...second, firstCellId:'C', lat:13.09}),
+  record(8, {imei:device+'9', firstCellId:'X'})
+];
+state.analysisMode = 'unique';
+assert.equal(core.analysisRecords().length, 9);
+$('movementDateTo').value = '';
+$('movementImei').value = [device,other,device,'000000000000000'].join(',');
+assert.deepEqual(Array.from(core.movementImeis()), [device,other]);
+const twoRows = Array.from(movementRows());
+assert.deepEqual(twoRows.map(r=>r.imei),[device,other,device,other]);
+assert.deepEqual(twoRows.map(r=>r.events),[2,1,1,1]);
+assert.deepEqual(twoRows.map(r=>r.nextMinutes),[4,10,null,null]);
+assert.equal(twoRows[0].nextDistance,core.haversineKm(twoRows[0],twoRows[2]));
+assert.equal(twoRows[1].nextDistance,core.haversineKm(twoRows[1],twoRows[3]));
+assert.equal(nightStayAnalysis().rows.length,3);
+assert.equal(nightStayAnalysis().totalEvents,5);
+$('movementImei').value = [device,other,third].join(',');
+const threeRows = Array.from(movementRows());
+assert.deepEqual(threeRows.map(r=>r.cellId),['A','A','T','U','V','C','B']);
+const {paths,arrows} = routeParts(threeRows);
+assert.equal(paths.length,2);
+assert.deepEqual(Array.from(paths,p=>Array.from(p.line,x=>x[0])),[[13.08,13.09],[13.08,13.10]]);
+assert.deepEqual(Array.from(arrows,a=>[a.from[0],a.to[0]]),[[13.08,13.09],[13.08,13.10]]);
+assert.equal(nightStayAnalysis().rows.length,4);
+$('movementCdr').value = second.cdrNo;
+assert.deepEqual(Array.from(movementRows(),r=>r.imei),[device]);
+$('movementCdr').value = '';
+$('sourceFile').value = 'b.csv';
+assert.deepEqual(Array.from(movementRows(),r=>r.cellId),['C']);
+$('sourceFile').value = '';
+$('movementImei').value = other;
+assert.deepEqual(Array.from(movementRows(),r=>r.cellId),['A','B']);
+console.log('Single and multiple IMEI movement checks passed');

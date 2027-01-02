@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   window.CDRMovementFactory = function(ctx){
-    const {$,state,localDateKey,haversineKm,fmtInt,fmtDur,dtFmt,dateFmt,escapeHtml,escAttr,mapLink,incidentDateTime,showStatus,timeMins,withinNight,imeiKey,fillSelect,uniq,switchTab,setSubjectEventScope,recordsForImei}=ctx;
+    const {$,state,localDateKey,haversineKm,fmtInt,fmtDur,dtFmt,dateFmt,escapeHtml,escAttr,mapLink,incidentDateTime,showStatus,timeMins,withinNight,imeiKey,fillSelect,uniq,switchTab,setSubjectEventScope,recordsForImeis}=ctx;
     let movementMap=null, movementLayer=null, movementHeatLayer=null, movementTileLayer=null, movementCanvasRenderer=null;
     let movementArrowLayer=null, movementArrowSegments=[];
     let movementTowerCounts=[];
@@ -21,96 +21,195 @@
     return (!range.from||d>=range.from)&&(!range.to||d<=range.to);
   }
 
-  // Keep a device query local to Movement, even when a single number is selected elsewhere.
-  function selectedImei(){return imeiKey($('movementImei')?.value);}
+  // Device filters are local to Movement, independent of the sidebar identity fields.
+  const {movementImeis,chooseMovementImeis}=window.CDRCore;
   function subjectFor(r,imei){
     const number=String(r.cdrNo||'').trim();
-    // An IMEI report may repeat the queried IMEI as the target or filename.
+    // The target may contain an equipment or SIM identifier instead of a phone number.
     return imei&&(imeiKey(number)===imei||number===r.imsi)?'':number;
   }
-  function setMovementImei(imei){
+  function setMovementImei(value){
     state.smsMovementFocus=null;
-    $('movementImei').value=imei;
+    chooseMovementImeis(value);
     $('movementCdr').value='';
-    if(!imei){
+    if(!$('movementImei').value){
       fillSelect('movementCdr',uniq('cdrNo'),'All subjects');
       $('movementCdr').value=$('cdrNo')?.value||'';
     }
   }
-  function movementSelection(){
-    const imei=selectedImei(),subject=$('movementCdr')?.value||'',range=movementDateRange();
-    const base=imei?recordsForImei(imei):state.filtered;
-    const records=subject?base.filter(r=>subjectFor(r,imei)===subject):base;
-    const events=records.filter(r=>movementDateMatch(r,range)).sort((a,b)=>a.dt-b.dt);
-    return {imei,subject,range,records,events};
+  function showDeviceMap(value){
+    setMovementImei(value);
+    switchTab('movement');
+    requestAnimationFrame(()=>$('movementDeviceSummary').scrollIntoView({block:'start'}));
+  }
+  function bindComparison(){
+    const dialog=$('imeiCompareDialog'),search=$('imeiCompareSearch'),list=$('imeiCompareList');
+    const apply=$('imeiCompareApply'),all=$('imeiCompareAll');
+    let choices=[],selected=new Set();
+    function update(){
+      $('imeiCompareCount').textContent=fmtInt(selected.size)+' selected';
+      apply.disabled=!selected.size;
+      $('imeiCompareNone').disabled=!selected.size;
+      all.disabled=!list.querySelector('input:not(:checked)');
+    }
+    function draw(){
+      const query=search.value.trim().replace(/[\s-]/g,'');
+      const matches=choices.filter(x=>!query||x.imei.includes(query)||x.numbers.some(n=>n.includes(query)));
+      all.textContent=query?'Select matches':'Select all';
+      list.innerHTML=matches.map(x=>
+        `<label class="imei-option">
+          <input type="checkbox" value="${x.imei}" ${selected.has(x.imei)?'checked':''}>
+          <span><strong>${x.imei}</strong><small>${escapeHtml(x.numbers.join(' · ')||'Number unavailable')}</small></span>
+          <small>${fmtInt(x.count)} ${x.count===1?'event':'events'}</small>
+        </label>`).join('')||`<p>${choices.length?'No matching IMEIs.':'Load CDRs with IMEIs to compare handsets.'}</p>`;
+      list.scrollTop=0;
+      update();
+    }
+    function open(){
+      stopMovementPlayback();
+      const items=new Map();
+      for(const r of state.records){
+        const imei=imeiKey(r.imei);
+        if(!imei)continue;
+        if(!items.has(imei))items.set(imei,{imei,numbers:new Set(),count:0});
+        const entry=items.get(imei),number=subjectFor(r,imei);
+        entry.count++;
+        if(number)entry.numbers.add(number);
+      }
+      choices=[...items.values()].map(x=>({...x,numbers:[...x.numbers].sort()})).sort((a,b)=>a.imei.localeCompare(b.imei));
+      selected=new Set(movementImeis().filter(id=>items.has(id)));
+      search.value='';
+      draw();
+      dialog.showModal();
+    }
+    $('devicesCompare').onclick=$('movementCompare').onclick=open;
+    $('movementDeviceSummary').addEventListener('click',e=>{if(e.target.closest('[data-edit-imeis]'))open();});
+    list.onchange=e=>{
+      if(e.target.checked)selected.add(e.target.value);
+      else selected.delete(e.target.value);
+      update();
+    };
+    search.oninput=draw;
+    all.onclick=()=>{
+      for(const el of list.querySelectorAll('input')){el.checked=true;selected.add(el.value);}
+      update();
+    };
+    $('imeiCompareNone').onclick=()=>{selected.clear();draw();};
+    $('imeiCompareCancel').onclick=()=>dialog.close();
+    apply.onclick=()=>{
+      if(!selected.size)return;
+      const ids=[...selected];
+      dialog.close();
+      showDeviceMap(ids);
+    };
+    dialog.onclose=()=>{if(dialog.open)return;list.replaceChildren();choices=[];selected.clear();search.value='';};
   }
 
+  function movementSelection(){
+    const ids=movementImeis(),devices=new Set(ids),byDevice=devices.size>0,multi=devices.size>1;
+    const subject=$('movementCdr')?.value||'',range=movementDateRange();
+    const base=byDevice?recordsForImeis(devices):state.filtered;
+    const records=subject?base.filter(r=>subjectFor(r,byDevice?imeiKey(r.imei):'')===subject):base;
+    const events=records.filter(r=>movementDateMatch(r,range)).sort((a,b)=>a.dt-b.dt);
+    return {devices,byDevice,multi,subject,range,records,events};
+  }
+  // A single chronological timeline can contain several independent routes.
+  function tracksByImei(rows){
+    const tracks=new Map();
+    for(const row of rows){
+      if(!tracks.has(row.imei))tracks.set(row.imei,[]);
+      tracks.get(row.imei).push(row);
+    }
+    return tracks;
+  }
   function movementRows(scope=movementSelection()){
     const gap=Math.max(0,Number($('movementMergeMins')?.value??30))*60000;
-    const out=[];
+    const out=[],previous=new Map();
     for(const r of scope.events){
+      const imei=scope.byDevice?imeiKey(r.imei):'';
       const lat=r.lat==null||r.lat===''?null:Number(r.lat),lng=r.lng==null||r.lng===''?null:Number(r.lng);
       const mapped=validCoords({lat,lng});
       const cell=r.firstCellId||r.firstAddress||(mapped?[lat,lng].join(','):'');
-      if(!cell&&!scope.imei)continue;
+      if(!cell&&!imei)continue;
       const key=cell?[r.operator,cell].filter(Boolean).join('|'):'';
-      const last=out[out.length-1],subject=subjectFor(r,scope.imei),imsi=String(r.imsi||'').trim();
-      // A change of SIM or number must remain visible even at the same tower.
+      const last=previous.get(imei),subject=subjectFor(r,imei),imsi=String(r.imsi||'').trim();
+      // Interleaved records from a different handset cannot merge or split this visit.
       const samePair=last&&last.subject===subject&&last.imsi===imsi;
       const samePosition=last&&last.lat===(mapped?lat:null)&&last.lng===(mapped?lng:null);
-      if(key&&last?.key===key&&r.dt-last.end<=gap&&(!scope.imei||(samePair&&samePosition))){
+      if(key&&last?.key===key&&r.dt-last.end<=gap&&(!imei||(samePair&&samePosition))){
         last.end=r.dt;last.events++;last.duration+=r.duration||0;
         if(r.bparty)last.contacts.add(r.bparty);
         if(subject)last.cdrs.add(subject);
         if(mapped){last.lat=lat;last.lng=lng;}
         continue;
       }
-      out.push({key,cellId:r.firstCellId||'',address:r.firstAddress||'',start:r.dt,end:r.dt,
+      const visit={key,cellId:r.firstCellId||'',address:r.firstAddress||'',start:r.dt,end:r.dt,
         events:1,duration:r.duration||0,contacts:new Set(r.bparty?[r.bparty]:[]),
         lat:mapped?lat:null,lng:mapped?lng:null,cdrs:new Set(subject?[subject]:[]),
-        imei:scope.imei,subject,imsi});
-    }
-    for(let i=0;i<out.length;i++){
-      const a=out[i],b=out[i+1];
-      a.nextDistance=b&&(!scope.imei||linkTowers(a,b))?haversineKm(a,b):null;
-      a.nextMinutes=b?Math.max(0,(b.start-a.end)/60000):null;
-      a.towerRate=a.nextDistance!=null&&a.nextMinutes>0?a.nextDistance/(a.nextMinutes/60):null;
+        imei,subject,imsi,nextDistance:null,nextMinutes:null,towerRate:null};
+      if(last){
+        last.nextDistance=!imei||linkTowers(last,visit)?haversineKm(last,visit):null;
+        last.nextMinutes=Math.max(0,(visit.start-last.end)/60000);
+        if(last.nextDistance!=null&&last.nextMinutes>0)last.towerRate=last.nextDistance/(last.nextMinutes/60);
+      }
+      previous.set(imei,visit);
+      out.push(visit);
     }
     return out;
   }
 
   const pairLabel=x=>[x.subject||'Number unavailable',x.imsi?'IMSI '+x.imsi:'IMSI unavailable'].join(' · ');
+  const visitLabel=x=>(x.deviceNo?'IMEI '+x.imei+' · ':'')+pairLabel(x);
+  const routeColor=i=>['#22d3ee','#ff8a42','#bd92ff','#4ade80','#ff709e','#facc15','#75a7ff'][i]||`hsl(${(i*137.508)%360},86%,66%)`;
+  const compareButton=label=>`<button type="button" data-edit-imeis class="btn small secondary no-print" aria-haspopup="dialog">${label}</button>`;
   function renderDeviceScope(scope,rows){
     const box=$('movementDeviceSummary'),hint=$('movementScopeHint');
-    $('movementClear').textContent=scope.imei?'Clear IMEI':'Clear subject/event';
-    box.hidden=!scope.imei;
+    $('movementClear').textContent=scope.multi?'Clear IMEIs':scope.byDevice?'Clear IMEI':'Clear subject/event';
+    $('movement').classList.toggle('comparing-imeis',scope.multi);
+    $('movementStartBtn').textContent=scope.multi?'First visit':'Start';
+    $('movementEndBtn').textContent=scope.multi?'Last visit':'End';
+    $('multiMapLegend').hidden=!scope.multi;
+    box.hidden=!scope.byDevice;
     box.replaceChildren();
-    hint.textContent=scope.imei
+    hint.textContent=scope.byDevice
       ?'This map ignores the sidebar number, IMEI and IMSI filters. Other filters still apply.'
-      :'Choose an IMEI to see its tower history across mobile numbers and SIMs.';
-    if(!scope.imei)return;
+      :'Choose one IMEI or use Compare IMEIs to view several handsets together.';
+    if(!scope.byDevice)return;
     const numbers=new Set(),sims=new Set(),pairs=new Map();
-    const palette=['#22d3ee','#c4a2ff','#facc15','#4ade80','#f472b6','#fb923c','#93c5fd'];
+    const devices=new Map([...scope.devices].map((id,i)=>[id,{index:i+1,color:routeColor(i),mapped:0,total:0,pairs:new Map()}]));
     let mapped=0;
     for(const row of rows){
       if(row.subject)numbers.add(row.subject);
       if(row.imsi)sims.add(row.imsi);
-      const label=pairLabel(row);
-      if(!pairs.has(label))pairs.set(label,{color:palette[pairs.size%palette.length],count:0});
-      const pair=pairs.get(label);
-      pair.count+=row.events;row.color=pair.color;
-      if(validCoords(row))mapped+=row.events;
+      const device=devices.get(row.imei),label=pairLabel(row);
+      device.total+=row.events;
+      if(validCoords(row)){mapped+=row.events;device.mapped+=row.events;}
+      if(scope.multi){
+        row.color=device.color;row.deviceNo=device.index;
+        device.pairs.set(label,(device.pairs.get(label)||0)+row.events);
+      }else{
+        if(!pairs.has(label))pairs.set(label,{color:routeColor(pairs.size),count:0});
+        const pair=pairs.get(label);
+        pair.count+=row.events;row.color=pair.color;
+      }
     }
     const total=scope.events.length;
-    const chips=[...pairs].map(([label,pair])=>
-      `<li><i style="background:${pair.color}" aria-hidden="true"></i><span>${escapeHtml(label)}</span> <b>× ${fmtInt(pair.count)}</b></li>`).join('');
-    const warning=!scope.range.valid?'':!total?'No dated events match this IMEI and the current filters. Check the dates, source file and event type.'
+    const warning=!scope.range.valid?'':!total?'No dated events match the selection. Check the dates, source file and event type.'
       :!mapped?'No usable tower coordinates. Check the timeline below or import a CDR with tower latitude and longitude.'
       :mapped<total?fmtInt(total-mapped)+(total-mapped===1?' event has':' events have')+' no usable coordinates. See the timeline below.':'';
-    box.innerHTML=`<div class="imei-heading"><strong>IMEI ${scope.imei}</strong>
-      <span>${fmtInt(numbers.size)} mobile number${numbers.size===1?'':'s'} · ${fmtInt(sims.size)} IMSI${sims.size===1?'':'s'} · ${fmtInt(mapped)} of ${fmtInt(total)} events mapped</span></div>
+    const title=scope.multi?fmtInt(devices.size)+' IMEIs':'IMEI '+scope.devices.values().next().value;
+    const chips=scope.multi?[...devices].map(([id,d])=>
+      `<li class="device-track"><span class="track-number" style="background:${d.color}">${d.index}</span>
+      <div><b>${id}</b> <small>${d.total?fmtInt(d.mapped)+' of '+fmtInt(d.total)+' mapped':'No matching events'}</small>
+      ${[...d.pairs].map(([label,count])=>`<span>${escapeHtml(label)} × ${fmtInt(count)}</span>`).join('')}</div></li>`).join('')
+      :[...pairs].map(([label,pair])=>
+      `<li><i style="background:${pair.color}" aria-hidden="true"></i><span>${escapeHtml(label)}</span> <b>× ${fmtInt(pair.count)}</b></li>`).join('');
+    box.innerHTML=`<div class="imei-heading"><strong>${title}</strong>
+      <span>${fmtInt(numbers.size)} mobile number${numbers.size===1?'':'s'} · ${fmtInt(sims.size)} IMSI${sims.size===1?'':'s'} · ${fmtInt(mapped)} of ${fmtInt(total)} events mapped</span>
+      ${compareButton(scope.multi?'Edit IMEIs':'Compare IMEIs')}</div>
       ${chips?`<ul>${chips}</ul>`:''}${warning?`<div class="warntext">${warning}</div>`:''}`;
   }
+
 
   function addMovementTiles(){
     if(!movementMap||movementTileLayer)return;
@@ -123,26 +222,75 @@
     wireTiles(movementTileLayer);movementTileLayer.addTo(movementMap);
   }
 
-  // Draw screen-sized chevrons on accepted chronological tower links.
-  // Reproject on zoom so arrows stay readable; no new network requests.
+  // Build each route independently. Missing coordinates break only that device's route.
+  function routeParts(rows){
+    const paths=[],arrows=[];
+    let breaks=0;
+    for(const visits of tracksByImei(rows).values()){
+      const seen=new Set();
+      let previous=null,line=[];
+      const color=visits[0].deviceNo?visits[0].color:'#18d9ff';
+      function flush(){if(line.length>1)paths.push({line,color,deviceNo:visits[0].deviceNo});line=[];}
+      for(const current of visits){
+        if(!validCoords(current)){flush();previous=null;continue;}
+        const to=[current.lat,current.lng];
+        if(previous){
+          if(!linkTowers(previous,current)){flush();breaks++;}
+          else if(+current.start>+previous.end){
+            const from=[previous.lat,previous.lng],key=from.join(',')+'>'+to.join(',');
+            if((from[0]!==to[0]||from[1]!==to[1])&&!seen.has(key)){
+              seen.add(key);arrows.push({from,to,color});
+            }
+          }
+        }
+        line.push(to);previous=current;
+      }
+      flush();
+    }
+    return {paths,arrows,breaks};
+  }
+  // Draw screen-sized chevrons on accepted chronological links, recalculated on zoom.
   function redrawMovementArrows(){
     if(!movementMap||!movementArrowLayer)return;
     movementArrowLayer.clearLayers();
     if($('movementShowArrows')?.checked===false||!movementArrowSegments.length)return;
-    const chevrons=[];
-    for(const [from,to] of movementArrowSegments){
+    const byColor=new Map();
+    for(const {from,to,color} of movementArrowSegments){
       const a=movementMap.latLngToLayerPoint(from),b=movementMap.latLngToLayerPoint(to);
       const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
-      if(length<36)continue; // Avoid covering nearby tower markers; zoom in to reveal.
+      if(length<36)continue;
       const ux=dx/length,uy=dy/length,tx=a.x+dx*.62,ty=a.y+dy*.62;
       const wing=side=>movementMap.layerPointToLatLng(L.point(tx-ux*9-side*uy*5.5,ty-uy*9+side*ux*5.5));
-      chevrons.push([wing(1),movementMap.layerPointToLatLng(L.point(tx,ty)),wing(-1)]);
+      if(!byColor.has(color))byColor.set(color,[]);
+      byColor.get(color).push([wing(1),movementMap.layerPointToLatLng(L.point(tx,ty)),wing(-1)]);
     }
-    if(!chevrons.length)return;
     const style={pane:'movementRoutePane',interactive:false,lineCap:'round',lineJoin:'round',opacity:1};
-    L.polyline(chevrons,{...style,weight:5,color:'#083344'}).addTo(movementArrowLayer);
-    L.polyline(chevrons,{...style,weight:2.5,color:'#67e8f9'}).addTo(movementArrowLayer);
+    for(const [color,chevrons] of byColor){
+      L.polyline(chevrons,{...style,weight:5.5,color:'#092038'}).addTo(movementArrowLayer);
+      L.polyline(chevrons,{...style,weight:2.5,color}).addTo(movementArrowLayer);
+    }
   }
+
+  const towerPosition=x=>x.lat.toFixed(4)+','+x.lng.toFixed(4);
+  function labelDeviceEndpoints(visits,layer){
+    const positions=new Map();
+    function add(row,caption){
+      const key=towerPosition(row);
+      if(!positions.has(key))positions.set(key,{at:[row.lat,row.lng],labels:[]});
+      positions.get(key).labels.push(`<span style="color:${row.color}">${row.deviceNo} ${caption}</span>`);
+    }
+    for(const route of tracksByImei(visits).values()){
+      const start=route[0],end=route.at(-1);
+      if(towerPosition(start)===towerPosition(end))add(start,'Start / End');
+      else{add(start,'Start');add(end,'End');}
+    }
+    for(const {at,labels} of positions.values()){
+      const text=labels.slice(0,3).join('<br>')+(labels.length>3?'<br>+ '+fmtInt(labels.length-3)+' more':'');
+      L.tooltip({permanent:true,direction:'top',offset:[0,-10],className:'movement-endpoint-label'})
+        .setLatLng(at).setContent(text).addTo(layer);
+    }
+  }
+
 
   function redrawMovementTowerCounts(){
     const visible=$('movementShowCounts')?.checked!==false;
@@ -227,44 +375,32 @@
       return;
     }
 
-    // Straight lines represent tower coordinate associations, never a road route.
-    // Do not connect missing coordinates, gaps over 12h, or implausible jumps.
-    let track=[],breaks=0;
-    // Direction arrows across numbers require one explicitly selected equipment identifier.
-    const subjects=new Set(scope.events.filter(r=>r.firstCellId||r.firstAddress).map(r=>r.cdrNo||''));
-    const showSubjectDirection=!!scope.imei||!!scope.subject||(subjects.size===1&&!subjects.has(''));
-    const seenDirections=new Set();
+    const subjects=new Set(scope.byDevice?[]:scope.events.map(r=>r.cdrNo||''));
+    const showRoutes=scope.byDevice||!!scope.subject||(subjects.size===1&&!subjects.has(''));
+    const {paths,arrows,breaks}=routeParts(showRoutes?rows:[]);
     movementArrowLayer=L.layerGroup().addTo(movementLayer);
-    const flushTrack=()=>{if(track.length>1)L.polyline(track,{pane:'movementRoutePane',weight:2.5,opacity:.7,dashArray:'5,7',color:'#18d9ff',interactive:false}).addTo(movementLayer);track=[];};
-    for(let i=0;i<rows.length;i++){
-      const current=rows[i];
-      if(!showSubjectDirection||!validCoords(current)){flushTrack();continue;}
-      if(i>0){
-        const previous=rows[i-1];
-        if(!linkTowers(previous,current)){flushTrack();breaks++;}
-        else if(+current.start>+previous.end){
-          const from=[previous.lat,previous.lng],to=[current.lat,current.lng];
-          const key=from.join(',')+'>'+to.join(',');
-          if((from[0]!==to[0]||from[1]!==to[1])&&!seenDirections.has(key)){
-            seenDirections.add(key);movementArrowSegments.push([from,to]);
-          }
-        }
-      }
-      track.push([Number(current.lat),Number(current.lng)]);
+    movementArrowSegments=arrows;
+    for(const {line,color,deviceNo} of paths){
+      const style={pane:'movementRoutePane',interactive:false,dashArray:'6,6',dashOffset:deviceNo&&deviceNo%2===0?'6':'0'};
+      if(scope.multi)L.polyline(line,{...style,weight:5,opacity:.75,color:'#092038'}).addTo(movementLayer);
+      L.polyline(line,{...style,weight:scope.multi?3:2.5,opacity:scope.multi?1:.75,color,className:'movement-path'}).addTo(movementLayer);
     }
-    flushTrack();
     redrawMovementArrows();
-    if(!showSubjectDirection&&$('movementMapStatus'))$('movementMapStatus').innerHTML+='<span class="metric-chip">Choose one number or IMEI to show the tower sequence</span>';
-    if(breaks&&$('movementMapStatus'))$('movementMapStatus').innerHTML+=`<span class="metric-chip warntext">${fmtInt(breaks)} uncertain connections hidden</span>`;
+    if(!showRoutes)$('movementMapStatus').innerHTML+='<span class="metric-chip">Choose a number or IMEIs to show tower sequences</span>';
+    if(breaks)$('movementMapStatus').innerHTML+=`<span class="metric-chip warntext">${fmtInt(breaks)} uncertain connection${breaks===1?'':'s'} hidden</span>`;
+
 
     // Group repeated visits at the same tower so markers remain readable.
     const towerGroups=new Map();
     pts.forEach(({x,i},j)=>{
-      const k=`${Number(x.lat).toFixed(4)},${Number(x.lng).toFixed(4)}`; // group co-located towers
+      const k=towerPosition(x); // group co-located towers
       let t=towerGroups.get(k);
-      if(!t)t={key:k,lat:x.lat,lng:x.lng,cellId:x.cellId,address:x.address,segments:0,events:0,first:x.start,last:x.end,contacts:new Set(),visits:[],cellEvents:new Map(),pairs:new Set()};
+      if(!t)t={key:k,lat:x.lat,lng:x.lng,cellId:x.cellId,address:x.address,segments:0,events:0,first:x.start,last:x.end,contacts:new Set(),visits:[],cellEvents:new Map(),pairs:new Set(),devices:new Map()};
       const visit={x,i,j,seq:j+1};
-      if(x.imei)t.pairs.add(pairLabel(x));
+      if(x.imei){
+        t.pairs.add(pairLabel(x));
+        t.devices.set(x.imei,(t.devices.get(x.imei)||0)+x.events);
+      }
       t.visits.push(visit);t.segments++;t.events+=x.events||0;
       const cell=x.cellId||x.address||'Unknown cell';t.cellEvents.set(cell,(t.cellEvents.get(cell)||0)+(x.events||0));
       if(x.start<t.first)t.first=x.start;if(x.end>t.last)t.last=x.end;
@@ -275,18 +411,25 @@
 
     // Small radius circle markers remain readable when tower coordinates are close.
     for(const t of towerGroups.values()){
-      const marker=L.circleMarker([t.lat,t.lng],{pane:'movementTowerPane',renderer:movementCanvasRenderer,radius:Math.min(7,4+Math.log2(1+t.segments)*.6),color:'#d9fbff',weight:1.2,fillColor:t.pairs.size>1?'#f8fafc':t.visits[0].x.color||'#17c9e8',fillOpacity:.95}).addTo(movementLayer);
+      const shared=scope.multi?t.devices.size>1:t.pairs.size>1;
+      const marker=L.circleMarker([t.lat,t.lng],{pane:'movementTowerPane',renderer:movementCanvasRenderer,radius:Math.min(7,4+Math.log2(1+t.segments)*.6),color:scope.multi?'#092038':'#d9fbff',weight:scope.multi?2:1.2,fillColor:shared?'#f8fafc':t.visits[0].x.color||'#17c9e8',fillOpacity:.95}).addTo(movementLayer);
       movementTowerCounts.push({marker,events:t.events,visits:t.segments});
       for(const v of t.visits)movementPlaybackMarkers[v.j]=marker;
-      const visits=t.visits.slice(0,15).map(v=>`#${v.seq} ${escapeHtml(dtFmt(v.x.start))}${v.x.imei?'<br>'+escapeHtml(pairLabel(v.x)):''}`).join('<br>');
+      const visits=t.visits.slice(0,15).map(v=>`#${v.seq} ${escapeHtml(dtFmt(v.x.start))}${v.x.imei?'<br>'+escapeHtml(visitLabel(v.x)):''}`).join('<br>');
+      const devices=scope.multi&&shared?[...t.devices].map(([id,count])=>`<div>IMEI ${id} × ${fmtInt(count)}</div>`).join(''):'';
+      if(devices)for(const v of t.visits)v.x.sharedDevices=devices;
       const cells=[...t.cellEvents.entries()].sort((a,b)=>b[1]-a[1]);
       const breakdown=cells.length>1?`<div><b>Grouped cells:</b><br>${cells.slice(0,15).map(([id,n])=>`${escapeHtml(id)}: ${fmtInt(n)} events`).join('<br>')}${cells.length>15?'<br>+ '+fmtInt(cells.length-15)+' more cells':''}</div>`:'';
-      marker.bindPopup(`<div class="movement-popup"><div class="movement-popup-title">${escapeHtml(cells.length>1?'Grouped tower location':t.cellId||'Tower')}</div><div><b>Address:</b> ${escapeHtml(t.address||'—')}</div><div><b>CDR events:</b> ${fmtInt(t.events)} • <b>Grouped visits:</b> ${fmtInt(t.segments)}</div>${breakdown}<div><b>First:</b> ${escapeHtml(dtFmt(t.first))} • <b>Last:</b> ${escapeHtml(dtFmt(t.last))}</div><div><b>Coordinates:</b> ${Number(t.lat).toFixed(5)}, ${Number(t.lng).toFixed(5)}</div><div class="movement-popup-visits">${visits}${t.visits.length>15?'<br>+ '+fmtInt(t.visits.length-15)+' more visits':''}</div></div>`);
+      marker.bindPopup(`<div class="movement-popup"><div class="movement-popup-title">${escapeHtml(cells.length>1?'Grouped tower location':t.cellId||'Tower')}</div><div><b>Address:</b> ${escapeHtml(t.address||'—')}</div><div><b>CDR events:</b> ${fmtInt(t.events)} • <b>Grouped visits:</b> ${fmtInt(t.segments)}</div>${devices?'<div class="movement-popup-visits">'+devices+'</div>':''}${breakdown}<div><b>First:</b> ${escapeHtml(dtFmt(t.first))} • <b>Last:</b> ${escapeHtml(dtFmt(t.last))}</div><div><b>Coordinates:</b> ${Number(t.lat).toFixed(5)}, ${Number(t.lng).toFixed(5)}</div><div class="movement-popup-visits">${visits}${t.visits.length>15?'<br>+ '+fmtInt(t.visits.length-15)+' more visits':''}</div></div>`);
     }
     redrawMovementTowerCounts();
     const firstPt=pts[0]?.x,lastPt=pts[pts.length-1]?.x;
     const sameEndpoint=firstPt&&lastPt&&Math.abs(firstPt.lat-lastPt.lat)<1e-7&&Math.abs(firstPt.lng-lastPt.lng)<1e-7;
-    if(firstPt&&sameEndpoint){
+    if(scope.multi){
+      labelDeviceEndpoints(movementPlaybackRows,movementLayer);
+      movementStartMarker=movementPlaybackMarkers[0];
+      movementEndMarker=movementPlaybackMarkers.at(-1);
+    }else if(firstPt&&sameEndpoint){
       movementStartMarker=movementEndMarker=L.circleMarker([firstPt.lat,firstPt.lng],{pane:'movementAnchorPane',radius:11,color:'#ffffff',weight:3,fillColor:'#9b7bff',fillOpacity:1}).addTo(movementLayer);
       movementStartMarker.bindTooltip('START / END',{permanent:true,direction:'top',className:'movement-endpoint-label'});
     }else{
@@ -301,12 +444,15 @@
     }
     if($('movementMapStatus'))$('movementMapStatus').innerHTML+=`<span class="metric-chip goodtext">${fmtInt(towerGroups.size)} distinct mapped tower${towerGroups.size===1?'':'s'}</span>${repeatVisits?`<span class="metric-chip">${fmtInt(repeatVisits)} repeat visit${repeatVisits===1?'':'s'} grouped</span>`:''}`;
 
-    if(scope.imei){
+    if(scope.multi){
+      const shared=[...towerGroups.values()].filter(t=>t.devices.size>1).length;
+      $('movementMapStatus').innerHTML+=`<span class="metric-chip">${fmtInt(shared)} shared tower location${shared===1?'':'s'}</span>`;
+    }else if(scope.byDevice){
       movementStartMarker?.on('click',()=>movementPlaybackMarkers[0]?.openPopup());
       if(!sameEndpoint)movementEndMarker?.on('click',()=>movementPlaybackMarkers.at(-1)?.openPopup());
     }
     const slider=$('movementSlider');if(slider){slider.max=Math.max(0,movementPlaybackRows.length-1);slider.value=0;updateMovementPlayback(0,false,false);}
-    const smsFocus=!scope.imei&&state.smsMovementFocus;
+    const smsFocus=!scope.byDevice&&state.smsMovementFocus;
     if(smsFocus&&smsFocus.at&&movementPlaybackRows.length&&(!smsFocus.subject||smsFocus.subject===($('movementCdr')?.value||''))){
       const target=+smsFocus.at;
       let best=0,bestGap=Infinity;
@@ -318,7 +464,7 @@
     movementMap.invalidateSize({pan:false});
     if(pts.length===1)movementMap.setView([pts[0].x.lat,pts[0].x.lng],15);else movementMap.fitBounds(fullBounds.pad(.08),{maxZoom:16,padding:[18,18]});
     requestAnimationFrame(()=>movementMap?.invalidateSize({pan:false}));
-    setTimeout(()=>{if(generation!==mapGeneration)return;movementMap?.invalidateSize({pan:false});if(pts.length>1)movementMap?.fitBounds(fullBounds.pad(.08),{maxZoom:16});const f=!scope.imei&&state.smsMovementFocus;if(f&&f.at&&movementPlaybackRows.length&&(!f.subject||f.subject===($('movementCdr')?.value||''))){const target=+f.at;let best=0,gapBest=Infinity;movementPlaybackRows.forEach((x,i)=>{const a=+(x.start||0),b=+(x.end||x.start||0),g=target>=a&&target<=b?0:Math.min(Math.abs(target-a),Math.abs(target-b));if(g<gapBest){gapBest=g;best=i;}});updateMovementPlayback(best,true,true);}},220);
+    setTimeout(()=>{if(generation!==mapGeneration)return;movementMap?.invalidateSize({pan:false});if(pts.length>1)movementMap?.fitBounds(fullBounds.pad(.08),{maxZoom:16});const f=!scope.byDevice&&state.smsMovementFocus;if(f&&f.at&&movementPlaybackRows.length&&(!f.subject||f.subject===($('movementCdr')?.value||''))){const target=+f.at;let best=0,gapBest=Infinity;movementPlaybackRows.forEach((x,i)=>{const a=+(x.start||0),b=+(x.end||x.start||0),g=target>=a&&target<=b?0:Math.min(Math.abs(target-a),Math.abs(target-b));if(g<gapBest){gapBest=g;best=i;}});updateMovementPlayback(best,true,true);}},220);
   }
 
   function fitMovementMap(){
@@ -331,7 +477,10 @@
     const marker=which==='end'?movementEndMarker:movementStartMarker;
     if(!movementMap||!marker)return;
     const ll=marker.getLatLng();movementMap.setView(ll,Math.max(15,movementMap.getZoom()),{animate:true});
-    marker.openTooltip?.();
+    if(movementPlaybackRows[0]?.deviceNo){
+      stopMovementPlayback();
+      updateMovementPlayback(which==='end'?movementPlaybackRows.length-1:0,true,false);
+    }else marker.openTooltip?.();
   }
 
   function updateMovementPlayback(i,openPopup=true,pan=true){
@@ -339,7 +488,7 @@
     movementPlaybackIndex=Math.max(0,Math.min(i,movementPlaybackRows.length-1));
     const r=movementPlaybackRows[movementPlaybackIndex];
     $('movementSlider').value=movementPlaybackIndex;
-    $('movementPlaybackLabel').textContent=`#${movementPlaybackIndex+1} / ${movementPlaybackRows.length} • ${dtFmt(r.start)} • ${r.address||r.cellId||'Tower'}${r.imei?' • '+pairLabel(r):''}`;
+    $('movementPlaybackLabel').textContent=`#${movementPlaybackIndex+1} / ${movementPlaybackRows.length} • ${dtFmt(r.start)} • ${r.address||r.cellId||'Tower'}${r.imei?' • '+visitLabel(r):''}`;
 
     if(movementMap){
       const grouped=movementPlaybackMarkers[movementPlaybackIndex],ll=grouped?.getLatLng?.()||L.latLng(r.lat,r.lng);
@@ -350,9 +499,10 @@
         }).addTo(movementMap);
         const el=movementPlaybackMarker.getElement?.();if(el)el.classList.add('movement-playback-pulse');
       }else movementPlaybackMarker.setLatLng(ll);
+      movementPlaybackMarker.setStyle({fillColor:r.sharedDevices?'#fff':r.deviceNo?r.color:'#ffb454',color:r.sharedDevices?r.color:'#fff'});
       const next=r.nextDistance==null?'—':r.nextDistance.toFixed(1)+' km',gap=r.nextMinutes==null?'—':Math.round(r.nextMinutes)+' min';
-      movementPlaybackMarker.bindPopup(`<div class="movement-popup"><div class="movement-popup-title">Visit #${movementPlaybackIndex+1}</div>${r.imei?'<div>'+escapeHtml(pairLabel(r))+'</div>':''}<div><b>Time:</b> ${escapeHtml(dtFmt(r.start))}${r.end&&+r.end!==+r.start?' – '+escapeHtml(dtFmt(r.end)):''}</div><div><b>Cell ID:</b> ${escapeHtml(r.cellId||'—')}</div><div><b>Tower:</b> ${escapeHtml(r.address||'—')}</div><div><b>Events:</b> ${fmtInt(r.events||0)} • <b>Next:</b> ${escapeHtml(next)} • <b>Gap:</b> ${escapeHtml(gap)}</div></div>`);
-      if(pan)movementMap.panTo(ll,{animate:true,duration:.22});
+      movementPlaybackMarker.bindPopup(`<div class="movement-popup"><div class="movement-popup-title">Visit #${movementPlaybackIndex+1}</div>${r.imei?'<div>'+escapeHtml(visitLabel(r))+'</div>':''}<div><b>Time:</b> ${escapeHtml(dtFmt(r.start))}${r.end&&+r.end!==+r.start?' – '+escapeHtml(dtFmt(r.end)):''}</div><div><b>Cell ID:</b> ${escapeHtml(r.cellId||'—')}</div><div><b>Tower:</b> ${escapeHtml(r.address||'—')}</div><div><b>Events:</b> ${fmtInt(r.events||0)} • <b>Next:</b> ${escapeHtml(next)} • <b>Gap:</b> ${escapeHtml(gap)}</div>${r.sharedDevices?'<div class="movement-popup-visits"><b>At this tower location across all visit times</b>'+r.sharedDevices+'</div>':''}</div>`);
+      if(pan)movementMap.panTo(ll,{animate:!r.deviceNo,duration:.22});
       if(openPopup)movementPlaybackMarker.openPopup();
     }
   }
@@ -407,15 +557,16 @@
   }
   function nightStayAnalysis(scope=movementSelection()){
     const start=timeMins($('nightFrom')?.value||'20:00')??1200,end=timeMins($('nightTo')?.value||'06:00')??360,wrap=start>end,range=movementDateRange();
-    const data=scope.imei?scope.events:scope.records;
+    const data=scope.byDevice?scope.events:scope.records;
     const groups=new Map();
     for(const r of data){
       if(!range.valid||!r.dt||(!r.firstCellId&&!r.firstAddress))continue;
       const mins=window.CDRCore.sourceMinutes(r.dt);if(!withinNight(mins,start,end))continue;
       let nightKey=localDateKey(r.dt);if(wrap&&mins<=end)nightKey=shiftLocalDateKey(nightKey,-1);
-      if(!scope.imei&&((range.from&&nightKey<range.from)||(range.to&&nightKey>range.to)))continue;
-      const subject=subjectFor(r,scope.imei)||'—',groupKey=subject+'|'+nightKey,towerKey=r.firstCellId||r.firstAddress;
-      let g=groups.get(groupKey);if(!g)g={subject,nightKey,events:0,first:null,last:null,towers:new Map()};
+      if(!scope.byDevice&&((range.from&&nightKey<range.from)||(range.to&&nightKey>range.to)))continue;
+      const imei=scope.byDevice?imeiKey(r.imei):'',subject=subjectFor(r,imei)||'—';
+      const groupKey=imei+'|'+subject+'|'+nightKey,towerKey=r.firstCellId||r.firstAddress;
+      let g=groups.get(groupKey);if(!g)g={imei,subject,nightKey,events:0,first:null,last:null,towers:new Map()};
       g.events++;if(!g.first||r.dt<g.first)g.first=r.dt;if(!g.last||r.dt>g.last)g.last=r.dt;
       let t=g.towers.get(towerKey);if(!t)t={key:towerKey,cellId:r.firstCellId||'',address:r.firstAddress||'',events:0,first:null,last:null};
       t.events++;if(!t.first||r.dt<t.first)t.first=r.dt;if(!t.last||r.dt>t.last)t.last=r.dt;g.towers.set(towerKey,t);groups.set(groupKey,g);
@@ -425,17 +576,23 @@
       return {...g,main,distinctTowers:g.towers.size,share:g.events?100*main.events/g.events:0};
     }).sort((a,b)=>a.nightKey.localeCompare(b.nightKey)||String(a.subject).localeCompare(String(b.subject)));
     const repeats=new Map();
-    for(const r of rows){const k=r.subject+'|'+r.main.key;repeats.set(k,(repeats.get(k)||0)+1);}
-    for(const r of rows)r.repeatedMainNights=repeats.get(r.subject+'|'+r.main.key)||0;
+    for(const r of rows){const k=r.imei+'|'+r.subject+'|'+r.main.key;repeats.set(k,(repeats.get(k)||0)+1);}
+    for(const r of rows)r.repeatedMainNights=repeats.get(r.imei+'|'+r.subject+'|'+r.main.key)||0;
     const recurring=[...rows].sort((a,b)=>b.repeatedMainNights-a.repeatedMainNights||b.main.events-a.main.events)[0]||null;
-    return {rows,start,end,wrap,recurring,totalEvents:rows.reduce((s,r)=>s+r.events,0),distinctMain:new Set(rows.map(r=>r.subject+'|'+r.main.key)).size};
+    return {rows,start,end,wrap,recurring,totalEvents:rows.reduce((s,r)=>s+r.events,0),distinctMain:new Set(rows.map(r=>r.imei+'|'+r.subject+'|'+r.main.key)).size};
   }
 
   function renderMovement(){if(!$('movementTable'))return;
     stopMovementPlayback();
     const scope=movementSelection(),range=scope.range;
-    if(scope.imei){
-      const numbers=new Set(state.records.filter(r=>imeiKey(r.imei)===scope.imei).map(r=>subjectFor(r,scope.imei)).filter(Boolean));
+    if(scope.byDevice){
+      const numbers=new Set();
+      for(const r of state.records){
+        const key=imeiKey(r.imei);
+        if(!scope.devices.has(key))continue;
+        const number=subjectFor(r,key);
+        if(number)numbers.add(number);
+      }
       if(scope.subject)numbers.add(scope.subject);
       fillSelect('movementCdr',[...numbers].sort(),'All linked numbers');
     }
@@ -448,45 +605,47 @@
       $('movementTable').innerHTML='';$('towerStayTable').innerHTML='';if($('nightStayTable'))$('nightStayTable').innerHTML='';if($('nightStaySummary'))$('nightStaySummary').innerHTML='';
       return;
     }
+    const imeiHeader=scope.multi?'<th>IMEI</th>':'';
+    const imeiCell=x=>scope.multi?`<td class="movement-device-id">${escapeHtml(x.imei)}</td>`:'';
+    const lastTime=rows.reduce((last,x)=>!last||x.end>last?x.end:last,null);
     const towers=new Set(rows.map(x=>x.key).filter(Boolean));
     const dist=rows.reduce((s,x)=>s+(x.nextDistance||0),0);
-    const smsFocus=!scope.imei&&state.smsMovementFocus&&state.smsMovementFocus.subject===scope.subject?new Date(state.smsMovementFocus.at):null;
-    $('movementSummary').innerHTML=`<div class="kpis"><div class="kpi"><div class="v">${fmtInt(rows.length)}</div><div class="l">Tower segments</div></div><div class="kpi"><div class="v">${fmtInt(towers.size)}</div><div class="l">Distinct towers</div></div><div class="kpi"><div class="v">${dist.toFixed(1)} km</div><div class="l">Tower-to-tower total</div><div class="s">Coordinate-derived, not actual route distance</div></div><div class="kpi"><div class="v">${rows.length?dtFmt(rows[0].start):'—'}</div><div class="l">First segment</div></div><div class="kpi"><div class="v">${rows.length?dtFmt(rows[rows.length-1].end):'—'}</div><div class="l">Last segment</div></div><div class="kpi"><div class="v">${range.from||range.to?(range.from||'Start')+' → '+(range.to||'End'):'All dates'}</div><div class="l">Movement date range</div></div>${smsFocus&&!isNaN(smsFocus)?`<div class="kpi"><div class="v">${dtFmt(smsFocus)}</div><div class="l">SMS time focus</div><div class="s">Nearest mapped tower segment highlighted</div></div>`:''}</div>`;
-    $('movementTable').innerHTML=`<thead><tr><th>#</th>${scope.imei?'<th>Mobile number</th><th>IMSI</th>':''}<th>Start</th><th>End</th><th>Cell ID</th><th>Tower address</th><th>Events</th><th>Contacts</th><th>Duration</th><th>Next distance</th><th>Gap</th><th>Tower-to-tower rate</th><th>Map</th></tr></thead><tbody>${rows.slice(0,3000).map((x,i)=>`<tr><td>${i+1}</td>${scope.imei?`<td>${escapeHtml(x.subject||'—')}</td><td>${escapeHtml(x.imsi||'—')}</td>`:''}<td>${dtFmt(x.start)}</td><td>${dtFmt(x.end)}</td><td>${escapeHtml(x.cellId)}</td><td class="details">${escapeHtml(x.address)}</td><td class="num">${fmtInt(x.events)}</td><td class="num">${fmtInt(x.contacts.size)}</td><td class="num">${fmtDur(x.duration)}</td><td class="num">${x.nextDistance==null?'':x.nextDistance.toFixed(1)+' km'}</td><td class="num">${x.nextMinutes==null?'':Math.round(x.nextMinutes)+' min'}</td><td class="num ${x.towerRate>250?'warntext':''}">${x.towerRate==null?'':Math.round(x.towerRate)+' km/h'}</td><td>${mapLink(x)}</td></tr>`).join('')}</tbody>`;
-    const stays=new Map();for(const x of rows){const k=x.key;if(!k)continue;let s=stays.get(k)||{cellId:x.cellId,address:x.address,segments:0,events:0,spanMs:0,first:null,last:null};s.segments++;s.events+=x.events;s.spanMs+=Math.max(0,x.end-x.start);if(!s.first||x.start<s.first)s.first=x.start;if(!s.last||x.end>s.last)s.last=x.end;stays.set(k,s);}
+    const smsFocus=!scope.byDevice&&state.smsMovementFocus&&state.smsMovementFocus.subject===scope.subject?new Date(state.smsMovementFocus.at):null;
+    $('movementSummary').innerHTML=`<div class="kpis"><div class="kpi"><div class="v">${fmtInt(rows.length)}</div><div class="l">Tower segments</div></div><div class="kpi"><div class="v">${fmtInt(towers.size)}</div><div class="l">Distinct towers</div></div><div class="kpi"><div class="v">${dist.toFixed(1)} km</div><div class="l">${scope.multi?'Sum of IMEI distances':'Tower-to-tower total'}</div><div class="s">Estimated from tower coordinates</div></div><div class="kpi"><div class="v">${rows.length?dtFmt(rows[0].start):'—'}</div><div class="l">First segment</div></div><div class="kpi"><div class="v">${rows.length?dtFmt(lastTime):'—'}</div><div class="l">Last segment</div></div><div class="kpi"><div class="v">${range.from||range.to?(range.from||'Start')+' → '+(range.to||'End'):'All dates'}</div><div class="l">Movement date range</div></div>${smsFocus&&!isNaN(smsFocus)?`<div class="kpi"><div class="v">${dtFmt(smsFocus)}</div><div class="l">SMS time focus</div><div class="s">Nearest mapped tower segment highlighted</div></div>`:''}</div>`;
+    $('movementTable').innerHTML=`<thead><tr><th>#</th>${imeiHeader}${scope.byDevice?'<th>Mobile number</th><th>IMSI</th>':''}<th>Start</th><th>End</th><th>Cell ID</th><th>Tower address</th><th>Events</th><th>Contacts</th><th>Duration</th><th>Next distance</th><th>Gap</th><th>Tower-to-tower rate</th><th>Map</th></tr></thead><tbody>${rows.slice(0,3000).map((x,i)=>`<tr><td>${i+1}</td>${imeiCell(x)}${scope.byDevice?`<td>${escapeHtml(x.subject||'—')}</td><td>${escapeHtml(x.imsi||'—')}</td>`:''}<td>${dtFmt(x.start)}</td><td>${dtFmt(x.end)}</td><td>${escapeHtml(x.cellId)}</td><td class="details">${escapeHtml(x.address)}</td><td class="num">${fmtInt(x.events)}</td><td class="num">${fmtInt(x.contacts.size)}</td><td class="num">${fmtDur(x.duration)}</td><td class="num">${x.nextDistance==null?'':x.nextDistance.toFixed(1)+' km'}</td><td class="num">${x.nextMinutes==null?'':Math.round(x.nextMinutes)+' min'}</td><td class="num ${x.towerRate>250?'warntext':''}">${x.towerRate==null?'':Math.round(x.towerRate)+' km/h'}</td><td>${mapLink(x)}</td></tr>`).join('')}</tbody>`;
+    const stays=new Map();for(const x of rows){if(!x.key)continue;const k=x.imei+'|'+x.key;let s=stays.get(k)||{imei:x.imei,cellId:x.cellId,address:x.address,segments:0,events:0,spanMs:0,first:null,last:null};s.segments++;s.events+=x.events;s.spanMs+=Math.max(0,x.end-x.start);if(!s.first||x.start<s.first)s.first=x.start;if(!s.last||x.end>s.last)s.last=x.end;stays.set(k,s);}
     const stayRows=[...stays.values()].sort((a,b)=>b.spanMs-a.spanMs||b.events-a.events);
-    $('towerStayTable').innerHTML=`<thead><tr><th>Cell ID</th><th>Tower</th><th>Segments</th><th>Events</th><th>Approx. observed span</th><th>First</th><th>Last</th></tr></thead><tbody>${stayRows.slice(0,200).map(s=>`<tr><td>${escapeHtml(s.cellId)}</td><td class="details">${escapeHtml(s.address)}</td><td>${s.segments}</td><td>${s.events}</td><td>${fmtDur(Math.round(s.spanMs/1000))}</td><td>${dtFmt(s.first)}</td><td>${dtFmt(s.last)}</td></tr>`).join('')}</tbody>`;
+    $('towerStayTable').innerHTML=`<thead><tr>${imeiHeader}<th>Cell ID</th><th>Tower</th><th>Segments</th><th>Events</th><th>Approx. observed span</th><th>First</th><th>Last</th></tr></thead><tbody>${stayRows.slice(0,200).map(s=>`<tr>${imeiCell(s)}<td>${escapeHtml(s.cellId)}</td><td class="details">${escapeHtml(s.address)}</td><td>${s.segments}</td><td>${s.events}</td><td>${fmtDur(Math.round(s.spanMs/1000))}</td><td>${dtFmt(s.first)}</td><td>${dtFmt(s.last)}</td></tr>`).join('')}</tbody>`;
 
     const night=nightStayAnalysis(scope),nightLabel=`${String(Math.floor(night.start/60)).padStart(2,'0')}:${String(night.start%60).padStart(2,'0')}–${String(Math.floor(night.end/60)).padStart(2,'0')}:${String(night.end%60).padStart(2,'0')}`;
     if($('nightStaySummary')){
       const r=night.recurring;
-      $('nightStaySummary').innerHTML=`<div class="kpis"><div class="kpi"><div class="v">${fmtInt(night.rows.length)}</div><div class="l">Subject-nights analysed</div><div class="s">${escapeHtml(nightLabel)}</div></div><div class="kpi"><div class="v">${fmtInt(night.totalEvents)}</div><div class="l">Nighttime CDR events</div></div><div class="kpi"><div class="v">${fmtInt(night.distinctMain)}</div><div class="l">Distinct main night towers</div></div><div class="kpi"><div class="v">${r?fmtInt(r.repeatedMainNights):'0'}</div><div class="l">Most repeated main tower</div><div class="s">${r?escapeHtml((r.main.cellId||r.main.address||'Tower')+' • '+r.subject):'—'}</div></div></div>`;
+      $('nightStaySummary').innerHTML=`<div class="kpis"><div class="kpi"><div class="v">${fmtInt(night.rows.length)}</div><div class="l">Subject-nights analysed</div><div class="s">${escapeHtml(nightLabel)}</div></div><div class="kpi"><div class="v">${fmtInt(night.totalEvents)}</div><div class="l">Nighttime CDR events</div></div><div class="kpi"><div class="v">${fmtInt(night.distinctMain)}</div><div class="l">Distinct main night towers</div></div><div class="kpi"><div class="v">${r?fmtInt(r.repeatedMainNights):'0'}</div><div class="l">Most repeated main tower</div><div class="s">${r?escapeHtml((r.main.cellId||r.main.address||'Tower')+' • '+r.subject+(scope.multi?' • IMEI '+r.imei:'')):'—'}</div></div></div>`;
     }
-    if($('nightStayTable'))$('nightStayTable').innerHTML=night.rows.length?`<thead><tr><th>Night</th><th>Subject</th><th>Main recorded night tower</th><th>First night event</th><th>Last night event</th><th>Night events</th><th>Main tower events</th><th>Main share</th><th>Distinct towers</th><th>Repeated as main tower</th></tr></thead><tbody>${night.rows.map(n=>{const endKey=night.wrap?shiftLocalDateKey(n.nightKey,1):n.nightKey;return `<tr><td>${escapeHtml(displayLocalDateKey(n.nightKey))}${night.wrap?' → '+escapeHtml(displayLocalDateKey(endKey)):''}</td><td>${escapeHtml(n.subject)}</td><td class="details"><a href="#" class="link night-stay-filter" data-movement-device="${scope.imei}" data-subject="${escAttr(n.subject)}" data-night="${escAttr(n.nightKey)}" data-cell="${escAttr(n.main.cellId||'')}" data-tower="${escAttr(n.main.address||'')}">${escapeHtml(n.main.cellId||n.main.address||'—')}</a>${n.main.cellId&&n.main.address?`<div class="tiny">${escapeHtml(n.main.address)}</div>`:''}</td><td>${dtFmt(n.first)}</td><td>${dtFmt(n.last)}</td><td class="num">${fmtInt(n.events)}</td><td class="num">${fmtInt(n.main.events)}</td><td class="num">${n.share.toFixed(1)}%</td><td class="num">${fmtInt(n.distinctTowers)}</td><td class="num">${fmtInt(n.repeatedMainNights)} night(s)</td></tr>`}).join('')}</tbody>`:`<tbody><tr><td colspan="10" class="empty">No nighttime tower records match the current subject, filters and Movement date range.</td></tr></tbody>`;
+    if($('nightStayTable'))$('nightStayTable').innerHTML=night.rows.length?`<thead><tr>${imeiHeader}<th>Night</th><th>Subject</th><th>Main recorded night tower</th><th>First night event</th><th>Last night event</th><th>Night events</th><th>Main tower events</th><th>Main share</th><th>Distinct towers</th><th>Repeated as main tower</th></tr></thead><tbody>${night.rows.map(n=>{const endKey=night.wrap?shiftLocalDateKey(n.nightKey,1):n.nightKey;return `<tr>${imeiCell(n)}<td>${escapeHtml(displayLocalDateKey(n.nightKey))}${night.wrap?' → '+escapeHtml(displayLocalDateKey(endKey)):''}</td><td>${escapeHtml(n.subject)}</td><td class="details"><a href="#" class="link night-stay-filter" data-movement-device="${n.imei}" data-subject="${escAttr(n.subject)}" data-night="${escAttr(n.nightKey)}" data-cell="${escAttr(n.main.cellId||'')}" data-tower="${escAttr(n.main.address||'')}">${escapeHtml(n.main.cellId||n.main.address||'—')}</a>${n.main.cellId&&n.main.address?`<div class="tiny">${escapeHtml(n.main.address)}</div>`:''}</td><td>${dtFmt(n.first)}</td><td>${dtFmt(n.last)}</td><td class="num">${fmtInt(n.events)}</td><td class="num">${fmtInt(n.main.events)}</td><td class="num">${n.share.toFixed(1)}%</td><td class="num">${fmtInt(n.distinctTowers)}</td><td class="num">${fmtInt(n.repeatedMainNights)} night(s)</td></tr>`}).join('')}</tbody>`:`<tbody><tr><td colspan="${scope.multi?11:10}" class="empty">No nighttime tower records match the current subject, filters and Movement date range.</td></tr></tbody>`;
 
     if(!$('movement').classList.contains('hidden'))renderMovementMap(rows,scope);
   }
 
 
     function bind(){
+      bindComparison();
       $('devices')?.addEventListener('click',event=>{
         const button=event.target.closest('[data-movement-imei]');
         if(!button)return;
         const imei=imeiKey(button.dataset.movementImei);
         if(!imei)return;
-        setMovementImei(imei);
-        if(selectedImei()!==imei){showStatus('This IMEI is no longer loaded.','error');return;}
-        switchTab('movement');
-        requestAnimationFrame(()=>$('movementDeviceSummary').scrollIntoView({block:'start'}));
+        if(!state.records.some(r=>imeiKey(r.imei)===imei)){showStatus('This IMEI is no longer loaded.','error');return;}
+        showDeviceMap(imei);
       });
       $('movementImei').onchange=event=>{setMovementImei(event.target.value);renderMovement();};
       $('movementCdr').onchange=event=>{
         state.smsMovementFocus=null;
-        if(selectedImei())renderMovement();
+        if(movementImeis().length)renderMovement();
         else setSubjectEventScope(event.target.value);
       };
       $('movementClear').onclick=()=>{
-        if(selectedImei()){setMovementImei('');renderMovement();}
+        if(movementImeis().length){setMovementImei('');renderMovement();}
         else setSubjectEventScope('','');
       };
       $('movementMergeMins').onchange=renderMovement;
@@ -512,7 +671,7 @@
     }
 
     return {
-      movementDateRange,movementDateMatch,movementRows,renderMovementMap,fitMovementMap,focusMovementEndpoint,updateMovementPlayback,
+      movementDateRange,movementDateMatch,movementRows,routeParts,renderMovementMap,fitMovementMap,focusMovementEndpoint,updateMovementPlayback,
       stopMovementPlayback,scheduleMovementPlayback,toggleMovementPlayback,shiftLocalDateKey,
       displayLocalDateKey,nightStayAnalysis,renderMovement,bind,invalidateMap
     };

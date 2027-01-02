@@ -19,6 +19,24 @@
     const key=String(value??'').trim().replace(/[\s-]/g,'');
     return /^\d{14,16}$/.test(key)&&!/^0+$/.test(key)?key:'';
   }
+  // Keep a single selection value for the native control and existing workspace snapshots.
+  // Only the comparison option contains a comma-separated list of full identifiers.
+  function movementImeis(value=$('movementImei')?.value){
+    return [...new Set(String(value??'').split(',').map(imeiKey).filter(Boolean))];
+  }
+  function chooseMovementImeis(value){
+    const el=$('movementImei'),ids=movementImeis(value),key=ids.join(',');
+    el.querySelector('option[data-comparison]')?.remove();
+    if(ids.length>1){
+      const option=new Option(ids.length+' IMEIs selected',key);
+      option.dataset.comparison='true';
+      el.add(option,1);
+    }else if(key&&![...el.options].some(o=>o.value===key)){
+      // The referenced files may be loaded after a workspace is restored.
+      el.add(new Option(key,key));
+    }
+    el.value=key;
+  }
   const escapeHtml = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmtInt = n => Number(n||0).toLocaleString('en-IN');
   const fmtDur = sec => {sec=Number(sec)||0; const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=Math.floor(sec%60); return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`;};
@@ -37,7 +55,8 @@
   function haversineKm(a,b){if(a?.lat==null||a?.lng==null||b?.lat==null||b?.lng==null)return null;const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lng-a.lng),s=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));}
   function percentile(arr,p){const a=arr.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return 0;const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return lo===hi?a[lo]:a[lo]+(a[hi]-a[lo])*(i-lo);}
   function incidentDateTime(){if(!$('incidentDate').value)return null;const [y,m,d]=String($('incidentDate').value).split('-').map(Number),[h,min]=String($('incidentTime').value||'00:00').split(':').map(Number);const out=dateFromSourceParts(y,m-1,d,h||0,min||0,0,state.sourceTimezone);return isNaN(out)?null:out;}
-  function duplicateSignature(r){return [r?.cdrNo||'',r?.bparty||'',r?.dt?+r.dt:`${r?.date||''} ${r?.time||''}`,Number(r?.duration)||0,r?.callType||'',r?.firstCellId||''].join('|');}
+  // Otherwise identical rows on two IMEIs must survive both import and unique mode.
+  function duplicateSignature(r){return [r?.cdrNo||'',r?.bparty||'',r?.dt?+r.dt:`${r?.date||''} ${r?.time||''}`,Number(r?.duration)||0,r?.callType||'',r?.firstCellId||'',imeiKey(r?.imei)].join('|');}
   function uniqueRecords(data=state.records){const seen=new Set();return data.filter(r=>{const k=duplicateSignature(r);if(seen.has(k))return false;seen.add(k);return true;});}
   function analysisRecords(){return state.analysisMode==='unique'?uniqueRecords(state.records):state.records;}
   function rebuildIndexes(data=analysisRecords()){
@@ -90,7 +109,7 @@
 
 
   window.CDRCore={
-    $,state,FIELDS,normalize,imeiKey,escapeHtml,fmtInt,fmtDur,dateFmt,dtFmt,val,stableKey,localDateKey,
+    $,state,FIELDS,normalize,imeiKey,movementImeis,chooseMovementImeis,escapeHtml,fmtInt,fmtDur,dateFmt,dtFmt,val,stableKey,localDateKey,
     haversineKm,percentile,incidentDateTime,escAttr,showStatus,renderFileList,renderImportHealth,uniq,fillSelect,
     sortData,typePill,safeName,duplicateSignature,uniqueRecords,analysisRecords,rebuildIndexes,getIndex,audit,sourceDateParts,sourceMinutes,sourceHour,sourceWeekday,sourceTimezoneOffsetMinutes,dateFromSourceParts
   };

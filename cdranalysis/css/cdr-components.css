@@ -154,3 +154,62 @@
       #movementDeviceSummary,#movementDeviceSummary li b,#movementDeviceSummary .warntext{color:#111;background:white}
       #movementDeviceSummary ul{overflow:visible;max-height:none}
     }
+
+    /* Compare the recorded tower sequences of selected handsets. */
+    .imei-compare-head,.imei-dialog-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .imei-compare-head{justify-content:space-between;margin:14px 0 10px}
+    .imei-compare-head h3{margin:0}
+    #movementCompare{margin-top:22px;min-height:44px}
+    #imeiCompareDialog{
+      width:min(540px,calc(100% - 24px));max-height:90vh;max-height:90dvh;
+      padding:20px;border:1px solid #30556c;border-radius:16px;color:#e8f6ff;
+      background:#091827;box-shadow:0 24px 70px #0009;overflow:auto
+    }
+    #imeiCompareDialog::backdrop{background:rgba(0,8,18,.76)}
+    #imeiCompareDialog[open]{display:flex;flex-direction:column;gap:12px}
+    #imeiCompareDialog h2{margin:0;font-size:1.18rem}
+    #imeiCompareDialog p{margin:0;color:#b5cedc;font-size:.9rem;line-height:1.45}
+    #imeiCompareDialog .field{min-width:0;width:100%;flex:none}
+    #imeiCompareSearch{width:100%;min-height:42px;padding:8px 10px;border:1px solid #34566e;border-radius:8px;background:#06121e;color:#eefaff}
+    .imei-dialog-actions{justify-content:flex-end}
+    #imeiCompareCount{margin-right:auto;color:#8de7fa;font-weight:700;font-size:.875rem}
+    #imeiCompareList{max-height:44vh;min-height:88px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+    #imeiCompareList .imei-option{
+      display:flex;align-items:center;gap:12px;min-height:62px;padding:10px;margin-bottom:6px;
+      border:1px solid #2a4055;border-radius:10px;background:#0d1e30;color:#e5f3ff;
+      cursor:pointer;font-size:1rem;font-weight:500;letter-spacing:normal;font-variant-numeric:tabular-nums
+    }
+    #imeiCompareList .imei-option:has(:checked){border-color:#2bd6ed;background:#0a2d3d}
+    #imeiCompareList .imei-option:focus-within{outline:2px solid #fff}
+    #imeiCompareList input{margin:0;width:18px;height:18px;flex:none;accent-color:#32e4ff;cursor:pointer}
+    #imeiCompareList span{flex:1;min-width:0;overflow-wrap:anywhere}
+    #imeiCompareList small{display:block;font-size:.82rem;line-height:1.45;color:#b4d1e3}
+    #imeiCompareDialog button:disabled{opacity:.52;cursor:default}
+    #movement.comparing-imeis #movementDeviceSummary ul{max-height:220px}
+    #movementDeviceSummary .device-track div{min-width:0}
+    #movementDeviceSummary .device-track{align-items:flex-start;flex:1 1 270px;line-height:1.5}
+    #movementDeviceSummary .device-track b{white-space:normal;overflow-wrap:anywhere;color:inherit;font-size:.98rem}
+    #movementDeviceSummary .device-track small{display:block;margin:2px 0 5px;color:#b4d1e3;font-size:.8rem}
+    #movementDeviceSummary .device-track div span{display:block;font-size:.82rem;color:#c7dce7}
+    #movementDeviceSummary .device-track div span+span{margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+    #movementDeviceSummary .track-number{
+      flex:none;display:grid;place-items:center;min-width:24px;padding:0 4px;height:24px;
+      font-weight:850;font-size:.875rem;border-radius:6px;color:#05101b
+    }
+    #movement.comparing-imeis #singleMapLegend{display:none}
+    #multiMapLegend{font-size:.86rem;line-height:1.4;margin:6px 0;color:#c1d9e4}
+    #movement .movement-device-id{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650}
+    #movement .movement-endpoint-label{text-align:center}
+    @media(max-width:700px){
+      #movementCompare{width:100%;margin:0 0 6px}
+      #imeiCompareDialog{padding:14px}
+      #imeiCompareList .imei-option{flex-wrap:wrap;column-gap:9px;row-gap:3px}
+      #imeiCompareList .imei-option span{flex-basis:145px}
+      #imeiCompareList .imei-option>small{margin-left:auto}
+    }
+    @media print{
+      #movement.comparing-imeis #movementDeviceSummary ul{max-height:none}
+      #movementDeviceSummary .device-track small,#movementDeviceSummary .device-track div span,#multiMapLegend{color:#111}
+      #movementDeviceSummary .device-track div span+span{margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+    #movementDeviceSummary .track-number{border:1px solid #555}
+    }

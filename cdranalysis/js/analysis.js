@@ -356,7 +356,7 @@
 
   function qualitySnapshot(){
     const data=subjectEventScopedRecords(state.records);
-    const signature=r=>[r.cdrNo,r.bparty,r.dt?+r.dt:'',Number(r.duration)||0,r.callType,r.firstCellId].join('|');
+    const signature=window.CDRCore.duplicateSignature;
     const groups=new Map();
     for(const r of data){const k=signature(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
     const duplicateGroups=[...groups.entries()].filter(([,rows])=>rows.length>1);
@@ -492,7 +492,7 @@
       <div class="tiny" style="margin-bottom:6px">A warning appears when at least 80% of a file's rows (minimum 5 rows) are missing the same key field. This is a prompt to review the source export or column mapping, not proof that the file was parsed incorrectly.</div>
       <div class="tablewrap"><table class="table"><thead><tr><th>File</th><th>Field</th><th>Affected</th><th>Share</th><th>Analysis affected</th><th>Action</th></tr></thead><tbody>${mappingWarnings.length?mappingWarnings.map(x=>`<tr><td class="details">${escapeHtml(x.file)}</td><td><b>${escapeHtml(x.label)}</b></td><td>${fmtInt(x.count)} / ${fmtInt(x.total)}</td><td>${(x.share*100).toFixed(1)}%</td><td class="details">${escapeHtml(x.impact)}</td><td>${x.file!=='— Unknown source file —'?`<button class="btn secondary small quality-scope-records" data-kind="file" data-value="${escAttr(x.file)}">Open file records</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No strong file-level missing-field concentration detected.</td></tr>'}</tbody></table></div>
       <h3 style="margin-top:20px">Likely duplicate groups</h3>
-      <div class="tiny" style="margin-bottom:6px">A duplicate signature uses Subject + B Party + Date/Time + Duration + Event Type + First Cell ID. Matching signatures can be genuine repeated records in some provider exports, so review the source rows before removing anything.</div>
+      <div class="tiny" style="margin-bottom:6px">A duplicate signature uses Subject + B Party + Date/Time + Duration + Event Type + First Cell ID + IMEI. Matching signatures can be genuine repeated records in some provider exports, so review the source rows before removing anything.</div>
       <div class="tablewrap"><table class="table"><thead><tr><th>Rows</th><th>Subject</th><th>B Party</th><th>Date / Time</th><th>Event</th><th>Cell ID</th><th>Sources</th><th>Action</th></tr></thead><tbody>${dupRows||'<tr><td colspan="8" class="empty">No duplicate-signature groups found.</td></tr>'}</tbody></table></div>
       <h3 style="margin-top:20px">Quality by subject</h3>
       <div class="tiny" style="margin-bottom:6px">Use this to identify whether missing fields are concentrated in one subject/CDR rather than across the whole upload.</div>
