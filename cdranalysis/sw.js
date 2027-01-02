@@ -1,4 +1,4 @@
-const CACHE='cdr-analyzer-v82';
+const CACHE='cdr-analyzer-v83';
 const CORE=[
   '/cdranalysis/',
   '/cdranalysis/index.html',
@@ -8,7 +8,7 @@ const CORE=[
   '/cdranalysis/vendor/leaflet.js',
   '/cdranalysis/vendor/leaflet-heat.js',
   '/cdranalysis/cdr-parser-worker.js',
-  '/cdranalysis/css/cdr-components.css',
+  '/cdranalysis/css/cdr-components.css?v=83',
   '/cdranalysis/css/nexus-ui.css',
   '/cdranalysis/js/core.js',
   '/cdranalysis/js/identity.js',
@@ -38,7 +38,7 @@ const CORE=[
   '/cdranalysis/js/investigation-leads.js'
 ];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('cdr-analyzer-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
