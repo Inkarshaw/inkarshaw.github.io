@@ -155,6 +155,21 @@ def merge(original: dict, incoming: list[dict], today: date | None = None) -> tu
                 for field in ("examStart", "examEnd", "examTimeSource", "admissionUpdate"):
                     if field in old:
                         entry[field] = old[field]
+            # Preserve an independently sourced closing time only on the exact
+            # same notice and local closing date. The table supplies dates only.
+            old_end = old.get("applicationEnd") or ""
+            time_source = old.get("applicationTimeSource")
+            if (old.get("notificationNumber") == entry.get("notificationNumber")
+                    and old.get("notificationDate") == entry.get("notificationDate")
+                    and time_source and len(old_end) > 10 and len(entry.get("applicationEnd") or "") == 10):
+                try:
+                    timestamp = datetime.fromisoformat(old_end)
+                    if timestamp.tzinfo and timestamp.astimezone(INDIA).date().isoformat() == entry["applicationEnd"]:
+                        entry["applicationEnd"] = old_end
+                        entry["applicationTimeSource"] = time_source
+                        entry["note"] = "Application closing time is from the official notification. Later amendments may apply."
+                except ValueError:
+                    pass
             if any(old.get(k) != v for k, v in entry.items()):
                 entry["verifiedOn"] = today.isoformat()
                 old.clear()

@@ -28,3 +28,23 @@ assert.match(rendered,/lang="ta"/);assert.match(rendered,/காலை 8:30/);as
 const another=feed.entries.find(e=>e.id!==group4.id);assert.doesNotMatch(noticeCtx.window.ClearExams.notificationHTML(another),/Group IV exam-day guidance/);
 const landing=read('group4-diagnostic.html');assert.match(landing,/இந்த 2024 பயிற்சி மதிப்பெண்ணில் அந்தக் கழிவு சேர்க்கப்படவில்லை/);assert.match(landing,/This historical 2024 practice score does not apply that deduction/);assert.match(landing,/tnpsc-g4-typed-review.html\?year=2024&amp;diagnostic=group4/);assert.match(landing,/group_english\.pdf#page=68/);assert.match(landing,/group_english\.pdf#page=72/);
 console.log('PASS: Tamil exam-day guidance only on relevant notice, dated OMR cue separate from historical scoring, diagnostic link unchanged.');
+
+const cts=feed.entries.find(e=>e.id==='tnpsc-notice-14-2026');ctx.cts=cts;
+assert.equal(cts.applicationEnd,'2027-01-06T23:59:00+05:30');
+const ctsEvent=vm.runInContext('calendarEvent(cts).body',ctx);
+assert.match(ctsEvent,/DTSTART:20270106T182900Z/);
+assert.doesNotMatch(ctsEvent,/DTEND/);
+assert.match(ctsEvent,/CTS%20-Non%20Interview-II%20English.pdf#page=1/);
+const ctsHTML=noticeCtx.window.ClearExams.notificationHTML(cts);
+assert.match(ctsHTML,/23:59 IST/);
+assert.match(ctsHTML,/Official closing time/);
+assert.doesNotMatch(ctsHTML,/not specified in this table/);
+assert.equal(noticeCtx.window.ClearExams.notificationStatus(cts,new Date('2027-01-06T18:28:59Z')).className,'open');
+assert.equal(noticeCtx.window.ClearExams.notificationStatus(cts,new Date('2027-01-06T18:29:01Z')).className,'closed');
+console.log('PASS: CTS official deadline, source link, UTC export, before/after cutoff.');
+const renderedCalendar=vm.createContext({Date:fakeDate,window:{},Blob,URL:{},document:{},cat:{value:'all'},statusSel:{value:'all'},sortSel:{value:''},entries:[cts],reviewPolicy:null,box:{innerHTML:'',querySelectorAll:()=>[]}});
+vm.runInContext(script.slice(script.indexOf('const esc='),script.indexOf('Promise.all(')),renderedCalendar);
+vm.runInContext('render()',renderedCalendar);
+assert.match(renderedCalendar.box.innerHTML,/11:59.*IST/i);
+assert.match(renderedCalendar.box.innerHTML,/Official closing time/);
+assert.match(renderedCalendar.box.innerHTML,/CTS%20-Non%20Interview-II%20English.pdf#page=1/);

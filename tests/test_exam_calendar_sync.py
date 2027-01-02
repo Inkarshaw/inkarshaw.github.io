@@ -63,6 +63,23 @@ class ExamCalendarTests(unittest.TestCase):
         self.assertNotIn("examStart", amended["entries"][0])
         self.assertNotIn("admissionUpdate", amended["entries"][0])
 
+    def test_preserve_verified_deadline_only_for_same_notice_and_date(self):
+        entry = sync.parse(ROW, date(2026, 10, 19))[0]
+        old = dict(entry, applicationEnd="2026-11-05T23:59:00+05:30",
+                   applicationTimeSource="https://tnpsc.gov.in/example.pdf",
+                   note="Application closing time is from the official notification. Later amendments may apply.")
+        original = {"entries": [old]}
+        result, changed = sync.merge(original, [dict(entry)], date(2026, 10, 19))
+        self.assertFalse(changed)
+        self.assertEqual(result, original)
+        for amended in [dict(entry, applicationEnd="2026-11-06"),
+                        dict(entry, notificationNumber="12/2026"),
+                        dict(entry, notificationDate="2026-10-07")]:
+            result, changed = sync.merge(original, [amended], date(2026, 10, 19))
+            self.assertTrue(changed)
+            self.assertNotIn("applicationTimeSource", result["entries"][0])
+            self.assertEqual(len(result["entries"][0]["applicationEnd"]), 10)
+
 
 if __name__ == "__main__":
     unittest.main()
